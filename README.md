@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Qolqanat (Қолқанат)
 
 Qolqanat — мобильное приложение-маркетплейс бытовых услуг для Казахстана (MVP).
@@ -151,3 +152,6 @@ flutter build apk --debug
 - Firebase (`google-services.json`, credentials JSON)
 - Railway env vars / PostgreSQL DATABASE_URL
 - (опционально) Cloudinary credentials для хранения изображений
+=======
+# qolqanat
+>>>>>>> origin/main
