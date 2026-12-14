@@ -1,0 +1,58 @@
+from rest_framework.test import APITestCase
+from django.contrib.auth import get_user_model
+from accounts.models import ProviderProfile
+from catalog.models import Category, Service, ProviderService
+from orders.models import Order
+
+User = get_user_model()
+
+
+class OrderFlowTests(APITestCase):
+    def setUp(self):
+        self.customer = User.objects.create_user(username='cust1', email='cust1@test.com', password='StrongPass123', is_customer=True)
+        self.prov_user = User.objects.create_user(username='prov1', email='prov1@test.com', password='StrongPass123', is_provider=True, is_customer=True, active_role='provider')
+        self.provider = ProviderProfile.objects.create(user=self.prov_user, display_name='Prov', city='Kyzylorda')
+        self.cat = Category.objects.create(name='Электрика', slug='electric')
+        self.service = Service.objects.create(category=self.cat, name='Розетка', slug='socket', base_price=2000)
+        ProviderService.objects.create(provider=self.provider, service=self.service, price=2500)
+
+    def auth(self, user):
+        res = self.client.post('/api/auth/login/', {'email': user.email, 'password': 'StrongPass123'}, format='json')
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {res.data['access']}")
+
+    def test_customer_creates_and_provider_accepts(self):
+        self.auth(self.customer)
+        res = self.client.post('/api/orders/', {
+            'provider': self.provider.id,
+            'service': self.service.id,
+            'address_text': 'ул. Тест 1',
+            'description': 'Нужно установить розетку',
+            'price': '2500.00'
+        }, format='json')
+        self.assertEqual(res.status_code, 201)
+        order_id = res.data['id']
+        self.assertEqual(res.data['status'], 'pending')
+
+        # provider accepts
+        self.auth(self.prov_user)
+        res2 = self.client.post(f'/api/orders/{order_id}/status/', {'status': 'accepted'}, format='json')
+        self.assertEqual(res2.status_code, 200)
+        self.assertEqual(res2.data['status'], 'accepted')
+
+        # cannot accept again (conflict / invalid transition)
+        res3 = self.client.post(f'/api/orders/{order_id}/status/', {'status': 'accepted'}, format='json')
+        self.assertEqual(res3.status_code, 409)
+
+    def test_customer_cannot_accept(self):
+        self.auth(self.customer)
+        res = self.client.post('/api/orders/', {
+            'provider': self.provider.id,
+            'service': self.service.id,
+            'address_text': 'ул. Тест 1',
+            'description': 'test',
+            'price': '2500.00'
+        }, format='json')
+        order_id = res.data['id']
+        # customer tries to accept
+        res2 = self.client.post(f'/api/orders/{order_id}/status/', {'status': 'accepted'}, format='json')
+        self.assertEqual(res2.status_code, 403)
