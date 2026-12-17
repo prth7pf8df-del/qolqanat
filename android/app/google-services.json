@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "13435044927",
+    "firebase_url": "https://iot-test-911ee-default-rtdb.firebaseio.com",
+    "project_id": "iot-test-911ee",
+    "storage_bucket": "iot-test-911ee.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:13435044927:android:c76d26fad4def1ec68648a",
+        "android_client_info": {
+          "package_name": "com.example.qolqanat"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "13435044927-2ro3aipu6bq21aec2cpt3c14kss0f8pa.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.qolqanat",
+            "certificate_hash": "59f409a02d73907ee64d13f8546d94840317ffbd"
+          }
+        },
+        {
+          "client_id": "13435044927-pb3jdrhn4rotd3klo09iogcau336cngh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC7p8K-lqqdyKsTFEzkmj3kviV4v0KZJ4M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "13435044927-pb3jdrhn4rotd3klo09iogcau336cngh.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
