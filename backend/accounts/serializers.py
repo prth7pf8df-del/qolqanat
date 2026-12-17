@@ -101,5 +101,9 @@ class RegisterSerializer(serializers.ModelSerializer):
         return user
 
 
+class GoogleAuthSerializer(serializers.Serializer):
+    id_token = serializers.CharField(write_only=True, max_length=8192, trim_whitespace=True)
+
+
 class SwitchRoleSerializer(serializers.Serializer):
     role = serializers.ChoiceField(choices=['customer', 'provider'])

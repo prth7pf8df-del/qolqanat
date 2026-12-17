@@ -9,6 +9,7 @@ class User(AbstractUser):
     ROLE_CHOICES = [(ROLE_CUSTOMER, 'Customer'), (ROLE_PROVIDER, 'Provider')]
 
     email = models.EmailField(unique=True)
+    google_sub = models.CharField(max_length=255, unique=True, blank=True, null=True, default=None)
     phone = models.CharField(max_length=30, blank=True)
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
     active_role = models.CharField(max_length=20, choices=ROLE_CHOICES, default=ROLE_CUSTOMER)

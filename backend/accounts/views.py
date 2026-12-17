@@ -1,6 +1,12 @@
 
+import logging
+import re
+
+from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.db import IntegrityError, transaction
 from rest_framework import generics, permissions, status
+from rest_framework.exceptions import APIException
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
@@ -9,10 +15,27 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from .models import CustomerProfile, ProviderProfile
 from .serializers import (
     RegisterSerializer, UserSerializer, SwitchRoleSerializer,
-    CustomerProfileSerializer, ProviderProfileWriteSerializer, ProviderProfileSerializer
+    CustomerProfileSerializer, ProviderProfileWriteSerializer, ProviderProfileSerializer,
+    GoogleAuthSerializer,
 )
 
 User = get_user_model()
+
+logger = logging.getLogger(__name__)
+
+
+class GoogleAuthUnavailable(APIException):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    default_detail = 'Google sign-in is not configured.'
+
+
+def _auth_payload(user, request):
+    refresh = RefreshToken.for_user(user)
+    return {
+        'user': UserSerializer(user, context={'request': request}).data,
+        'access': str(refresh.access_token),
+        'refresh': str(refresh),
+    }
 
 
 class RegisterView(generics.CreateAPIView):
@@ -30,6 +53,96 @@ class RegisterView(generics.CreateAPIView):
             'access': str(refresh.access_token),
             'refresh': str(refresh),
         }, status=status.HTTP_201_CREATED)
+
+
+def verify_google_id_token(raw_token):
+    audience = getattr(settings, 'GOOGLE_OAUTH_CLIENT_ID', '')
+    if not audience:
+        raise GoogleAuthUnavailable()
+    from google.auth.transport.requests import Request as GoogleRequest
+    from google.oauth2 import id_token
+
+    claims = id_token.verify_oauth2_token(
+        raw_token,
+        GoogleRequest(),
+        audience=audience,
+    )
+    if claims.get('iss') not in ('accounts.google.com', 'https://accounts.google.com'):
+        raise ValueError('Invalid Google token issuer.')
+    if not claims.get('sub') or not claims.get('email'):
+        raise ValueError('Required Google identity claims are missing.')
+    if claims.get('email_verified') is not True:
+        raise ValueError('Google email is not verified.')
+    return claims
+
+
+class GoogleAuthView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        serializer = GoogleAuthSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        raw_token = serializer.validated_data['id_token']
+        try:
+            claims = verify_google_id_token(raw_token)
+        except APIException:
+            raise
+        except Exception:
+            return Response(
+                {'detail': 'Google token is invalid or expired.'},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        email = claims['email'].strip().lower()
+        try:
+            with transaction.atomic():
+                user = User.objects.select_for_update().filter(google_sub=claims['sub']).first()
+                if user is None:
+                    # Never silently take over a password account on an email match.
+                    if User.objects.filter(email__iexact=email).exists():
+                        return Response(
+                            {'code': 'account_link_required', 'detail': 'An account with this email already exists. Sign in with its current method, then link Google.'},
+                            status=status.HTTP_409_CONFLICT,
+                        )
+                    full_name = str(claims.get('name') or '').strip()
+                    given_name = str(claims.get('given_name') or '').strip()
+                    family_name = str(claims.get('family_name') or '').strip()
+                    if not given_name and full_name:
+                        name_parts = full_name.split(maxsplit=1)
+                        given_name = name_parts[0]
+                        family_name = family_name or (name_parts[1] if len(name_parts) > 1 else '')
+                    base = re.sub(r'[^\w.@+-]', '_', email.split('@', 1)[0])[:140] or 'google_user'
+                    username = base
+                    suffix = 1
+                    while User.objects.filter(username=username).exists():
+                        username = f'{base[:140 - len(str(suffix))]}{suffix}'
+                        suffix += 1
+                    user = User(
+                        username=username,
+                        email=email,
+                        first_name=given_name[:150],
+                        last_name=family_name[:150],
+                        google_sub=claims['sub'],
+                        active_role='customer',
+                        is_customer=True,
+                        is_provider=False,
+                    )
+                    user.set_unusable_password()
+                    user.save()
+                    CustomerProfile.objects.create(user=user)
+                payload = _auth_payload(user, request)
+        except IntegrityError:
+            return Response(
+                {'detail': 'An account already exists for this Google identity or email.'},
+                status=status.HTTP_409_CONFLICT,
+            )
+        except Exception:
+            logger.exception('Unexpected Google authentication failure.')
+            return Response(
+                {'detail': 'Google sign-in is temporarily unavailable.'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        return Response(payload, status=status.HTTP_200_OK)
 
 
 class MeView(APIView):
