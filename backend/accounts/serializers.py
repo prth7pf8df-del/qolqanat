@@ -23,15 +23,16 @@ class ProviderProfileSerializer(serializers.ModelSerializer):
     avatar = serializers.ImageField(source='user.avatar', read_only=True)
     services = serializers.SerializerMethodField()
     portfolio = serializers.SerializerMethodField()
+    distance_km = serializers.SerializerMethodField()
 
     class Meta:
         model = ProviderProfile
         fields = [
             'id', 'display_name', 'description', 'experience_years', 'city', 'address',
-            'latitude', 'longitude', 'is_available', 'is_verified', 'rating_avg',
+            'latitude', 'longitude', 'distance_km', 'is_available', 'is_verified', 'rating_avg',
             'reviews_count', 'completed_orders_count', 'email', 'phone', 'avatar', 'services', 'portfolio'
         ]
-        read_only_fields = ['rating_avg', 'reviews_count', 'completed_orders_count', 'is_verified']
+        read_only_fields = ['rating_avg', 'reviews_count', 'completed_orders_count', 'is_verified', 'distance_km']
 
     def get_services(self, obj):
         from catalog.serializers import ProviderServiceSerializer
@@ -47,6 +48,12 @@ class ProviderProfileSerializer(serializers.ModelSerializer):
         return ProviderPortfolioItemSerializer(
             obj.portfolio_items.all(), many=True, context=self.context,
         ).data
+
+    def get_distance_km(self, obj):
+        value = getattr(obj, 'distance_km', None)
+        if value is None:
+            return None
+        return round(float(value), 2)
 
 
 class ProviderPortfolioItemSerializer(serializers.ModelSerializer):

@@ -3,6 +3,7 @@ from rest_framework import generics, permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework import status
+import math
 from django.db import transaction
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
@@ -91,6 +92,15 @@ class ProviderFilterSet(django_filters.FilterSet):
         return self._with_min_price(queryset).filter(_minimum_service_price__lte=value)
 
 
+def _haversine_km(lat1, lon1, lat2, lon2):
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dphi = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dphi / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
 class ProviderListView(generics.ListAPIView):
     serializer_class = ProviderProfileSerializer
     permission_classes = [permissions.AllowAny]
@@ -99,6 +109,24 @@ class ProviderListView(generics.ListAPIView):
     search_fields = ['display_name', 'description', 'user__first_name', 'user__last_name', 'services__service__name', 'services__service__category__name']
     ordering_fields = ['rating_avg', 'reviews_count', 'completed_orders_count', 'experience_years']
     ordering = ['-rating_avg', '-reviews_count']
+
+    def _location_params(self):
+        lat = self.request.query_params.get('lat')
+        lng = self.request.query_params.get('lng')
+        radius = self.request.query_params.get('radius_km')
+        try:
+            lat = float(lat) if lat not in (None, '') else None
+            lng = float(lng) if lng not in (None, '') else None
+            radius = float(radius) if radius not in (None, '') else None
+        except (TypeError, ValueError):
+            return None, None, None
+        if lat is None or lng is None:
+            return None, None, None
+        if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+            return None, None, None
+        if radius is not None and radius <= 0:
+            radius = None
+        return lat, lng, radius
 
     def get_queryset(self):
         qs = ProviderProfile.objects.select_related('user').prefetch_related(
@@ -123,6 +151,33 @@ class ProviderListView(generics.ListAPIView):
         if service:
             qs = qs.filter(services__is_active=True, services__service_id=service)
         return qs.distinct()
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+        lat, lng, radius = self._location_params()
+        items = list(queryset)
+        if lat is not None and lng is not None:
+            with_distance = []
+            for obj in items:
+                if obj.latitude is not None and obj.longitude is not None:
+                    obj.distance_km = _haversine_km(lat, lng, obj.latitude, obj.longitude)
+                    if radius is None or obj.distance_km <= radius:
+                        with_distance.append(obj)
+                else:
+                    obj.distance_km = None
+                    if radius is None:
+                        with_distance.append(obj)
+            # default to distance ordering when location is provided
+            if not request.query_params.get('ordering'):
+                items = sorted(with_distance, key=lambda o: (o.distance_km is None, o.distance_km if o.distance_km is not None else 0))
+            else:
+                items = with_distance
+        page = self.paginate_queryset(items)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+        serializer = self.get_serializer(items, many=True)
+        return Response(serializer.data)
 
 
 class MyProviderServiceViewSet(viewsets.ModelViewSet):

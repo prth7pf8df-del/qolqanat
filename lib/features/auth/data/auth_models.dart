@@ -73,6 +73,7 @@ class ProviderProfile {
   final String address;
   final double? latitude;
   final double? longitude;
+  final double? distanceKm;
   final bool isAvailable;
   final bool isVerified;
   final double ratingAvg;
@@ -97,6 +98,7 @@ class ProviderProfile {
     required this.completedOrdersCount,
     this.latitude,
     this.longitude,
+    this.distanceKm,
     this.avatar,
     this.phone,
     this.services = const [],
@@ -112,6 +114,7 @@ class ProviderProfile {
         address: j['address'] ?? '',
         latitude: (j['latitude'] as num?)?.toDouble(),
         longitude: (j['longitude'] as num?)?.toDouble(),
+        distanceKm: (j['distance_km'] as num?)?.toDouble(),
         isAvailable: j['is_available'] ?? true,
         isVerified: j['is_verified'] ?? false,
         ratingAvg: double.tryParse(j['rating_avg']?.toString() ?? '0') ?? 0,
