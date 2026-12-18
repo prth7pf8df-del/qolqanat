@@ -1,6 +1,8 @@
 # Miscellaneous
 *.class
 *.log
+build_log*.txt
+buildlog*.txt
 *.pyc
 *.swp
 .DS_Store
@@ -78,3 +80,13 @@ android/key.properties
 
 # OS
 Thumbs.db
+
+# Remember to never publicly share your keystore.
+# See https://flutter.dev/to/reference-keystore
+key.properties
+**/*.keystore
+**/*.jks
+
+# Private API keys
+assets/dgissdk.key
+*.pem

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Qolqanat (Қолқанат)
 
 Qolqanat — мобильное приложение-маркетплейс бытовых услуг для Казахстана (MVP).
@@ -107,6 +106,21 @@ flutter run --dart-define=API_BASE_URL=https://your-backend.up.railway.app/api -
 - Flutter хранит зависимости и может быть расширен регистрацией токена;
 - Backend хранит device tokens (`/api/device-tokens/`) и отправляет push при наличии `FIREBASE_CREDENTIALS_JSON`.
 
+### Firebase Cloud Messaging setup
+
+- Android uses the existing `android/app/google-services.json`; its registered package must remain identical to `applicationId` (`com.example.qolqanat`). Confirm in Firebase Console that this file belongs to the intended Qolqanat Firebase project before release.
+- The Android Google Services Gradle plugin is configured in `settings.gradle.kts` and applied by the app module. FlutterFire manages the native Firebase SDK dependencies; do not add separate Firebase Messaging dependencies to Gradle.
+- In Railway Variables, set `FIREBASE_PROJECT_ID` and `FIREBASE_CREDENTIALS_JSON`. Create a Firebase Admin service account in Firebase Console, then store its full JSON value as the Railway secret variable. Never add this JSON or its private key to the repository or Flutter app.
+- Deploy the backend migration `notifications.0002_devicetoken_device_id_alter_devicetoken_token_and_more` before using device registration.
+- iOS push is not configured yet: add the matching `GoogleService-Info.plist`, APNs credentials in Firebase, and FlutterFire iOS options before enabling iOS messaging.
+
+### Google Sign-In setup
+
+- Register the existing Android `applicationId` in Google Cloud/Firebase OAuth configuration, and add the SHA-1 fingerprints for each debug/release signing certificate. The bundled Firebase config currently contains Android and Web OAuth client entries, but confirm that they belong to the intended Qolqanat Google Cloud project before release.
+- Set Railway variable `GOOGLE_OAUTH_CLIENT_ID` to the Web OAuth client ID. Build Flutter with `--dart-define=GOOGLE_WEB_CLIENT_ID=<same Web OAuth client ID>`; the ID is public client configuration, while client secrets must never be placed in Flutter.
+- The Django endpoint is `POST /api/auth/google/` with `{"id_token":"..."}`. It verifies the token server-side and returns Django JWTs. Existing password accounts with a matching Google email receive `409 account_link_required`; automatic takeover/linking is disabled.
+- The accounts migration adding `google_sub` must be deployed and applied on Railway before using this endpoint. Set Google OAuth credentials in Railway Variables; do not commit service-account or client-secret material.
+
 Чтобы включить полностью:
 1. Создать Firebase project и Android app (`com.example.qolqanat`).
 2. Добавить `android/app/google-services.json`.
@@ -152,6 +166,3 @@ flutter build apk --debug
 - Firebase (`google-services.json`, credentials JSON)
 - Railway env vars / PostgreSQL DATABASE_URL
 - (опционально) Cloudinary credentials для хранения изображений
-=======
-# qolqanat
->>>>>>> origin/main
