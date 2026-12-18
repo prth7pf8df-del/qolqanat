@@ -75,28 +75,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(width: 10),
                         const Text(
-                          'qolqanat',
+                          'Qolqanat',
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 20,
                             letterSpacing: -0.5,
+                            color: AppColors.primary,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 28),
                     const Text(
-                      'Добро пожаловать',
+                      'Вход в аккаунт',
                       style: TextStyle(
-                        fontSize: 28,
+                        fontSize: 30,
                         fontWeight: FontWeight.w800,
                         color: AppColors.text,
+                        letterSpacing: -0.5,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     const Text(
-                      'Войдите, чтобы найти мастера или принять заказ',
-                      style: TextStyle(color: AppColors.muted, fontSize: 15),
+                      'Войдите, чтобы найти специалиста или управлять заказами.',
+                      style: TextStyle(color: AppColors.muted, fontSize: 15, height: 1.4),
                     ),
                     const SizedBox(height: 28),
                     if (_error != null)
@@ -106,6 +108,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         decoration: BoxDecoration(
                           color: AppColors.danger.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.danger.withValues(alpha: 0.2)),
                         ),
                         child: Text(
                           _error!,
@@ -117,6 +120,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       keyboardType: TextInputType.emailAddress,
                       decoration: const InputDecoration(
                         labelText: 'Email',
+                        hintText: 'name@example.com',
                         prefixIcon: Icon(Icons.email_outlined),
                       ),
                       validator: (v) => (v == null || !v.contains('@'))
@@ -140,7 +144,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                       validator: (v) => (v == null || v.length < 6)
-                          ? 'Минимум 6 символов'
+                          ? 'Пароль должен быть не короче 6 символов'
                           : null,
                     ),
                     const SizedBox(height: 24),
@@ -163,7 +167,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       icon: const Icon(Icons.g_mobiledata_rounded, size: 24),
                       label: Text(_googleLabel(Localizations.localeOf(context).languageCode)),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 20),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -196,7 +200,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 }
 
 String _googleLabel(String languageCode) => switch (languageCode) {
-  'kk' => 'Google арқылы жалғастыру',
+  'kk' => 'Google арқылы кіру',
   'en' => 'Continue with Google',
-  _ => 'Продолжить с Google',
+  _ => 'Войти через Google',
 };

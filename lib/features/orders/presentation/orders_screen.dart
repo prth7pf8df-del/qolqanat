@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../auth/data/auth_controller.dart';
@@ -17,7 +18,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> with SingleTickerPr
   final _tabs = const [
     ('all', 'Все'),
     ('pending', 'Ожидают'),
-    ('accepted', 'Приняты'),
+    ('accepted', 'Подтверждены'),
     ('in_progress', 'В работе'),
     ('completed', 'Завершены'),
     ('cancelled', 'Отменены'),
@@ -51,14 +52,16 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> with SingleTickerPr
           final async = ref.watch(myOrdersProvider(key));
           return async.when(
             loading: () => const LoadingView(),
-            error: (e, _) => ErrorView(message: e.toString(), onRetry: () => ref.invalidate(myOrdersProvider(key))),
+            error: (e, _) => ErrorView(message: friendlyApiError(e), onRetry: () => ref.invalidate(myOrdersProvider(key))),
             data: (orders) {
               if (orders.isEmpty) {
                 return EmptyView(
                   icon: Icons.receipt_long_outlined,
-                  title: 'Заказов нет',
-                  subtitle: isProvider ? 'Новые заявки от клиентов появятся здесь.' : 'Когда вы оформите заказ, он появится здесь.',
-                  action: !isProvider ? ElevatedButton(onPressed: () => context.go('/home'), child: const Text('Найти специалиста')) : null,
+                  title: 'Заказов пока нет',
+                  subtitle: isProvider
+                      ? 'Когда клиент оформит заказ, он появится здесь.'
+                      : 'Выберите услугу и оформите первый заказ.',
+                  action: !isProvider ? ElevatedButton(onPressed: () => context.go('/home'), child: const Text('Найти услугу')) : null,
                 );
               }
               return RefreshIndicator(
@@ -77,13 +80,13 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> with SingleTickerPr
                           padding: const EdgeInsets.all(14),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(children: [
-                              Expanded(child: Text(o.serviceName.isNotEmpty ? o.serviceName : 'Заказ #${o.id}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+                              Expanded(child: Text(o.serviceName.isNotEmpty ? o.serviceName : 'Заказ №${o.id}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
                               StatusChip(status: o.status),
                             ]),
                             const SizedBox(height: 6),
                             Text(isProvider ? 'Клиент: ${o.customerName}' : 'Специалист: ${o.providerName}', style: const TextStyle(color: AppColors.muted)),
                             const SizedBox(height: 4),
-                            Text(o.addressText, style: const TextStyle(color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
+                            Text(o.addressText.isNotEmpty ? o.addressText : 'Адрес не указан', style: const TextStyle(color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
                             const SizedBox(height: 10),
                             Row(children: [
                               Text(formatPrice(o.price), style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),

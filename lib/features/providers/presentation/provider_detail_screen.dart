@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/network/api_client.dart';
 import '../data/providers_repository.dart';
 import '../../reviews/data/reviews_repository.dart';
 
@@ -21,7 +21,7 @@ class ProviderDetailScreen extends ConsumerWidget {
       body: providerAsync.when(
         loading: () => const LoadingView(),
         error: (error, _) => ErrorView(
-          message: friendlyMessage(error),
+          message: friendlyApiError(error),
           onRetry: () => ref.invalidate(providerDetailProvider(providerId)),
         ),
         data: (p) {
@@ -34,7 +34,7 @@ class ProviderDetailScreen extends ConsumerWidget {
                 children: [
                   CircleAvatar(
                     radius: 36,
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.10),
+                    backgroundColor: AppColors.softGreen,
                     backgroundImage: (p.avatar != null && p.avatar!.isNotEmpty) ? NetworkImage(p.avatar!) : null,
                     child: (p.avatar == null || p.avatar!.isEmpty)
                         ? Text(
@@ -50,12 +50,7 @@ class ProviderDetailScreen extends ConsumerWidget {
                       children: [
                         Row(
                           children: [
-                            Flexible(
-                              child: Text(
-                                p.displayName,
-                                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, height: 1.15, letterSpacing: -0.4),
-                              ),
-                            ),
+                            Flexible(child: Text(p.displayName, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, height: 1.15, letterSpacing: -0.4))),
                             if (p.isVerified) ...[
                               const SizedBox(width: 6),
                               const Icon(Icons.verified_rounded, size: 18, color: AppColors.primary),
@@ -73,10 +68,7 @@ class ProviderDetailScreen extends ConsumerWidget {
                           runSpacing: 8,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            if (p.reviewsCount > 0)
-                              _Meta(icon: Icons.star_rounded, iconColor: AppColors.accent, text: '${p.ratingAvg.toStringAsFixed(1)} (${p.reviewsCount} отзывов)')
-                            else
-                              const _Meta(text: 'Пока нет отзывов'),
+                            _Meta(icon: Icons.star_rounded, iconColor: const Color(0xFFE3A008), text: '${p.ratingAvg.toStringAsFixed(1)} (${p.reviewsCount} отзывов)'),
                             _Meta(icon: Icons.work_outline_rounded, text: '${p.experienceYears} лет опыта'),
                             _Meta(icon: Icons.location_on_outlined, text: p.city.isNotEmpty ? p.city : 'Кызылорда'),
                           ],
@@ -102,74 +94,25 @@ class ProviderDetailScreen extends ConsumerWidget {
                 )
               else
                 ...p.services.map((s) => InkWell(
-                      onTap: p.isAvailable ? () => context.push('/create-order?providerId=${p.id}&serviceId=${s.serviceId}') : null,
+                      onTap: () => context.push('/create-order?providerId=${p.id}&serviceId=${s.serviceId}'),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
                         child: Row(
                           children: [
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(s.serviceName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                                  const SizedBox(height: 3),
-                                  Text(s.description.isNotEmpty ? s.description : (s.priceUnit.isNotEmpty ? s.priceUnit : s.categoryName), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                                  if (s.experienceYears != null)
-                                    Text('Опыт по услуге: ${s.experienceYears} лет', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                                ],
-                              ),
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(s.serviceName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                                const SizedBox(height: 3),
+                                Text(s.priceUnit.isNotEmpty ? s.priceUnit : s.categoryName, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                              ]),
                             ),
                             const SizedBox(width: 12),
-                            Text(
-                              s.pricingType == 'fixed' && s.price > 0 ? formatPrice(s.price) : 'Цена договорная',
-                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary),
-                            ),
+                            Text(formatPrice(s.price), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary)),
                           ],
                         ),
                       ),
                     )),
-              const SizedBox(height: 28),
-              const _SectionLabel(title: 'Портфолио'),
-              const SizedBox(height: 8),
-              if (p.portfolio.isEmpty)
-                const Text('Фотографии работ пока не добавлены.', style: TextStyle(color: AppColors.muted))
-              else
-                SizedBox(
-                  height: 208,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: p.portfolio.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 10),
-                    itemBuilder: (context, index) {
-                      final item = p.portfolio[index];
-                      return SizedBox(
-                        width: 230,
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(14),
-                            child: Image.network(
-                              item['image']?.toString() ?? '',
-                              width: 230,
-                              height: 158,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => Container(
-                                width: 230,
-                                height: 158,
-                                color: AppColors.surfaceMuted,
-                                child: const Icon(Icons.image_not_supported_outlined),
-                              ),
-                            ),
-                          ),
-                          if ((item['caption'] ?? '').toString().isNotEmpty) ...[
-                            const SizedBox(height: 5),
-                            Text(item['caption'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.inkSoft)),
-                          ],
-                        ]),
-                      );
-                    },
-                  ),
-                ),
               const SizedBox(height: 28),
               const _SectionLabel(title: 'Отзывы'),
               const SizedBox(height: 4),
@@ -184,30 +127,22 @@ class ProviderDetailScreen extends ConsumerWidget {
                 ),
                 data: (reviews) {
                   if (reviews.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 14),
-                      child: Text('Пока нет отзывов.', style: TextStyle(color: AppColors.muted)),
-                    );
+                    return const Padding(padding: EdgeInsets.symmetric(vertical: 14), child: Text('Пока нет отзывов.', style: TextStyle(color: AppColors.muted)));
                   }
                   return Column(
                     children: reviews.take(5).map((r) => Container(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(child: Text(r.customerName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
-                              _Stars(rating: r.rating),
-                            ],
-                          ),
-                          if (r.text.isNotEmpty) ...[
-                            const SizedBox(height: 6),
-                            Text(r.text, style: const TextStyle(color: AppColors.inkSoft, height: 1.45, fontSize: 14)),
-                          ],
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          Expanded(child: Text(r.customerName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
+                          _Stars(rating: r.rating),
+                        ]),
+                        if (r.text.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text(r.text, style: const TextStyle(color: AppColors.inkSoft, height: 1.45, fontSize: 14)),
                         ],
-                      ),
+                      ]),
                     )).toList(),
                   );
                 },
@@ -223,8 +158,8 @@ class ProviderDetailScreen extends ConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
                   child: ElevatedButton(
-                    onPressed: p.isAvailable ? () => context.push('/create-order?providerId=${p.id}&serviceId=${p.services.first.serviceId}') : null,
-                    child: Text(p.isAvailable ? 'Заказать услугу' : 'Сейчас не принимает'),
+                    onPressed: () => context.push('/create-order?providerId=${p.id}&serviceId=${p.services.first.serviceId}'),
+                    child: const Text('Заказать услугу'),
                   ),
                 ),
               ),
@@ -235,22 +170,17 @@ class ProviderDetailScreen extends ConsumerWidget {
 }
 
 class _Meta extends StatelessWidget {
-  final IconData? icon;
+  final IconData icon;
   final String text;
   final Color? iconColor;
-  const _Meta({this.icon, required this.text, this.iconColor});
+  const _Meta({required this.icon, required this.text, this.iconColor});
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icon != null) ...[
-          Icon(icon, size: 16, color: iconColor ?? AppColors.muted),
-          const SizedBox(width: 4),
-        ],
-        Text(text, style: const TextStyle(fontSize: 13, color: AppColors.inkSoft)),
-      ],
-    );
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: 16, color: iconColor ?? AppColors.muted),
+      const SizedBox(width: 4),
+      Text(text, style: const TextStyle(fontSize: 13, color: AppColors.inkSoft)),
+    ]);
   }
 }
 
@@ -285,11 +215,6 @@ class _Stars extends StatelessWidget {
   const _Stars({required this.rating});
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(5, (i) => Icon(i < rating ? Icons.star_rounded : Icons.star_border_rounded, size: 15, color: AppColors.accent)),
-    );
+    return Row(mainAxisSize: MainAxisSize.min, children: List.generate(5, (i) => Icon(i < rating ? Icons.star_rounded : Icons.star_border_rounded, size: 15, color: const Color(0xFFE3A008))));
   }
 }
-
-String friendlyMessage(Object error) => friendlyApiError(error);

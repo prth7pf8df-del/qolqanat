@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../data/notifications_repository.dart';
@@ -22,9 +23,9 @@ class NotificationsScreen extends ConsumerWidget {
       ),
       body: async.when(
         loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(message: e.toString(), onRetry: () => ref.invalidate(notificationsProvider)),
+        error: (e, _) => ErrorView(message: friendlyApiError(e), onRetry: () => ref.invalidate(notificationsProvider)),
         data: (items) {
-          if (items.isEmpty) return const EmptyView(icon: Icons.notifications_none_outlined, title: 'Уведомлений нет', subtitle: 'Здесь будут новости по вашим заказам и сообщениям.');
+          if (items.isEmpty) return const EmptyView(icon: Icons.notifications_none_outlined, title: 'Уведомлений пока нет', subtitle: 'Здесь будут новости по заказам и сообщениям.');
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(notificationsProvider),
             child: ListView.separated(
@@ -34,7 +35,7 @@ class NotificationsScreen extends ConsumerWidget {
               itemBuilder: (context, i) {
                 final n = items[i];
                 return Card(
-                  color: n.isRead ? Colors.white : AppColors.primary.withValues(alpha: 0.04),
+                  color: n.isRead ? Colors.white : AppColors.softGreen,
                   child: ListTile(
                     leading: Icon(_icon(n.type), color: AppColors.primary),
                     title: Text(n.title, style: TextStyle(fontWeight: n.isRead ? FontWeight.w500 : FontWeight.w700)),

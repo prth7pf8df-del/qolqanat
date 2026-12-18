@@ -64,7 +64,7 @@ class CategoryServicesScreen extends ConsumerWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SectionTitle(title: 'Подкатегории'),
+                  const SectionTitle(title: '????????????'),
                   const SizedBox(height: 9),
                   SizedBox(
                     height: 120,
@@ -91,16 +91,17 @@ class CategoryServicesScreen extends ConsumerWidget {
             loading: () => const SizedBox.shrink(),
             error: (error, _) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Text('Не удалось загрузить подкатегории: ${friendlyApiError(error)}', style: const TextStyle(color: AppColors.muted)),
+              child: Text('?? ??????? ????????? ????????????: ${friendlyApiError(error)}', style: const TextStyle(color: AppColors.muted)),
             ),
           ),
-          const SectionTitle(title: 'Услуги'),
+          const SectionTitle(title: '??????'),
           const SizedBox(height: 8),
           servicesAsync.when(
             data: (services) => services.isEmpty
                 ? const EmptyView(
                     icon: Icons.home_repair_service_outlined,
-                    title: 'Услуг пока нет',
+                    title: '????? ???? ???',
+                    subtitle: '? ???? ????????? ???? ??? ????????? ?????.',
                   )
                 : Column(
                     children: services
@@ -113,8 +114,8 @@ class CategoryServicesScreen extends ConsumerWidget {
                                   ? s.categoryName
                                   : s.localizedDescription(locale),
                               price: s.pricingType == 'fixed' && s.basePrice > 0
-                                  ? 'От ${formatPrice(s.basePrice)}'
-                                  : 'Уточнить',
+                                  ? '?? ${formatPrice(s.basePrice)}'
+                                  : '???? ?? ???????',
                               imageAsset: s.imageAsset.isNotEmpty
                                   ? s.imageAsset
                                   : (serviceArtwork(name: s.name, slug: s.slug) ?? s.iconAsset),
@@ -133,20 +134,20 @@ class CategoryServicesScreen extends ConsumerWidget {
                   ),
             loading: () => const LoadingView(),
             error: (e, _) => ErrorView(
-              message: e.toString(),
+              message: friendlyApiError(e),
               onRetry: () => ref.invalidate(servicesProvider(slug)),
             ),
           ),
           const SizedBox(height: 16),
-          const SectionTitle(title: 'Специалисты в этой категории'),
+          const SectionTitle(title: '??????????? ? ???? ?????????'),
           const SizedBox(height: 8),
           providersAsync.when(
             data: (providers) => providers.isEmpty
                 ? const EmptyView(
                     icon: Icons.person_search_outlined,
-                    title: 'Пока нет специалистов',
+                    title: '???????????? ???? ???',
                     subtitle:
-                        'Специалисты появятся здесь, когда добавят эту услугу.',
+                        '????? ?????????????? ??????????? ??????? ??? ??????, ??? ???????? ?????.',
                   )
                 : Column(
                     children: providers
@@ -156,14 +157,14 @@ class CategoryServicesScreen extends ConsumerWidget {
                             child: SpecialistCard(
                               name: p.displayName,
                               specialty: p.description.isEmpty
-                                  ? 'Специалист по дому'
+                                  ? '?????????? ?? ????'
                                   : p.description,
                               rating: p.reviewsCount > 0
                                   ? p.ratingAvg.toStringAsFixed(1)
-                                  : 'Нет отзывов',
+                                  : '??? ???????',
                               location: p.city.isNotEmpty
                                   ? p.city
-                                  : 'Кызылорда',
+                                  : '?????????',
                               imageUrl: p.avatar,
                               onTap: () => context.push('/provider/${p.id}'),
                             ),
@@ -173,7 +174,7 @@ class CategoryServicesScreen extends ConsumerWidget {
                   ),
             loading: () => const LoadingView(),
             error: (e, _) => ErrorView(
-              message: e.toString(),
+              message: friendlyApiError(e),
               onRetry: () =>
                   ref.invalidate(providersListProvider(providerQuery)),
             ),

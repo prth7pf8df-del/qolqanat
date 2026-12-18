@@ -23,14 +23,14 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               CircleAvatar(
                 radius: 30,
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.softGreen,
                 child: Text(
                   user.displayName.isNotEmpty
                       ? user.displayName[0].toUpperCase()
                       : 'Q',
                   style: const TextStyle(
                     fontSize: 23,
-                    color: Colors.white,
+                    color: AppColors.primary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -169,7 +169,7 @@ class ProfileScreen extends ConsumerWidget {
                 applicationName: 'Qolqanat',
                 applicationVersion: '1.0.0',
                 applicationLegalese:
-                    'Сервис поиска бытовых специалистов. MVP-версия.',
+                    'Сервис поиска специалистов для дома.',
               );
             },
           ),

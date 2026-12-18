@@ -130,16 +130,16 @@ String friendlyApiError(Object e) {
     if (e.type == DioExceptionType.connectionTimeout ||
         e.type == DioExceptionType.receiveTimeout ||
         e.type == DioExceptionType.sendTimeout) {
-      return 'Превышено время ожидания. Проверьте подключение к интернету.';
+      return 'Сервер отвечает слишком долго. Проверьте подключение к интернету и попробуйте ещё раз.';
     }
     if (e.type == DioExceptionType.connectionError) {
       return 'Не удалось подключиться к серверу. Проверьте интернет или адрес API.';
     }
     if ((e.response?.statusCode ?? 0) >= 500) {
-      return 'Сервис временно недоступен. Попробуйте ещё раз позже.';
+      return 'Ошибка сервера. Попробуйте ещё раз чуть позже.';
     }
     if (e.response?.statusCode == 401) return 'Неверный email или пароль.';
-    return 'Ошибка сети. Попробуйте ещё раз.';
+    return 'Не удалось выполнить запрос. Попробуйте ещё раз.';
   }
   return e.toString().replaceFirst('Exception: ', '');
 }

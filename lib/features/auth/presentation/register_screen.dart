@@ -81,12 +81,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               children: [
                 const Text(
                   'Создайте аккаунт Qolqanat',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.4),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 const Text(
-                  'Один аккаунт — для заказа услуг и работы специалистом.',
-                  style: TextStyle(color: AppColors.muted),
+                  'Выберите роль: заказывать услуги или принимать заказы.',
+                  style: TextStyle(color: AppColors.muted, height: 1.4),
                 ),
                 const SizedBox(height: 20),
                 if (_error != null)
@@ -96,6 +96,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     decoration: BoxDecoration(
                       color: AppColors.danger.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.danger.withValues(alpha: 0.2)),
                     ),
                     child: Text(
                       _error!,
@@ -120,7 +121,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _RoleCard(
-                        title: 'Оказывать услуги',
+                        title: 'Предлагать услуги',
                         icon: Icons.handyman_outlined,
                         selected: _role == 'provider',
                         onTap: () => setState(() => _role = 'provider'),
@@ -174,6 +175,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   keyboardType: TextInputType.phone,
                   decoration: const InputDecoration(
                     labelText: 'Телефон',
+                    hintText: '+7 ...',
                     prefixIcon: Icon(Icons.phone_outlined),
                   ),
                   validator: (v) {
@@ -208,7 +210,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   controller: _confirm,
                   obscureText: _obscure,
                   decoration: const InputDecoration(
-                    labelText: 'Подтвердите пароль',
+                    labelText: 'Повторите пароль',
                     prefixIcon: Icon(Icons.lock_outline),
                   ),
                   validator: (v) =>
@@ -264,9 +266,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 }
 
 String _googleLabel(String languageCode) => switch (languageCode) {
-  'kk' => 'Google арқылы жалғастыру',
+  'kk' => 'Google арқылы кіру',
   'en' => 'Continue with Google',
-  _ => 'Продолжить с Google',
+  _ => 'Войти через Google',
 };
 
 class _RoleCard extends StatelessWidget {
@@ -288,9 +290,7 @@ class _RoleCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: selected
-              ? AppColors.primary.withValues(alpha: 0.08)
-              : Colors.white,
+          color: selected ? AppColors.softGreen : Colors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: selected ? AppColors.primary : AppColors.border,

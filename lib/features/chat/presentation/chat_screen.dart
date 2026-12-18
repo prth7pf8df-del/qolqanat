@@ -74,13 +74,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (text.isEmpty) return;
     _ctrl.clear();
     try {
-      // send via REST (reliable) and also WS if connected
       final msg = await ref.read(chatRepositoryProvider).sendMessage(widget.conversationId, text);
       setState(() {
         if (!_messages.any((m) => m.id == msg.id)) _messages = [..._messages, msg];
       });
       _scrollToEnd();
-      // also try ws (backend broadcasts on REST save too; but this is harmless)
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyApiError(e))));
     }

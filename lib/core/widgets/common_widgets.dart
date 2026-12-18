@@ -151,12 +151,12 @@ class RatingWidget extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      const Icon(Icons.star_rounded, size: 16, color: AppColors.accent),
+      const Icon(Icons.star_rounded, size: 16, color: Color(0xFFE3A008)),
       const SizedBox(width: 3),
       Text(rating, style: const TextStyle(fontWeight: FontWeight.w700)),
       if (count != null)
         Text(
-          ' · $count',
+          ' ($count)',
           style: const TextStyle(color: AppColors.muted, fontSize: 12),
         ),
     ],
@@ -613,13 +613,13 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, color) = switch (status) {
-      'pending' => ('Ожидает', AppColors.muted),
-      'accepted' => ('Принят', AppColors.primary),
+      'pending' => ('Ожидает подтверждения', AppColors.warning),
+      'accepted' => ('Подтверждён', AppColors.primary),
       'in_progress' => ('В работе', AppColors.primaryDark),
       'completed' => ('Завершён', AppColors.success),
       'cancelled' => ('Отменён', AppColors.danger),
-      'paid' => ('Оплачено', AppColors.success),
-      'failed' => ('Ошибка', AppColors.danger),
+      'paid' => ('Оплачен', AppColors.success),
+      'failed' => ('Ошибка оплаты', AppColors.danger),
       'refunded' => ('Возврат', AppColors.muted),
       _ => (status, AppColors.muted),
     };
@@ -658,7 +658,7 @@ String formatDate(String? iso) {
     'фев',
     'мар',
     'апр',
-    'мая',
+    'май',
     'июн',
     'июл',
     'авг',

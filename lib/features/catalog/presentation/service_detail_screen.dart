@@ -85,7 +85,7 @@ class ServiceDetailScreen extends ConsumerWidget {
                     if (service.pricingType == 'fixed' && service.basePrice > 0) ...[
                       const SizedBox(height: 12),
                       Text(
-                        'От ${formatPrice(service.basePrice)} ${service.priceUnit}',
+                        '?? ${formatPrice(service.basePrice)} ${service.priceUnit}',
                         style: const TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w700,
@@ -94,11 +94,11 @@ class ServiceDetailScreen extends ConsumerWidget {
                       ),
                     ],
                     const SizedBox(height: 20),
-                    const SectionTitle(title: 'Об услуге'),
+                    const SectionTitle(title: '?? ??????'),
                     const SizedBox(height: 8),
                     Text(
                       serviceDescription.trim().isEmpty
-                          ? 'Подробности услуги уточняются у выбранного специалиста.'
+                          ? '???????? ?????? ???????? ????? ?????????? ????????????.'
                           : serviceDescription,
                       style: const TextStyle(
                         color: AppColors.inkSoft,
@@ -107,7 +107,7 @@ class ServiceDetailScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    const SectionTitle(title: 'Специалисты по этой услуге'),
+                    const SectionTitle(title: '??????????? ?? ???? ??????'),
                     const SizedBox(height: 10),
                     providersAsync.when(
                       loading: () => const Padding(
@@ -125,8 +125,8 @@ class ServiceDetailScreen extends ConsumerWidget {
                         if (matching.isEmpty) {
                           return const EmptyView(
                             icon: Icons.person_search_outlined,
-                            title: 'Специалисты пока не добавили эту услугу',
-                            subtitle: 'Каталог покажет исполнителей, когда они укажут услугу в своём профиле.',
+                            title: '???????????? ???? ???',
+                            subtitle: '????? ?????????????? ?????????? ??????? ??? ??????, ??? ????? ????? ??????? ?????.',
                           );
                         }
                         return Column(
@@ -141,8 +141,8 @@ class ServiceDetailScreen extends ConsumerWidget {
                                       : serviceName,
                                   rating: provider.reviewsCount > 0
                                       ? provider.ratingAvg.toStringAsFixed(1)
-                                      : 'Нет отзывов',
-                                  location: provider.city,
+                                      : '??? ???????',
+                                  location: provider.city.isNotEmpty ? provider.city : '?????????',
                                   imageUrl: provider.avatar,
                                   onTap: () => context.push('/provider/${provider.id}'),
                                 ),
@@ -153,7 +153,7 @@ class ServiceDetailScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 12),
                     const Text(
-                      'Отзывы и подтверждённый рейтинг доступны в профиле специалиста. Если в каталоге не указана цена, её можно обсудить при оформлении заявки.',
+                      '?????? ? ??????? ???????????? ? ??????? ???????????. ???? ????? ??? ??????????? ???????????, ?????????? ???????? ????? ??? ?????????.',
                       style: TextStyle(color: AppColors.muted, fontSize: 12, height: 1.4),
                     ),
                   ],
