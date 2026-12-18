@@ -40,7 +40,7 @@ class OrderDetailScreen extends ConsumerWidget {
               _InfoRow(label: 'Адрес', value: o.addressText.isNotEmpty ? o.addressText : '—'),
               _InfoRow(label: 'Дата', value: o.scheduledDate ?? 'Не указана'),
               _InfoRow(label: 'Время', value: o.scheduledTime ?? 'Не указано'),
-              _InfoRow(label: 'Стоимость', value: formatPrice(o.price)),
+              _InfoRow(label: 'Стоимость', value: o.price > 0 ? formatPrice(o.price) : 'По договорённости'),
               const SizedBox(height: 12),
               const Text('Описание задачи', style: TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),

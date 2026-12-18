@@ -81,6 +81,7 @@ class ProviderProfile {
   final String? avatar;
   final String? phone;
   final List<ProviderServiceItem> services;
+  final List<Map<String, dynamic>> portfolio;
 
   ProviderProfile({
     required this.id,
@@ -99,6 +100,7 @@ class ProviderProfile {
     this.avatar,
     this.phone,
     this.services = const [],
+    this.portfolio = const [],
   });
 
   factory ProviderProfile.fromJson(Map<String, dynamic> j) => ProviderProfile(
@@ -120,6 +122,9 @@ class ProviderProfile {
         services: (j['services'] as List? ?? [])
             .map((e) => ProviderServiceItem.fromJson(e as Map<String, dynamic>))
             .toList(),
+        portfolio: (j['portfolio'] as List? ?? [])
+            .map((e) => (e as Map).cast<String, dynamic>())
+            .toList(),
       );
 }
 
@@ -130,9 +135,12 @@ class ProviderServiceItem {
   final String categoryName;
   final int categoryId;
   final double price;
+  final String pricingType;
   final String priceUnit;
   final String description;
+  final int? experienceYears;
   final bool isActive;
+  final String? createdAt;
 
   ProviderServiceItem({
     required this.id,
@@ -141,9 +149,12 @@ class ProviderServiceItem {
     required this.categoryName,
     required this.categoryId,
     required this.price,
+    this.pricingType = 'fixed',
     required this.priceUnit,
     required this.description,
+    this.experienceYears,
     required this.isActive,
+    this.createdAt,
   });
 
   factory ProviderServiceItem.fromJson(Map<String, dynamic> j) => ProviderServiceItem(
@@ -153,8 +164,11 @@ class ProviderServiceItem {
         categoryName: j['category_name'] ?? '',
         categoryId: j['category_id'] ?? 0,
         price: double.tryParse(j['price']?.toString() ?? '0') ?? 0,
+        pricingType: j['pricing_type'] ?? 'fixed',
         priceUnit: j['price_unit'] ?? '',
         description: j['description'] ?? '',
+        experienceYears: j['experience_years'] as int?,
         isActive: j['is_active'] ?? true,
+        createdAt: j['created_at']?.toString(),
       );
 }

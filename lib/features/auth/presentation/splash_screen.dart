@@ -21,23 +21,43 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     return Scaffold(
       body: Container(
         width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [AppColors.primaryDark, AppColors.primary],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: const Column(
+        color: AppColors.bg,
+        child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.handyman_rounded, size: 72, color: Colors.white),
-            SizedBox(height: 16),
-            Text('Qolqanat', style: TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
-            SizedBox(height: 8),
-            Text('Сервис надёжных специалистов', style: TextStyle(color: Colors.white70, fontSize: 15)),
-            SizedBox(height: 32),
-            CircularProgressIndicator(color: Colors.white),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Image.asset(
+                'assets/images/app_icon_1024.png',
+                width: 68,
+                height: 68,
+                fit: BoxFit.cover,
+              ),
+            ),
+            const SizedBox(height: 17),
+            const Text(
+              'qolqanat',
+              style: TextStyle(
+                color: AppColors.text,
+                fontSize: 32,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -1,
+              ),
+            ),
+            const SizedBox(height: 7),
+            const Text(
+              'Помощь для дома — рядом',
+              style: TextStyle(color: AppColors.muted, fontSize: 14),
+            ),
+            const SizedBox(height: 30),
+            const SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.primary,
+              ),
+            ),
           ],
         ),
       ),

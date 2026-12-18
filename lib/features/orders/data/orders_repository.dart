@@ -86,21 +86,29 @@ class OrdersRepository {
   Future<OrderModel> createOrder({
     required int providerId,
     required int serviceId,
+    required int providerServiceId,
     required String addressText,
     required String description,
-    required double price,
     String? scheduledDate,
     String? scheduledTime,
     List<String>? photoPaths,
+    int? analysisId,
+    int? propertyId,
+    int? equipmentId,
+    bool isEmergency = false,
   }) async {
     final form = FormData.fromMap({
       'provider': providerId,
       'service': serviceId,
+      'provider_service': providerServiceId,
       'address_text': addressText,
       'description': description,
-      'price': price.toStringAsFixed(0),
       if (scheduledDate != null && scheduledDate.isNotEmpty) 'scheduled_date': scheduledDate,
       if (scheduledTime != null && scheduledTime.isNotEmpty) 'scheduled_time': scheduledTime,
+      if (analysisId != null) 'ai_analysis': analysisId,
+      if (propertyId != null) 'property': propertyId,
+      if (equipmentId != null) 'equipment': equipmentId,
+      'is_emergency': isEmergency,
       if (photoPaths != null)
         'photos': [for (final p in photoPaths) await MultipartFile.fromFile(p, filename: p.split(RegExp(r'[\\/]')).last)],
     });

@@ -13,99 +13,253 @@ class ProviderDashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authControllerProvider).user;
-    final ordersAsync = ref.watch(myOrdersProvider('provider:all'));
+    final allAsync = ref.watch(myOrdersProvider('provider:all'));
     final pendingAsync = ref.watch(myOrdersProvider('provider:pending'));
+    final name = (user?.firstName.trim().isNotEmpty == true) ? user!.firstName.trim() : 'специалист';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Панель специалиста'),
-        actions: [IconButton(onPressed: () => context.push('/notifications'), icon: const Icon(Icons.notifications_none_rounded))],
+        title: const Text('Кабинет'),
+        actions: [
+          IconButton(
+            tooltip: 'Уведомления',
+            onPressed: () => context.push('/notifications'),
+            icon: const Icon(Icons.notifications_none_rounded),
+          ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(myOrdersProvider('provider:all'));
           ref.invalidate(myOrdersProvider('provider:pending'));
+          await ref.read(authControllerProvider.notifier).refreshMe();
         },
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           children: [
-            Text('Здравствуйте, ${user?.firstName.isNotEmpty == true ? user!.firstName : 'специалист'}!', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 4),
-            const Text('Управляйте заявками и профилем в одном месте.', style: TextStyle(color: AppColors.muted)),
+            Text('Здравствуйте, $name', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+            const SizedBox(height: 6),
+            const Text('Здесь — только то, что важно прямо сейчас.', style: TextStyle(color: AppColors.muted, fontSize: 14)),
+            const SizedBox(height: 20),
+
+            _StatusCard(
+              isAvailable: user?.providerProfile?.isAvailable ?? true,
+              onManage: () => context.push('/edit-provider-profile'),
+            ),
             const SizedBox(height: 16),
-            ordersAsync.when(
-              loading: () => const LoadingView(),
-              error: (e, _) => ErrorView(message: e.toString(), onRetry: () { ref.invalidate(myOrdersProvider('provider:all')); ref.invalidate(myOrdersProvider('provider:pending')); }),
+
+            allAsync.when(
+              loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: LoadingView()),
+              error: (e, _) => _InlineError(message: friendlyApiError(e), onRetry: () => ref.invalidate(myOrdersProvider('provider:all'))),
               data: (orders) {
                 final pending = orders.where((o) => o.status == 'pending').length;
                 final active = orders.where((o) => o.status == 'accepted' || o.status == 'in_progress').length;
                 final completed = orders.where((o) => o.status == 'completed').length;
-                final earnings = orders.where((o) => o.status == 'completed').fold<double>(0, (s, o) => s + o.price);
-                return Column(children: [
-                  Row(children: [
-                    Expanded(child: _StatCard(label: 'Новые', value: '$pending', color: AppColors.accent)),
+                return Row(
+                  children: [
+                    Expanded(child: _MetricTile(label: 'Новые', value: '$pending', emphasis: pending > 0)),
                     const SizedBox(width: 10),
-                    Expanded(child: _StatCard(label: 'Активные', value: '$active', color: AppColors.primary)),
-                  ]),
-                  const SizedBox(height: 10),
-                  Row(children: [
-                    Expanded(child: _StatCard(label: 'Завершены', value: '$completed', color: AppColors.success)),
+                    Expanded(child: _MetricTile(label: 'Активные', value: '$active')),
                     const SizedBox(width: 10),
-                    Expanded(child: _StatCard(label: 'Заработок', value: formatPrice(earnings), color: const Color(0xFF3A8DDE))),
-                  ]),
-                ]);
+                    Expanded(child: _MetricTile(label: 'Завершено', value: '$completed')),
+                  ],
+                );
               },
             ),
-            const SizedBox(height: 20),
-            Row(children: [
-              const Expanded(child: Text('Новые заявки', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
-              TextButton(onPressed: () => context.push('/edit-provider-profile'), child: const Text('Мой профиль')),
-            ]),
+
+            const SizedBox(height: 24),
+            _ProfileHint(onTap: () => context.push('/edit-provider-profile')),
+            const SizedBox(height: 24),
+
+            Row(
+              children: [
+                const Expanded(child: Text('Новые заявки', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+                TextButton(onPressed: () => context.push('/orders'), child: const Text('Все заказы')),
+              ],
+            ),
+            const SizedBox(height: 4),
+
             pendingAsync.when(
-              loading: () => const LoadingView(),
-              error: (e, _) => Text('Ошибка: $e'),
-              data: (items) {
-                if (items.isEmpty) return const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('Новых заявок пока нет.', style: TextStyle(color: AppColors.muted))));
-                return Column(children: items.take(5).map((o) => Card(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [Expanded(child: Text(o.serviceName, style: const TextStyle(fontWeight: FontWeight.w700))), StatusChip(status: o.status)]),
-                      const SizedBox(height: 6),
-                      Text('Клиент: ${o.customerName}', style: const TextStyle(color: AppColors.muted)),
-                      Text(o.addressText, style: const TextStyle(color: AppColors.muted)),
-                      const SizedBox(height: 8),
-                      Text(formatPrice(o.price), style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 10),
-                      Row(children: [
-                        Expanded(child: ElevatedButton(onPressed: () async {
-                          try {
-                            await ref.read(ordersRepositoryProvider).updateStatus(o.id, 'accepted');
-                            ref.invalidate(myOrdersProvider('provider:all'));
-                            ref.invalidate(myOrdersProvider('provider:pending'));
-                          } catch (e) { if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyApiError(e)))); }
-                        }, child: const Text('Принять'))),
-                        const SizedBox(width: 10),
-                        Expanded(child: OutlinedButton(onPressed: () async {
-                          try {
-                            await ref.read(ordersRepositoryProvider).updateStatus(o.id, 'cancelled', note: 'Отклонено специалистом');
-                            ref.invalidate(myOrdersProvider('provider:all'));
-                            ref.invalidate(myOrdersProvider('provider:pending'));
-                          } catch (e) { if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyApiError(e)))); }
-                        }, child: const Text('Отклонить'))),
-                      ]),
-                      const SizedBox(height: 6),
-                      Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => context.push('/order/${o.id}'), child: const Text('Открыть заказ'))),
-                    ]),
-                  ),
-                )).toList());
+              loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: LoadingView()),
+              error: (e, _) => _InlineError(message: friendlyApiError(e), onRetry: () => ref.invalidate(myOrdersProvider('provider:pending'))),
+              data: (orders) {
+                if (orders.isEmpty) {
+                  return Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
+                    child: const Text('Новых заявок пока нет. Когда клиент оформит заказ, он появится здесь.', style: TextStyle(color: AppColors.muted, height: 1.45)),
+                  );
+                }
+                return Column(
+                  children: orders.take(5).map((order) => _RequestCard(
+                    order: order,
+                    onOpen: () => context.push('/order/${order.id}').then((_) {
+                      ref.invalidate(myOrdersProvider('provider:all'));
+                      ref.invalidate(myOrdersProvider('provider:pending'));
+                    }),
+                    onAccept: () => _updateStatus(context, ref, order.id, 'accepted'),
+                    onDecline: () => _confirmDecline(context, ref, order.id),
+                  )).toList(),
+                );
               },
             ),
-            const SizedBox(height: 12),
-            const Text('Совет', style: TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
-            const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('Заполните профиль и добавьте услуги с ценами — так клиенты быстрее выберут вас.', style: TextStyle(color: AppColors.muted, height: 1.4)))),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _updateStatus(BuildContext context, WidgetRef ref, int orderId, String status, {String? note}) async {
+    try {
+      await ref.read(ordersRepositoryProvider).updateStatus(orderId, status, note: note);
+      ref.invalidate(myOrdersProvider('provider:all'));
+      ref.invalidate(myOrdersProvider('provider:pending'));
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyApiError(e))));
+      }
+    }
+  }
+
+  Future<void> _confirmDecline(BuildContext context, WidgetRef ref, int orderId) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Отклонить заявку?'),
+        content: const Text('Клиент увидит, что заказ отменён.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Назад')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Отклонить')),
+        ],
+      ),
+    );
+    if (ok == true && context.mounted) {
+      await _updateStatus(context, ref, orderId, 'cancelled', note: 'Отклонено специалистом');
+    }
+  }
+}
+
+class _StatusCard extends StatelessWidget {
+  final bool isAvailable;
+  final VoidCallback onManage;
+  const _StatusCard({required this.isAvailable, required this.onManage});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isAvailable ? AppColors.success : AppColors.accent;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
+      child: Row(
+        children: [
+          Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(isAvailable ? 'Вы принимаете заказы' : 'Приём заказов выключен', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+              const SizedBox(height: 2),
+              Text(isAvailable ? 'Клиенты могут отправлять вам заявки.' : 'Включите доступность в профиле, когда будете готовы.', style: const TextStyle(color: AppColors.muted, fontSize: 13, height: 1.35)),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          TextButton(onPressed: onManage, child: const Text('Настроить')),
+        ],
+      ),
+    );
+  }
+}
+
+class _MetricTile extends StatelessWidget {
+  final String label;
+  final String value;
+  final bool emphasis;
+  const _MetricTile({required this.label, required this.value, this.emphasis = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(value, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: emphasis ? AppColors.primary : AppColors.text)),
+        const SizedBox(height: 2),
+        Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+      ]),
+    );
+  }
+}
+
+class _RequestCard extends StatelessWidget {
+  final OrderModel order;
+  final VoidCallback onOpen;
+  final VoidCallback onAccept;
+  final VoidCallback onDecline;
+  const _RequestCard({required this.order, required this.onOpen, required this.onAccept, required this.onDecline});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        InkWell(
+          onTap: onOpen,
+          child: Row(
+            children: [
+              Expanded(child: Text(order.serviceName.isNotEmpty ? order.serviceName : 'Заказ #${order.id}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+              Text(formatPrice(order.price), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+              const SizedBox(width: 4),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.muted, size: 20),
+            ],
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(order.customerName, style: const TextStyle(color: AppColors.inkSoft, fontSize: 13)),
+        if (order.addressText.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Text(order.addressText, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+        ],
+        if (order.description.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(order.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.inkSoft)),
+        ],
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(child: ElevatedButton(onPressed: onAccept, child: const Text('Принять'))),
+            const SizedBox(width: 10),
+            Expanded(child: OutlinedButton(onPressed: onDecline, child: const Text('Отклонить'))),
+          ],
+        ),
+      ]),
+    );
+  }
+}
+
+class _ProfileHint extends StatelessWidget {
+  final VoidCallback onTap;
+  const _ProfileHint({required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: AppColors.surfaceMuted, borderRadius: BorderRadius.circular(14)),
+        child: Row(
+          children: [
+            const Icon(Icons.person_outline_rounded, color: AppColors.primary),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Профиль и услуги', style: TextStyle(fontWeight: FontWeight.w600)),
+                SizedBox(height: 2),
+                Text('Обновите описание, цены и доступность.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              ]),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
           ],
         ),
       ),
@@ -113,20 +267,18 @@ class ProviderDashboardScreen extends ConsumerWidget {
   }
 }
 
-class _StatCard extends StatelessWidget {
-  final String label; final String value; final Color color;
-  const _StatCard({required this.label, required this.value, required this.color});
+class _InlineError extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+  const _InlineError({required this.message, required this.onRetry});
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: const TextStyle(color: AppColors.muted)),
-          const SizedBox(height: 6),
-          Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color)),
-        ]),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(children: [
+        Expanded(child: Text(message, style: const TextStyle(color: AppColors.muted))),
+        TextButton(onPressed: onRetry, child: const Text('Повторить')),
+      ]),
     );
   }
 }

@@ -1,15 +1,19 @@
+
 class AppConfig {
-  // Change this to your Railway/public backend URL for production.
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000/api',
+    defaultValue: 'https://qolqanat-production.up.railway.app/api',
   );
 
   static const String wsBaseUrl = String.fromEnvironment(
     'WS_BASE_URL',
-    defaultValue: 'ws://10.0.2.2:8000/ws',
+    defaultValue: 'wss://qolqanat-production.up.railway.app/ws',
   );
 
-  // 2GIS key is loaded from asset (dgissdk.key) when available.
+  static const String googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+    defaultValue: '13435044927-pb3jdrhn4rotd3klo09iogcau336cngh.apps.googleusercontent.com',
+  );
+
   static const String dgisKeyAsset = 'assets/dgissdk.key';
 }

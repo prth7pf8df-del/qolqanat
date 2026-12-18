@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/network/api_client.dart';
 import '../data/auth_controller.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -24,7 +25,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   void dispose() {
-    _firstName.dispose(); _lastName.dispose(); _email.dispose(); _phone.dispose(); _password.dispose(); _confirm.dispose();
+    _firstName.dispose();
+    _lastName.dispose();
+    _email.dispose();
+    _phone.dispose();
+    _password.dispose();
+    _confirm.dispose();
     super.dispose();
   }
 
@@ -34,18 +40,29 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     try {
       final email = _email.text.trim();
       final username = email.contains('@') ? email.split('@').first : email;
-      await ref.read(authControllerProvider.notifier).register(
-        email: email,
-        username: username,
-        firstName: _firstName.text.trim(),
-        lastName: _lastName.text.trim(),
-        phone: _phone.text.trim(),
-        password: _password.text,
-        passwordConfirm: _confirm.text,
-        role: _role,
-      );
+      await ref
+          .read(authControllerProvider.notifier)
+          .register(
+            email: email,
+            username: username,
+            firstName: _firstName.text.trim(),
+            lastName: _lastName.text.trim(),
+            phone: _phone.text.trim(),
+            password: _password.text,
+            passwordConfirm: _confirm.text,
+            role: _role,
+          );
     } catch (e) {
-      setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+      if (mounted) setState(() => _error = friendlyApiError(e));
+    }
+  }
+
+  Future<void> _googleSignIn() async {
+    setState(() => _error = null);
+    try {
+      await ref.read(authControllerProvider.notifier).loginWithGoogle();
+    } catch (error) {
+      if (mounted) setState(() => _error = friendlyApiError(error));
     }
   }
 
@@ -62,59 +79,181 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Создайте аккаунт Qolqanat', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+                const Text(
+                  'Создайте аккаунт Qolqanat',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+                ),
                 const SizedBox(height: 6),
-                const Text('Один аккаунт — для заказа услуг и работы специалистом.', style: TextStyle(color: AppColors.muted)),
+                const Text(
+                  'Один аккаунт — для заказа услуг и работы специалистом.',
+                  style: TextStyle(color: AppColors.muted),
+                ),
                 const SizedBox(height: 20),
                 if (_error != null)
                   Container(
                     padding: const EdgeInsets.all(12),
                     margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(color: AppColors.danger.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
-                    child: Text(_error!, style: const TextStyle(color: AppColors.danger)),
+                    decoration: BoxDecoration(
+                      color: AppColors.danger.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      _error!,
+                      style: const TextStyle(color: AppColors.danger),
+                    ),
                   ),
-                const Text('Я хочу:', style: TextStyle(fontWeight: FontWeight.w600)),
+                const Text(
+                  'Я хочу:',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 8),
-                Row(children: [
-                  Expanded(child: _RoleCard(
-                    title: 'Заказывать услуги',
-                    icon: Icons.search_rounded,
-                    selected: _role == 'customer',
-                    onTap: () => setState(() => _role = 'customer'),
-                  )),
-                  const SizedBox(width: 12),
-                  Expanded(child: _RoleCard(
-                    title: 'Оказывать услуги',
-                    icon: Icons.handyman_outlined,
-                    selected: _role == 'provider',
-                    onTap: () => setState(() => _role = 'provider'),
-                  )),
-                ]),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _RoleCard(
+                        title: 'Заказывать услуги',
+                        icon: Icons.search_rounded,
+                        selected: _role == 'customer',
+                        onTap: () => setState(() => _role = 'customer'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _RoleCard(
+                        title: 'Оказывать услуги',
+                        icon: Icons.handyman_outlined,
+                        selected: _role == 'provider',
+                        onTap: () => setState(() => _role = 'provider'),
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 18),
-                Row(children: [
-                  Expanded(child: TextFormField(controller: _firstName, decoration: const InputDecoration(labelText: 'Имя'), validator: (v) => v == null || v.trim().isEmpty ? 'Введите имя' : null)),
-                  const SizedBox(width: 12),
-                  Expanded(child: TextFormField(controller: _lastName, decoration: const InputDecoration(labelText: 'Фамилия'))),
-                ]),
-                const SizedBox(height: 14),
-                TextFormField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email_outlined)), validator: (v) => (v == null || !v.contains('@')) ? 'Введите корректный email' : null),
-                const SizedBox(height: 14),
-                TextFormField(controller: _phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Телефон', prefixIcon: Icon(Icons.phone_outlined))),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _password, obscureText: _obscure,
-                  decoration: InputDecoration(labelText: 'Пароль', prefixIcon: const Icon(Icons.lock_outline), suffixIcon: IconButton(icon: Icon(_obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined), onPressed: () => setState(() => _obscure = !_obscure))),
-                  validator: (v) => (v == null || v.length < 8) ? 'Минимум 8 символов' : null,
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _firstName,
+                        decoration: const InputDecoration(labelText: 'Имя'),
+                        validator: (v) => v == null || v.trim().isEmpty
+                            ? 'Введите имя'
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _lastName,
+                        decoration: const InputDecoration(labelText: 'Фамилия'),
+                        validator: (v) => v == null || v.trim().isEmpty
+                            ? 'Введите фамилию'
+                            : null,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 14),
-                TextFormField(controller: _confirm, obscureText: _obscure, decoration: const InputDecoration(labelText: 'Подтвердите пароль', prefixIcon: Icon(Icons.lock_outline)), validator: (v) => v != _password.text ? 'Пароли не совпадают' : null),
+                TextFormField(
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    prefixIcon: Icon(Icons.email_outlined),
+                  ),
+                  validator: (v) =>
+                      (v == null ||
+                          !RegExp(
+                            r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+                          ).hasMatch(v.trim()))
+                      ? 'Введите корректный email'
+                      : null,
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _phone,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(
+                    labelText: 'Телефон',
+                    prefixIcon: Icon(Icons.phone_outlined),
+                  ),
+                  validator: (v) {
+                    final digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
+                    if (digits.length < 10 || digits.length > 15) {
+                      return 'Введите корректный номер телефона';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _password,
+                  obscureText: _obscure,
+                  decoration: InputDecoration(
+                    labelText: 'Пароль',
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _obscure
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                      ),
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                    ),
+                  ),
+                  validator: (v) =>
+                      (v == null || v.length < 8) ? 'Минимум 8 символов' : null,
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _confirm,
+                  obscureText: _obscure,
+                  decoration: const InputDecoration(
+                    labelText: 'Подтвердите пароль',
+                    prefixIcon: Icon(Icons.lock_outline),
+                  ),
+                  validator: (v) =>
+                      v != _password.text ? 'Пароли не совпадают' : null,
+                ),
                 const SizedBox(height: 24),
-                ElevatedButton(onPressed: loading ? null : _submit, child: loading ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Создать аккаунт')),
+                ElevatedButton(
+                  onPressed: loading ? null : _submit,
+                  child: loading
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Создать аккаунт'),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: loading ? null : _googleSignIn,
+                  icon: const Icon(Icons.g_mobiledata_rounded, size: 24),
+                  label: Text(_googleLabel(Localizations.localeOf(context).languageCode)),
+                ),
                 const SizedBox(height: 16),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  const Text('Уже есть аккаунт? ', style: TextStyle(color: AppColors.muted)),
-                  GestureDetector(onTap: () => context.go('/login'), child: const Text('Войти', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700))),
-                ]),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Уже есть аккаунт? ',
+                      style: TextStyle(color: AppColors.muted),
+                    ),
+                    GestureDetector(
+                      onTap: () => context.go('/login'),
+                      child: const Text(
+                        'Войти',
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -124,9 +263,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 }
 
+String _googleLabel(String languageCode) => switch (languageCode) {
+  'kk' => 'Google арқылы жалғастыру',
+  'en' => 'Continue with Google',
+  _ => 'Продолжить с Google',
+};
+
 class _RoleCard extends StatelessWidget {
-  final String title; final IconData icon; final bool selected; final VoidCallback onTap;
-  const _RoleCard({required this.title, required this.icon, required this.selected, required this.onTap});
+  final String title;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+  const _RoleCard({
+    required this.title,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -135,15 +288,30 @@ class _RoleCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary.withValues(alpha: 0.08) : Colors.white,
+          color: selected
+              ? AppColors.primary.withValues(alpha: 0.08)
+              : Colors.white,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.5 : 1),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+            width: selected ? 1.5 : 1,
+          ),
         ),
-        child: Column(children: [
-          Icon(icon, color: selected ? AppColors.primary : AppColors.muted),
-          const SizedBox(height: 8),
-          Text(title, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, color: selected ? AppColors.primary : AppColors.text, fontSize: 13)),
-        ]),
+        child: Column(
+          children: [
+            Icon(icon, color: selected ? AppColors.primary : AppColors.muted),
+            const SizedBox(height: 8),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: selected ? AppColors.primary : AppColors.text,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
