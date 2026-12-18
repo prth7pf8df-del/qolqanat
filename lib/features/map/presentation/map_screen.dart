@@ -7,6 +7,7 @@ import '../../../core/widgets/common_widgets.dart';
 import '../../../main.dart' show dgisContext;
 import '../../auth/data/auth_models.dart';
 import '../../providers/data/providers_repository.dart';
+import '../../location/data/location_controller.dart';
 
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
@@ -30,10 +31,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   bool _mapReady = false;
   List<ProviderProfile> _lastProviders = const [];
 
-  ProviderQuery get _params => ProviderQuery({
-        'search': _query.isEmpty ? null : _query,
-        'ordering': _ordering,
-      });
+  ProviderQuery _params(WidgetRef ref) {
+    final loc = ref.read(locationControllerProvider);
+    return ProviderQuery({
+      'search': _query.isEmpty ? null : _query,
+      'ordering': _ordering,
+      ...loc.toProviderParams(),
+    });
+  }
 
   @override
   void initState() {
@@ -165,7 +170,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final providersAsync = ref.watch(providersListProvider(_params));
+        final loc = ref.watch(locationControllerProvider);
+    final params = _params(ref);
+    final providersAsync = ref.watch(providersListProvider(params));
 
     // render markers when providers update
     providersAsync.whenData((items) {
@@ -224,7 +231,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             flex: 2,
             child: providersAsync.when(
               loading: () => const LoadingView(),
-              error: (e, _) => ErrorView(message: e.toString(), onRetry: () => ref.invalidate(providersListProvider(_params))),
+              error: (e, _) => ErrorView(message: e.toString(), onRetry: () => ref.invalidate(providersListProvider(params))),
               data: (items) {
                 if (items.isEmpty) return const EmptyView(icon: Icons.person_search_outlined, title: 'Специалисты не найдены');
                 return ListView.builder(

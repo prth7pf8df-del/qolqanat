@@ -21,6 +21,7 @@ import '../../features/ai/presentation/assistant_screen.dart';
 import '../../features/ai/presentation/vision_screen.dart';
 import '../../features/ai/presentation/price_estimate_screen.dart';
 import '../../features/home/presentation/my_home_screen.dart';
+import '../../features/location/presentation/address_select_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _RouterRefreshNotifier();
@@ -51,6 +52,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
       GoRoute(path: '/home', builder: (_, _) => const AppShell()),
+      GoRoute(path: '/address-select', builder: (_, _) => const AddressSelectScreen()),
       GoRoute(
         path: '/category/:slug',
         builder: (_, s) => CategoryServicesScreen(
