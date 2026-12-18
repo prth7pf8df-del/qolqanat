@@ -20,6 +20,10 @@ class Order(models.Model):
     customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='customer_orders')
     provider = models.ForeignKey('accounts.ProviderProfile', on_delete=models.PROTECT, related_name='orders')
     service = models.ForeignKey('catalog.Service', on_delete=models.PROTECT, related_name='orders')
+    provider_service = models.ForeignKey(
+        'catalog.ProviderService', null=True, blank=True, on_delete=models.SET_NULL,
+        related_name='orders',
+    )
     address = models.ForeignKey('catalog.Address', on_delete=models.SET_NULL, null=True, blank=True, related_name='orders')
     address_text = models.CharField(max_length=355, blank=True)
     description = models.TextField(blank=True)
@@ -28,6 +32,10 @@ class Order(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_PENDING)
     cancel_reason = models.TextField(blank=True)
+    ai_analysis = models.ForeignKey('ai_assistant.ProblemAnalysis', on_delete=models.SET_NULL, null=True, blank=True, related_name='orders')
+    property = models.ForeignKey('home.Property', on_delete=models.SET_NULL, null=True, blank=True, related_name='orders')
+    equipment = models.ForeignKey('home.Equipment', on_delete=models.SET_NULL, null=True, blank=True, related_name='orders')
+    is_emergency = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

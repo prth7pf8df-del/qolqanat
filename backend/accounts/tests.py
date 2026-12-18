@@ -1,38 +1,175 @@
-from django.urls import reverse
-from rest_framework.test import APITestCase
 from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import check_password
+from rest_framework.test import APITestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
+import io
+import tempfile
+from PIL import Image
 from unittest.mock import patch
-from .models import CustomerProfile
+
+from .models import CustomerProfile, ProviderProfile, ProviderPortfolioItem
 
 User = get_user_model()
 
 
 class AuthTests(APITestCase):
-    def test_register_and_login(self):
-        res = self.client.post('/api/auth/register/', {
+    def payload(self, **overrides):
+        data = {
             'email': 'test@example.com',
-            'username': 'testuser',
             'first_name': 'Test',
             'last_name': 'User',
             'phone': '+77000000000',
-            'password': 'StrongPass123',
-            'password_confirm': 'StrongPass123',
-            'role': 'customer'
-        }, format='json')
-        self.assertEqual(res.status_code, 201)
-        self.assertIn('access', res.data)
-        self.assertEqual(res.data['user']['email'], 'test@example.com')
+            'password': 'StrongPass123!',
+            'password_confirm': 'StrongPass123!',
+        }
+        data.update(overrides)
+        return data
+
+    def register(self, **overrides):
+        return self.client.post('/api/auth/register/', self.payload(**overrides), format='json')
+
+    def test_register_creates_hashed_user_customer_profile_and_tokens(self):
+        response = self.register()
+
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertIn('access', response.data)
+        self.assertIn('refresh', response.data)
+        user = User.objects.get(email='test@example.com')
+        self.assertTrue(check_password('StrongPass123!', user.password))
+        self.assertTrue(user.is_customer)
+        self.assertFalse(user.is_provider)
+        profile = CustomerProfile.objects.get(user=user)
+        self.assertEqual(profile.city, 'Кызылорда')
+        self.assertEqual(response.data['user']['first_name'], 'Test')
+        self.assertEqual(response.data['user']['last_name'], 'User')
+        self.assertEqual(response.data['user']['phone'], '+77000000000')
+        self.assertEqual(response.data['user']['customer_profile']['city'], 'Кызылорда')
+        self.assertNotIn('password', response.data['user'])
+
+        me = self.client.get(
+            '/api/auth/me/',
+            HTTP_AUTHORIZATION=f"Bearer {response.data['access']}",
+        )
+        self.assertEqual(me.status_code, 200)
+        self.assertEqual(me.data['id'], user.id)
+        self.assertEqual(me.data['customer_profile']['city'], profile.city)
+
+    def test_register_with_provider_role_keeps_one_account_and_both_modes(self):
+        response = self.register(role='provider')
+
+        self.assertEqual(response.status_code, 201, response.data)
+        user = User.objects.get(email='test@example.com')
+        self.assertTrue(user.is_customer)
+        self.assertTrue(user.is_provider)
+        self.assertEqual(user.active_role, 'provider')
+        self.assertTrue(CustomerProfile.objects.filter(user=user).exists())
+        self.assertEqual(ProviderProfile.objects.get(user=user).display_name, 'Test User')
+
+    def test_registration_normalizes_kazakhstan_phone(self):
+        response = self.register(phone='8 (700) 000-00-00')
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(User.objects.get(email='test@example.com').phone, '+77000000000')
+
+    def test_duplicate_email_and_phone_are_rejected(self):
+        first = self.register()
+        self.assertEqual(first.status_code, 201, first.data)
+
+        duplicate_email = self.register(phone='+77000000001', email='TEST@example.com')
+        self.assertEqual(duplicate_email.status_code, 400)
+        self.assertIn('email', duplicate_email.data)
+
+        duplicate_phone = self.register(email='other@example.com', phone='8 700 000 00 00')
+        self.assertEqual(duplicate_phone.status_code, 400)
+        self.assertIn('phone', duplicate_phone.data)
+
+    def test_invalid_phone_and_password_confirmation_are_rejected(self):
+        bad_phone = self.register(phone='123')
+        self.assertEqual(bad_phone.status_code, 400)
+        self.assertIn('phone', bad_phone.data)
+
+        bad_confirmation = self.register(password_confirm='DifferentPass123!')
+        self.assertEqual(bad_confirmation.status_code, 400)
+        self.assertIn('password_confirm', bad_confirmation.data)
+        self.assertFalse(User.objects.filter(email='test@example.com').exists())
+
+    def test_email_login_succeeds_and_invalid_credentials_are_generic(self):
+        registered = self.register()
+        self.assertEqual(registered.status_code, 201, registered.data)
 
         login = self.client.post('/api/auth/login/', {
             'email': 'test@example.com',
-            'password': 'StrongPass123'
+            'password': 'StrongPass123!',
         }, format='json')
-        self.assertEqual(login.status_code, 200)
+        self.assertEqual(login.status_code, 200, login.data)
         self.assertIn('access', login.data)
+        self.assertIn('refresh', login.data)
 
-    def test_me_requires_auth(self):
-        res = self.client.get('/api/auth/me/')
-        self.assertEqual(res.status_code, 401)
+        wrong_password = self.client.post('/api/auth/login/', {
+            'email': 'test@example.com',
+            'password': 'WrongPass123!',
+        }, format='json')
+        missing_account = self.client.post('/api/auth/login/', {
+            'email': 'missing@example.com',
+            'password': 'WrongPass123!',
+        }, format='json')
+        self.assertEqual(wrong_password.status_code, 401)
+        self.assertEqual(missing_account.status_code, 401)
+        self.assertEqual(wrong_password.data, missing_account.data)
+
+    def test_switch_role_is_server_validated_and_uses_same_account(self):
+        registered = self.register()
+        self.assertEqual(registered.status_code, 201, registered.data)
+        access = registered.data['access']
+
+        switched = self.client.post(
+            '/api/auth/switch-role/',
+            {'role': 'provider'},
+            format='json',
+            HTTP_AUTHORIZATION=f'Bearer {access}',
+        )
+        self.assertEqual(switched.status_code, 200, switched.data)
+        user = User.objects.get(email='test@example.com')
+        self.assertEqual(switched.data['id'], user.id)
+        self.assertTrue(user.is_provider)
+        self.assertTrue(ProviderProfile.objects.filter(user=user).exists())
+
+        invalid = self.client.post(
+            '/api/auth/switch-role/',
+            {'role': 'admin'},
+            format='json',
+            HTTP_AUTHORIZATION=f'Bearer {access}',
+        )
+        self.assertEqual(invalid.status_code, 400)
+
+    def test_me_requires_authentication(self):
+        response = self.client.get('/api/auth/me/')
+        self.assertEqual(response.status_code, 401)
+
+    def test_logout_blacklists_refresh_token(self):
+        registered = self.register()
+        response = self.client.post(
+            '/api/auth/logout/',
+            {'refresh': registered.data['refresh']},
+            format='json',
+            HTTP_AUTHORIZATION=f"Bearer {registered.data['access']}",
+        )
+        self.assertEqual(response.status_code, 204)
+        refreshed = self.client.post(
+            '/api/auth/refresh/',
+            {'refresh': registered.data['refresh']},
+            format='json',
+        )
+        self.assertEqual(refreshed.status_code, 401)
+
+    def test_duplicate_username_is_a_validation_error(self):
+        first = self.register()
+        self.assertEqual(first.status_code, 201, first.data)
+        duplicate = self.register(
+            email='other@example.com', username='test', phone='+77000000001'
+        )
+        self.assertEqual(duplicate.status_code, 400)
+        self.assertIn('username', duplicate.data)
 
 
 class GoogleAuthTests(APITestCase):
@@ -96,3 +233,70 @@ class GoogleAuthTests(APITestCase):
                     '/api/auth/google/', {'id_token': 'invalid'}, format='json'
                 )
                 self.assertEqual(response.status_code, 401)
+
+
+class ProviderPortfolioTests(APITestCase):
+    def setUp(self):
+        self.media_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.media_dir.cleanup)
+        self.override = override_settings(MEDIA_ROOT=self.media_dir.name)
+        self.override.enable()
+        self.addCleanup(self.override.disable)
+        self.provider_user = User.objects.create_user(
+            email='portfolio-provider@example.com', username='portfolio-provider',
+            password='StrongPass123!', is_provider=True,
+        )
+        self.provider = ProviderProfile.objects.create(user=self.provider_user, display_name='Мастер')
+        self.other_provider_user = User.objects.create_user(
+            email='portfolio-other@example.com', username='portfolio-other',
+            password='StrongPass123!', is_provider=True,
+        )
+        ProviderProfile.objects.create(user=self.other_provider_user, display_name='Другой мастер')
+        self.customer = User.objects.create_user(
+            email='portfolio-customer@example.com', username='portfolio-customer',
+            password='StrongPass123!',
+        )
+
+    def authenticate(self, user):
+        response = self.client.post('/api/auth/login/', {
+            'email': user.email, 'password': 'StrongPass123!',
+        }, format='json')
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {response.data['access']}")
+
+    @staticmethod
+    def image_upload():
+        stream = io.BytesIO()
+        Image.new('RGB', (2, 2), color='white').save(stream, format='PNG')
+        content = stream.getvalue()
+        return SimpleUploadedFile('work.png', content, content_type='image/png')
+
+    def test_provider_owns_portfolio_and_public_profile_exposes_real_items(self):
+        self.authenticate(self.provider_user)
+        created = self.client.post(
+            '/api/auth/provider-profile/me/portfolio/',
+            {'image': self.image_upload(), 'caption': 'Установка розетки'},
+            format='multipart',
+        )
+
+        self.assertEqual(created.status_code, 201, created.data)
+        public = self.client.get(f'/api/auth/providers/{self.provider.id}/')
+        self.assertEqual(len(public.data['portfolio']), 1)
+        self.assertEqual(public.data['portfolio'][0]['caption'], 'Установка розетки')
+
+        self.authenticate(self.other_provider_user)
+        denied = self.client.delete(f"/api/auth/provider-profile/me/portfolio/{created.data['id']}/")
+        self.assertEqual(denied.status_code, 404)
+        self.assertTrue(ProviderPortfolioItem.objects.filter(pk=created.data['id']).exists())
+
+    def test_customer_cannot_upload_portfolio_or_become_provider(self):
+        self.authenticate(self.customer)
+        response = self.client.post(
+            '/api/auth/provider-profile/me/portfolio/',
+            {'image': self.image_upload()},
+            format='multipart',
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.customer.refresh_from_db()
+        self.assertFalse(self.customer.is_provider)
+        self.assertFalse(ProviderPortfolioItem.objects.exists())

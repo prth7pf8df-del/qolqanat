@@ -5,22 +5,24 @@ import re
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
-from rest_framework import generics, permissions, status
+from rest_framework import generics, permissions, status, serializers
 from rest_framework.exceptions import APIException
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.views import TokenObtainPairView
 
-from .models import CustomerProfile, ProviderProfile
+from .models import CustomerProfile, ProviderProfile, ProviderPortfolioItem
 from .serializers import (
     RegisterSerializer, UserSerializer, SwitchRoleSerializer,
     CustomerProfileSerializer, ProviderProfileWriteSerializer, ProviderProfileSerializer,
+    ProviderPortfolioItemSerializer, EmailTokenObtainPairSerializer,
     GoogleAuthSerializer,
 )
 
 User = get_user_model()
-
 logger = logging.getLogger(__name__)
 
 
@@ -44,15 +46,30 @@ class RegisterView(generics.CreateAPIView):
     permission_classes = [permissions.AllowAny]
 
     def create(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        user = serializer.save()
-        refresh = RefreshToken.for_user(user)
-        return Response({
-            'user': UserSerializer(user, context={'request': request}).data,
-            'access': str(refresh.access_token),
-            'refresh': str(refresh),
-        }, status=status.HTTP_201_CREATED)
+        try:
+            with transaction.atomic():
+                serializer = self.get_serializer(data=request.data)
+                serializer.is_valid(raise_exception=True)
+                user = serializer.save()
+                payload = _auth_payload(user, request)
+        except IntegrityError:
+            return Response(
+                {'email': ['Аккаунт с таким email уже зарегистрирован.']},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        except APIException:
+            raise
+        except Exception:
+            logger.exception('Unexpected registration failure.')
+            return Response(
+                {'detail': 'Не удалось создать аккаунт. Попробуйте позже.'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        return Response(payload, status=status.HTTP_201_CREATED)
+
+
+class EmailTokenObtainPairView(TokenObtainPairView):
+    serializer_class = EmailTokenObtainPairSerializer
 
 
 def verify_google_id_token(raw_token):
@@ -145,6 +162,23 @@ class GoogleAuthView(APIView):
         return Response(payload, status=status.HTTP_200_OK)
 
 
+class LogoutView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        refresh_value = request.data.get('refresh')
+        if not isinstance(refresh_value, str) or not refresh_value:
+            raise serializers.ValidationError({'refresh': 'Refresh token is required.'})
+        try:
+            token = RefreshToken(refresh_value)
+            if str(token.get('user_id')) != str(request.user.pk):
+                raise serializers.ValidationError({'refresh': 'Invalid refresh token.'})
+            token.blacklist()
+        except TokenError:
+            raise serializers.ValidationError({'refresh': 'Invalid refresh token.'})
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 class MeView(APIView):
     parser_classes = [MultiPartParser, FormParser, JSONParser]
 
@@ -224,3 +258,43 @@ class ProviderPublicDetailView(generics.RetrieveAPIView):
     serializer_class = ProviderProfileSerializer
     permission_classes = [permissions.AllowAny]
     lookup_field = 'id'
+
+
+class IsProviderAccount(permissions.BasePermission):
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_authenticated and request.user.is_provider)
+
+
+class MyProviderPortfolioListCreateView(generics.ListCreateAPIView):
+    serializer_class = ProviderPortfolioItemSerializer
+    permission_classes = [permissions.IsAuthenticated, IsProviderAccount]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def get_queryset(self):
+        if not self.request.user.is_provider:
+            return ProviderPortfolioItem.objects.none()
+        return ProviderPortfolioItem.objects.filter(provider__user=self.request.user)
+
+    def perform_create(self, serializer):
+        if not self.request.user.is_provider:
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied('Сначала активируйте режим специалиста.')
+        profile, _ = ProviderProfile.objects.get_or_create(
+            user=self.request.user,
+            defaults={'display_name': self.request.user.username},
+        )
+        if profile.portfolio_items.count() >= 12:
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({'image': 'В портфолио можно добавить не более 12 фотографий.'})
+        serializer.save(provider=profile)
+
+
+class MyProviderPortfolioItemView(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = ProviderPortfolioItemSerializer
+    permission_classes = [permissions.IsAuthenticated, IsProviderAccount]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def get_queryset(self):
+        if not self.request.user.is_provider:
+            return ProviderPortfolioItem.objects.none()
+        return ProviderPortfolioItem.objects.filter(provider__user=self.request.user)

@@ -18,6 +18,8 @@ urlpatterns = [
     path('api/', include('payments.urls')),
     path('api/', include('notifications.urls')),
     path('api/', include('reviews.urls')),
+    path('api/ai/', include('ai_assistant.urls')),
+    path('api/home/', include('home.urls')),
 ]
 
 if settings.DEBUG:

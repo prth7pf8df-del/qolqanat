@@ -1,5 +1,6 @@
 
 from django.db import transaction
+from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
@@ -158,6 +159,21 @@ class OrderStatusUpdateView(APIView):
                 profile = order.provider
                 profile.completed_orders_count = profile.orders.filter(status=Order.STATUS_COMPLETED).count()
                 profile.save(update_fields=['completed_orders_count'])
+                # auto-create home maintenance record when order is linked to a property
+                if order.property_id:
+                    from home.models import MaintenanceRecord
+                    MaintenanceRecord.objects.get_or_create(
+                        order=order,
+                        defaults={
+                            'property_id': order.property_id,
+                            'equipment_id': order.equipment_id,
+                            'service_category': getattr(order.service.category, 'name', ''),
+                            'title': f'Работа по заказу #{order.id}: {order.service.name}',
+                            'description': order.description or '',
+                            'performed_at': timezone.localdate(),
+                            'cost': order.price,
+                        }
+                    )
                 create_notification(order.customer, 'Заказ завершён', f'Заказ #{order.id} завершён. Оставьте отзыв.', 'order_completed', {'order_id': order.id})
             elif new_status == Order.STATUS_IN_PROGRESS:
                 create_notification(order.customer, 'Заказ в работе', f'Специалист начал выполнение заказа #{order.id}.', 'order_in_progress', {'order_id': order.id})

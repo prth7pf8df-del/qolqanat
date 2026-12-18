@@ -1,0 +1,188 @@
+import base64
+import json
+import os
+from typing import Any
+
+import requests
+from django.conf import settings
+
+
+class AIServiceError(Exception):
+    pass
+
+
+def _cfg(name: str, default: str = '') -> str:
+    return os.getenv(name, default).strip()
+
+
+def _api_base() -> str:
+    # e.g. https://api.openai.com/v1 or OpenRouter-compatible base
+    return _cfg('AI_API_BASE_URL', 'https://api.openai.com/v1').rstrip('/')
+
+
+def _api_key() -> str:
+    return _cfg('AI_API_KEY')
+
+
+def _model() -> str:
+    return _cfg('AI_MODEL', 'gpt-4o-mini')
+
+
+def _vision_model() -> str:
+    return _cfg('AI_VISION_MODEL', _model())
+
+
+def _headers() -> dict:
+    key = _api_key()
+    if not key:
+        raise AIServiceError('AI_API_KEY не настроен на сервере. Добавьте ключ в переменные окружения backend.')
+    return {
+        'Authorization': f'Bearer {key}',
+        'Content-Type': 'application/json',
+    }
+
+
+def _chat(messages: list[dict], model: str, temperature: float = 0.2, response_format: dict | None = None) -> str:
+    payload: dict[str, Any] = {
+        'model': model,
+        'messages': messages,
+        'temperature': temperature,
+    }
+    if response_format:
+        payload['response_format'] = response_format
+    try:
+        resp = requests.post(f'{_api_base()}/chat/completions', headers=_headers(), json=payload, timeout=60)
+    except requests.RequestException as e:
+        raise AIServiceError(f'Ошибка соединения с AI-провайдером: {e}') from e
+    if resp.status_code >= 400:
+        # do not leak key; include limited info
+        detail = resp.text[:500]
+        raise AIServiceError(f'AI provider error ({resp.status_code}): {detail}')
+    data = resp.json()
+    try:
+        return data['choices'][0]['message']['content'] or ''
+    except Exception as e:
+        raise AIServiceError(f'Некорректный ответ AI-провайдера: {e}') from e
+
+
+def _extract_json(text: str) -> dict:
+    text = (text or '').strip()
+    if not text:
+        return {}
+    # try direct json
+    try:
+        return json.loads(text)
+    except Exception:
+        pass
+    # try to extract fenced/embedded json
+    start = text.find('{')
+    end = text.rfind('}')
+    if start != -1 and end != -1 and end > start:
+        try:
+            return json.loads(text[start:end+1])
+        except Exception:
+            return {'raw_text': text}
+    return {'raw_text': text}
+
+
+SYSTEM_PROMPT = """You are Qolqanat AI Home Assistant for Kazakhstan.
+Help users with household problems (plumbing, electrical, cleaning, appliances, furniture, repair, etc.).
+Rules:
+- Be honest: separate confirmed facts from possible causes.
+- Never invent provider availability or exact market prices.
+- For dangerous situations (gas leak, fire, smoke, exposed wiring, burning smell, carbon monoxide) prioritize safety: tell user to stop using equipment/power/gas if safe, ventilate if safe, and contact emergency services / gas service immediately. Do NOT give risky DIY steps.
+- Give safe preliminary actions only.
+- Ask clarifying questions when needed.
+- Output language should match user language (Kazakh/Russian/English).
+Return STRICT JSON with keys:
+{
+  "reply": "human-readable helpful reply",
+  "category_slug": "one of: plumbing,electrical,cleaning,appliance-repair,furniture-assembly,painting,renovation,air-conditioning,handyman or empty string",
+  "category_name": "human readable",
+  "possible_causes": ["..."],
+  "safe_actions": ["..."],
+  "clarifying_questions": ["..."],
+  "required_skills": ["..."],
+  "urgency": "low|normal|high|emergency",
+  "needs_specialist": true,
+  "disclaimer": "short safety/accuracy disclaimer"
+}
+"""
+
+
+def assistant_reply(user_text: str, history: list[dict], language: str = 'ru') -> dict:
+    msgs = [{"role": "system", "content": SYSTEM_PROMPT + f"\nPreferred language: {language}."}]
+    # include recent history
+    for m in history[-10:]:
+        msgs.append({"role": m["role"], "content": m["content"]})
+    msgs.append({"role": "user", "content": user_text})
+    content = _chat(msgs, model=_model(), temperature=0.2, response_format={"type": "json_object"})
+    data = _extract_json(content)
+    # normalize
+    data.setdefault('reply', data.get('raw_text') or 'Не удалось разобрать ответ AI. Попробуйте уточнить запрос.')
+    data.setdefault('category_slug', '')
+    data.setdefault('category_name', '')
+    data.setdefault('possible_causes', [])
+    data.setdefault('safe_actions', [])
+    data.setdefault('clarifying_questions', [])
+    data.setdefault('required_skills', [])
+    data.setdefault('urgency', 'normal')
+    data.setdefault('needs_specialist', True)
+    data.setdefault('disclaimer', 'Ответ носит информационный характер и не заменяет осмотр специалиста.')
+    return data
+
+
+VISION_PROMPT = """You are Qolqanat AI Vision assistant for household problems.
+Analyze the image(s) and user description. Be cautious and honest.
+Rules:
+- Do NOT pretend to identify defects that cannot be reliably determined from the photo.
+- Separate what is visible from possible explanations.
+- Never invent prices or provider availability.
+- For dangerous situations (gas leak signs, fire, sparks, exposed wiring) mark urgency emergency and give safety guidance.
+- Return STRICT JSON with keys:
+{
+  "detected_object": "string",
+  "possible_problem": "string",
+  "possible_causes": ["..."],
+  "recommended_category": "string",
+  "recommended_category_slug": "plumbing|electrical|cleaning|appliance-repair|furniture-assembly|painting|renovation|air-conditioning|handyman|",
+  "required_skills": ["..."],
+  "urgency": "low|normal|high|emergency",
+  "safe_initial_actions": ["..."],
+  "additional_questions": ["..."],
+  "confidence": 0.0,
+  "disclaimer": "string"
+}
+Confidence must be 0..1.
+"""
+
+
+def analyze_image(image_bytes: bytes, mime_type: str, user_text: str = '', language: str = 'ru') -> dict:
+    b64 = base64.b64encode(image_bytes).decode('utf-8')
+    data_url = f"data:{mime_type};base64,{b64}"
+    msgs = [
+        {"role": "system", "content": VISION_PROMPT + f"\nPreferred language: {language}."},
+        {"role": "user", "content": [
+            {"type": "text", "text": user_text or "Проанализируй проблему на фото и предложи категорию специалиста."},
+            {"type": "image_url", "image_url": {"url": data_url}},
+        ]},
+    ]
+    content = _chat(msgs, model=_vision_model(), temperature=0.1, response_format={"type": "json_object"})
+    data = _extract_json(content)
+    # normalize
+    data.setdefault('detected_object', '')
+    data.setdefault('possible_problem', data.get('raw_text') or 'Не удалось определить проблему по изображению.')
+    data.setdefault('possible_causes', [])
+    data.setdefault('recommended_category', '')
+    data.setdefault('recommended_category_slug', '')
+    data.setdefault('required_skills', [])
+    data.setdefault('urgency', 'normal')
+    data.setdefault('safe_initial_actions', [])
+    data.setdefault('additional_questions', [])
+    try:
+        conf = float(data.get('confidence', 0))
+    except Exception:
+        conf = 0.0
+    data['confidence'] = max(0.0, min(1.0, conf))
+    data.setdefault('disclaimer', 'Результат анализа предварительный и не заменяет осмотр специалиста.')
+    return data

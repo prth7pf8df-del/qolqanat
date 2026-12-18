@@ -50,3 +50,15 @@ class ProviderProfile(models.Model):
 
     def __str__(self):
         return self.display_name or self.user.email
+
+
+class ProviderPortfolioItem(models.Model):
+    provider = models.ForeignKey(
+        ProviderProfile, on_delete=models.CASCADE, related_name='portfolio_items',
+    )
+    image = models.ImageField(upload_to='provider_portfolio/')
+    caption = models.CharField(max_length=240, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-id']

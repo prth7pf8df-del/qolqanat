@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from accounts.models import ProviderProfile
 from catalog.models import Category, Service, ProviderService
 from orders.models import Order
+from home.models import Property, Equipment
 
 User = get_user_model()
 
@@ -25,13 +26,16 @@ class OrderFlowTests(APITestCase):
         res = self.client.post('/api/orders/', {
             'provider': self.provider.id,
             'service': self.service.id,
+            'provider_service': self.provider.services.get(service=self.service).id,
             'address_text': 'ул. Тест 1',
             'description': 'Нужно установить розетку',
-            'price': '2500.00'
+            'price': '1.00'
         }, format='json')
         self.assertEqual(res.status_code, 201)
         order_id = res.data['id']
         self.assertEqual(res.data['status'], 'pending')
+        self.assertEqual(float(res.data['price']), 2500.0)
+        self.assertEqual(res.data['provider_service'], self.provider.services.get(service=self.service).id)
 
         # provider accepts
         self.auth(self.prov_user)
@@ -56,3 +60,42 @@ class OrderFlowTests(APITestCase):
         # customer tries to accept
         res2 = self.client.post(f'/api/orders/{order_id}/status/', {'status': 'accepted'}, format='json')
         self.assertEqual(res2.status_code, 403)
+
+    def test_order_links_customer_property_and_equipment(self):
+        prop = Property.objects.create(user=self.customer, name='Моя квартира', address='Кызылорда')
+        equipment = Equipment.objects.create(property=prop, name='Стиральная машина')
+        self.auth(self.customer)
+
+        response = self.client.post('/api/orders/', {
+            'provider': self.provider.id,
+            'service': self.service.id,
+            'address_text': 'Кызылорда',
+            'description': 'Проверка техники',
+            'price': '0',
+            'property': prop.id,
+            'equipment': equipment.id,
+        }, format='json')
+
+        self.assertEqual(response.status_code, 201)
+        order = Order.objects.get(pk=response.data['id'])
+        self.assertEqual(order.property_id, prop.id)
+        self.assertEqual(order.equipment_id, equipment.id)
+
+    def test_order_rejects_other_users_property(self):
+        other = User.objects.create_user(username='other', email='other@test.com', password='StrongPass123')
+        prop = Property.objects.create(user=other, name='Чужая квартира')
+        equipment = Equipment.objects.create(property=prop, name='Холодильник')
+        self.auth(self.customer)
+
+        response = self.client.post('/api/orders/', {
+            'provider': self.provider.id,
+            'service': self.service.id,
+            'address_text': 'Кызылорда',
+            'description': 'Тест доступа',
+            'price': '0',
+            'property': prop.id,
+            'equipment': equipment.id,
+        }, format='json')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Order.objects.exists())

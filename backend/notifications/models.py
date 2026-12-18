@@ -4,10 +4,20 @@ from django.conf import settings
 
 class DeviceToken(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='device_tokens')
-    token = models.CharField(max_length=255, unique=True)
+    device_id = models.CharField(max_length=64, blank=True, default='')
+    token = models.CharField(max_length=512, unique=True)
     platform = models.CharField(max_length=20, blank=True, default='android')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'device_id'],
+                condition=~models.Q(device_id=''),
+                name='unique_device_token_per_user_device',
+            ),
+        ]
 
     def __str__(self):
         return f"{self.user_id}:{self.platform}"

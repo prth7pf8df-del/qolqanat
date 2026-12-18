@@ -7,10 +7,14 @@ class PaymentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Payment
-        fields = ['id', 'order', 'order_id', 'user', 'amount', 'method', 'status', 'is_test', 'note', 'created_at', 'updated_at']
-        read_only_fields = ['id', 'user', 'status', 'is_test', 'note', 'created_at', 'updated_at']
+        fields = [
+            'id', 'order', 'order_id', 'user', 'amount', 'platform_fee', 'provider_amount',
+            'method', 'provider', 'provider_payment_id', 'checkout_url', 'status',
+            'is_test', 'webhook_verified', 'note', 'created_at', 'updated_at'
+        ]
+        read_only_fields = fields
 
 
 class PaymentCreateSerializer(serializers.Serializer):
     order = serializers.IntegerField()
-    method = serializers.ChoiceField(choices=['card_test', 'cash'], default='card_test')
+    method = serializers.ChoiceField(choices=['card_test', 'cash', 'external_checkout'], default='card_test')
