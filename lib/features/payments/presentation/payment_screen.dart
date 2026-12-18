@@ -62,9 +62,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFF2D98A))),
+              decoration: BoxDecoration(color: AppColors.softGreen, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
               child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(Icons.info_outline, color: Color(0xFF9A7400)),
+                Icon(Icons.info_outline, color: AppColors.primary),
                 SizedBox(width: 10),
                 Expanded(child: Text('Это тестовый платёжный модуль. Реальные банковские карты не принимаются и средства не списываются.', style: TextStyle(color: Color(0xFF6A5200), height: 1.35))),
               ]),

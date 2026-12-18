@@ -496,8 +496,8 @@ class ErrorView extends StatelessWidget {
             Container(
               width: 48,
               height: 48,
-              decoration: const BoxDecoration(
-                color: Color(0xFFFBE9E8),
+              decoration: BoxDecoration(
+                color: AppColors.danger.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
