@@ -41,6 +41,16 @@ class ServiceDetailScreen extends ConsumerWidget {
           final locale = Localizations.localeOf(context).languageCode;
           final serviceName = service.localizedName(locale);
           final serviceDescription = service.localizedDescription(locale);
+          // The service's own category, translated, shown above the title
+          // unless it would just repeat it.
+          final categoryLabel =
+              ref
+                  .watch(categoriesProvider)
+                  .valueOrNull
+                  ?.where((c) => c.id == service.categoryId)
+                  .firstOrNull
+                  ?.localizedName(locale) ??
+              service.categoryName;
           final artwork = (service.imageAsset.isNotEmpty ? service.imageAsset : null) ??
               serviceArtwork(name: service.name, slug: service.slug) ??
               (service.iconAsset.isNotEmpty ? service.iconAsset : null) ??
@@ -60,6 +70,8 @@ class ServiceDetailScreen extends ConsumerWidget {
                     padding: const EdgeInsets.only(top: 92),
                     child: ServiceArtwork(
                       assetPath: artwork,
+                      width: double.infinity,
+                      height: double.infinity,
                       // Service artwork is photography (jpg or png):
                       // fill the header edge to edge.
                       fit: artwork?.toLowerCase().endsWith('.svg') == true
@@ -74,20 +86,18 @@ class ServiceDetailScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
                 sliver: SliverList.list(
                   children: [
-                    Text(
-                      ref
-                              .watch(categoriesProvider)
-                              .valueOrNull
-                              ?.where((c) => c.id == service.categoryId)
-                              .firstOrNull
-                              ?.localizedName(locale) ??
-                          service.categoryName,
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontWeight: FontWeight.w600,
+                    if (categoryLabel.isNotEmpty &&
+                        categoryLabel.toLowerCase() !=
+                            serviceName.toLowerCase()) ...[
+                      Text(
+                        categoryLabel,
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 7),
+                      const SizedBox(height: 7),
+                    ],
                     Text(
                       serviceName,
                       style: const TextStyle(

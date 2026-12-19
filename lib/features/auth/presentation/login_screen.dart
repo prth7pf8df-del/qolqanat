@@ -70,9 +70,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       body: SafeArea(
         top: false,
         child: Align(
-          alignment: const Alignment(0, -0.4),
+          alignment: Alignment.topCenter,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Form(
