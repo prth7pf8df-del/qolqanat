@@ -1332,7 +1332,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'Осы қызмет бойынша тәжірибе (жыл, міндетті емес)';
 
   @override
-  String get serviceHidden => 'Жасырылған';
+  String get serviceHidden => 'Жасырын';
 
   @override
   String get serviceNoDescription => 'Толығырақ маманнан сұраңыз.';
@@ -1345,7 +1345,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'Бағаларды мамандардың өздері көрсетеді. Соңғы құн мен төлем тәсілін жұмыс басталғанға дейін маманмен келісесіз.';
 
   @override
-  String get serviceShown => 'Клиенттерге көрінеді';
+  String get serviceShown => 'Көрінеді';
 
   @override
   String get services => 'Қызметтер';

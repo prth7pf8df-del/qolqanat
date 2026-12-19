@@ -102,6 +102,7 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
   }
 
   Future<void> _pickLocation() async {
+    FocusScope.of(context).unfocus();
     final qp = {if (_lat != null) 'lat': '$_lat', if (_lng != null) 'lng': '$_lng'};
     final res = await context.push<PickedPoint>(Uri(path: '/pick-location', queryParameters: qp.isEmpty ? null : qp).toString());
     if (res != null) setState(() {
@@ -185,7 +186,10 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
   }
 
   Future<void> _editService(Map<String, dynamic> service) async {
-    final priceCtrl = TextEditingController(text: service['price']?.toString() ?? '');
+    final rawPrice = double.tryParse('${service['price'] ?? ''}');
+    final priceCtrl = TextEditingController(
+      text: rawPrice == null || rawPrice == 0 ? '' : (rawPrice == rawPrice.roundToDouble() ? rawPrice.toStringAsFixed(0) : '$rawPrice'),
+    );
     final descriptionCtrl = TextEditingController(text: service['description']?.toString() ?? '');
     final experienceCtrl = TextEditingController(text: service['experience_years']?.toString() ?? '');
     var pricingType = service['pricing_type']?.toString() ?? 'fixed';
@@ -386,12 +390,15 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
                 const SizedBox(height: 12),
                 LayoutBuilder(builder: (context, box) {
                   final w = (box.maxWidth - 12) / 2;
+                  final lang = Localizations.localeOf(context).languageCode;
+                  final catalog = {for (final c in ref.watch(servicesProvider(null)).valueOrNull ?? const <ServiceModel>[]) c.id: c};
                   return Wrap(spacing: 12, runSpacing: 12, children: [
                     for (final s in _myServices)
                       SizedBox(
                         width: w,
                         child: _MyServiceCard(
                           data: s,
+                          name: catalog[s['service']]?.localizedName(lang) ?? '${s['service_name'] ?? ''}',
                           onToggle: (v) => _toggleService(s, v),
                           onEdit: () => _editService(s),
                           onDelete: () => _deleteService(s['id'] as int),
@@ -437,8 +444,9 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
 
 /// One of the pro's own offers: photo, name, price, on/off and actions.
 class _MyServiceCard extends StatelessWidget {
-  const _MyServiceCard({required this.data, required this.onToggle, required this.onEdit, required this.onDelete});
+  const _MyServiceCard({required this.data, required this.name, required this.onToggle, required this.onEdit, required this.onDelete});
   final Map<String, dynamic> data;
+  final String name;
   final ValueChanged<bool> onToggle;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -447,7 +455,6 @@ class _MyServiceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final c = QColors.light;
-    final name = '${data['service_name'] ?? ''}';
     final active = data['is_active'] == true;
     final price = double.tryParse('${data['price'] ?? 0}') ?? 0;
     final priceText = data['pricing_type'] == 'fixed' && price > 0 ? formatPrice(price) : l10n.priceNegotiable;
@@ -458,7 +465,7 @@ class _MyServiceCard extends StatelessWidget {
         onTap: onEdit,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Stack(children: [
-            QPhoto(source: Photos.forText([name, '${data['category_name'] ?? ''}']), height: 92, radius: 0),
+            QPhoto(source: Photos.forText(['${data['service_name'] ?? ''}', name, '${data['category_name'] ?? ''}']), height: 92, width: double.infinity, radius: 0),
             Positioned(
               right: 4,
               top: 4,
@@ -611,7 +618,7 @@ class _ServicePickerState extends State<_ServicePicker> {
                       padding: EdgeInsets.zero,
                       onTap: () => Navigator.pop(context, s),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        QPhoto(source: servicePhoto(s), height: 92, radius: 0),
+                        QPhoto(source: servicePhoto(s), height: 92, width: double.infinity, radius: 0),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
                           child: Text(s.localizedName(lang), maxLines: 2, overflow: TextOverflow.ellipsis, style: QType.titleS.copyWith(fontSize: 14)),
