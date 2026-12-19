@@ -159,6 +159,8 @@ class _CreateOrderScreenState extends ConsumerState<CreateOrderScreen> {
             analysisId: widget.analysisId,
             photoPaths: _photos.map((p) => p.path).toList(),
           );
+      // Every orders list (all tabs, both roles) must show the new order.
+      ref.invalidate(myOrdersProvider);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.requestSent)));
         // Replace the form so back returns to the specialist, not the form.
