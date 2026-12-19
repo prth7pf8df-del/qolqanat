@@ -70,7 +70,13 @@ class AppLocalizationsKk extends AppLocalizations {
   String get aiAsk => 'AI-дан сұрау';
 
   @override
+  String get aiAskNew => 'Сұрау';
+
+  @override
   String get aiAssistant => 'AI-көмекші';
+
+  @override
+  String get aiChatsTitle => 'AI-көмекші';
 
   @override
   String get aiEntrySubtitle =>
@@ -89,8 +95,15 @@ class AppLocalizationsKk extends AppLocalizations {
   String get aiExample3 => 'Кондиционер нашар салқындатады';
 
   @override
+  String get aiHistoryEmpty =>
+      'Мәселені сипаттаңыз немесе фото жіберіңіз: AI не бұзылғанын, шамамен бағаны анықтап, шебер таңдайды.';
+
+  @override
   String get aiPhotoHint =>
       'Ақаулықты суретке түсіріңіз, AI кімді шақыру керегін айтады';
+
+  @override
+  String get aiPhotoNew => 'Фото бойынша';
 
   @override
   String get aiThinking => 'Ойланып жатырмын…';
@@ -122,6 +135,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get appTitle => 'Qolqanat';
+
+  @override
+  String get approxPrice => 'Шамамен баға';
 
   @override
   String get areaSqm => 'Ауданы (м²)';
@@ -925,6 +941,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get photoAnalysis => 'Фото-талдау';
 
   @override
+  String get photoMessage => 'Мәселе фотосы';
+
+  @override
   String get photoProblemAnalysis => 'Мәселені фото арқылы талдау';
 
   @override
@@ -971,6 +990,9 @@ class AppLocalizationsKk extends AppLocalizations {
       'Мәселені суретке түсіріңіз: AI жұмысты анықтайды, бағаны шеберлердің бағасы бойынша есептейміз';
 
   @override
+  String get priceCalculating => 'Шеберлердің бағасы бойынша есептеп жатырмыз…';
+
+  @override
   String get priceEstimate => 'Құнын бағалау';
 
   @override
@@ -1006,6 +1028,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get proBannerTitle => 'Сіз шеберсіз бе?';
+
+  @override
+  String get proChatsTitle => 'Мамандармен чаттар';
 
   @override
   String get profileAndServices => 'Профиль және қызметтер';
@@ -1235,6 +1260,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get save => 'Сақтау';
+
+  @override
+  String get searchByPhoto => 'Фото бойынша іздеу';
 
   @override
   String get searchRadius => 'Іздеу радиусы';

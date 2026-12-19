@@ -8,9 +8,14 @@ import '../../../ds/tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../data/ai_repository.dart';
 import 'ai_widgets.dart';
+import 'price_estimate_screen.dart' show PriceEstimateResult;
+import '../../../core/network/api_client.dart';
 
 class AssistantScreen extends ConsumerStatefulWidget {
-  const AssistantScreen({super.key});
+  const AssistantScreen({super.key, this.conversationId});
+
+  /// Opens an earlier AI chat or photo analysis from the history.
+  final int? conversationId;
   @override
   ConsumerState<AssistantScreen> createState() => _AssistantScreenState();
 }
@@ -22,6 +27,56 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       []; // {role, content, analysis, providers, isError}
   bool _loading = false;
   int? _conversationId;
+  String? _historyError;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.conversationId != null) _loadHistory(widget.conversationId!);
+  }
+
+  Future<void> _loadHistory(int id) async {
+    setState(() {
+      _loading = true;
+      _historyError = null;
+    });
+    try {
+      final conv = await ref.read(aiRepositoryProvider).getConversation(id);
+      _conversationId = id;
+      final msgs = (conv['messages'] as List? ?? []).map((e) => (e as Map).cast<String, dynamic>());
+      setState(() {
+        _messages
+          ..clear()
+          ..addAll(msgs.map(_fromHistory));
+      });
+    } catch (e) {
+      if (mounted) setState(() => _historyError = friendlyApiError(e));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+      _scrollDown();
+    }
+  }
+
+  /// Turns a stored message into the shape the bubbles use. Photo analyses
+  /// and price estimates are stored with their own field names.
+  Map<String, dynamic> _fromHistory(Map<String, dynamic> m) {
+    final role = m['role'] == 'user' ? 'user' : 'assistant';
+    final content = '${m['content'] ?? ''}';
+    final data = (m['structured_data'] as Map?)?.cast<String, dynamic>();
+    if (role == 'user') {
+      return {'role': role, 'content': content == '[Фото проблемы]' ? context.l10n.photoMessage : content, 'photo': content == '[Фото проблемы]'};
+    }
+    if (data == null || data.isEmpty) return {'role': role, 'content': content};
+    if (data['type'] == 'price_estimate') return {'role': role, 'content': '', 'estimate': data};
+    final analysis = {
+      ...data,
+      'category_name': data['category_name'] ?? data['recommended_category'],
+      'category_slug': data['category_slug'] ?? data['recommended_category_slug'],
+      'safe_actions': data['safe_actions'] ?? data['safe_initial_actions'],
+    };
+    final text = '${data['reply'] ?? ''}'.isNotEmpty ? '${data['reply']}' : content;
+    return {'role': role, 'content': text, 'analysis': analysis};
+  }
 
   @override
   void dispose() {
@@ -104,7 +159,14 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       body: Column(
         children: [
           Expanded(
-            child: _messages.isEmpty
+            child: _historyError != null
+                ? QMessage(
+                    icon: LucideIcons.wifiOff,
+                    title: _historyError!,
+                    action: l10n.retry,
+                    onAction: () => _loadHistory(widget.conversationId!),
+                  )
+                : _messages.isEmpty && !_loading
                 ? _Intro(onPick: _send)
                 : ListView.builder(
                     controller: _scroll,
@@ -231,6 +293,17 @@ class _Bubble extends StatelessWidget {
     final analysis = (message['analysis'] as Map?)?.cast<String, dynamic>();
     final providers = (message['providers'] as List? ?? []);
     final maxW = MediaQuery.sizeOf(context).width * 0.86;
+    final estimate = (message['estimate'] as Map?)?.cast<String, dynamic>();
+    if (estimate != null) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          constraints: BoxConstraints(maxWidth: maxW),
+          child: PriceEstimateResult(result: estimate),
+        ),
+      );
+    }
 
     final children = <Widget>[
       Text(

@@ -63,6 +63,9 @@ class PriceEstimateRequestSerializer(serializers.Serializer):
     quantity = serializers.FloatField(required=False)
     estimated_hours = serializers.FloatField(required=False)
     region = serializers.CharField(required=False, default='Кызылорда')
+    # When set, the estimate is also added to this AI conversation so it
+    # shows in the chat history next to the photo analysis.
+    conversation_id = serializers.IntegerField(required=False)
 
 
 class PriceEstimateSerializer(serializers.ModelSerializer):

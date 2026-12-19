@@ -174,7 +174,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/notifications',
         builder: (_, _) => const NotificationsScreen(),
       ),
-      GoRoute(path: '/assistant', builder: (_, _) => const AssistantScreen()),
+      GoRoute(
+        path: '/assistant',
+        builder: (_, s) => AssistantScreen(conversationId: int.tryParse(s.uri.queryParameters['id'] ?? '')),
+      ),
       GoRoute(path: '/vision', builder: (_, _) => const VisionScreen()),
       GoRoute(
         path: '/price-estimate',

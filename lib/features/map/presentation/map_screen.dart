@@ -410,7 +410,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 onChanged: _onQuery,
                 onSubmitted: (v) => setState(() => _query = v.trim()),
                 trailing: _searchController.text.isEmpty
-                    ? null
+                    ? IconButton(
+                        tooltip: l10n.searchByPhoto,
+                        onPressed: () => context.push('/vision'),
+                        icon: Icon(LucideIcons.camera, color: c.brand),
+                      )
                     : IconButton(
                         tooltip: MaterialLocalizations.of(
                           context,

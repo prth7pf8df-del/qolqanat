@@ -317,7 +317,20 @@ class PriceEstimateView(APIView):
             based_on_providers_count=providers_count,
             raw_breakdown={'base': base, 'complexity_multiplier': complexity_multiplier},
         )
-        return Response(PriceEstimateSerializer(estimate).data, status=201)
+        payload = PriceEstimateSerializer(estimate).data
+        conv_id = data.get('conversation_id')
+        conv = AssistantConversation.objects.filter(id=conv_id, user=request.user).first() if conv_id else None
+        if conv:
+            AssistantMessage.objects.create(
+                conversation=conv,
+                role='assistant',
+                content=f'Примерная цена: {min_price:.0f}–{max_price:.0f} ₸',
+                structured_data={'type': 'price_estimate', **{k: payload.get(k) for k in (
+                    'min_price', 'max_price', 'labor_cost', 'materials_cost', 'additional_costs',
+                    'needs_inspection', 'factors', 'based_on_orders_count', 'based_on_providers_count')}},
+            )
+            conv.save(update_fields=['updated_at'])
+        return Response(payload, status=201)
 
 
 class PriceEstimateListView(generics.ListAPIView):

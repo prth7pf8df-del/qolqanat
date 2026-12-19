@@ -217,11 +217,23 @@ abstract class AppLocalizations {
   /// **'Спросить AI'**
   String get aiAsk;
 
+  /// No description provided for @aiAskNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спросить'**
+  String get aiAskNew;
+
   /// No description provided for @aiAssistant.
   ///
   /// In ru, this message translates to:
   /// **'AI-помощник'**
   String get aiAssistant;
+
+  /// No description provided for @aiChatsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'AI-помощник'**
+  String get aiChatsTitle;
 
   /// No description provided for @aiEntrySubtitle.
   ///
@@ -253,11 +265,23 @@ abstract class AppLocalizations {
   /// **'Кондиционер плохо охлаждает'**
   String get aiExample3;
 
+  /// No description provided for @aiHistoryEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опишите проблему или пришлите фото: AI определит, что сломалось, примерную цену и подберёт мастера.'**
+  String get aiHistoryEmpty;
+
   /// No description provided for @aiPhotoHint.
   ///
   /// In ru, this message translates to:
   /// **'Сфотографируйте поломку, AI подскажет, кого вызвать'**
   String get aiPhotoHint;
+
+  /// No description provided for @aiPhotoNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'По фото'**
+  String get aiPhotoNew;
 
   /// No description provided for @aiThinking.
   ///
@@ -318,6 +342,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Qolqanat'**
   String get appTitle;
+
+  /// No description provided for @approxPrice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Примерная цена'**
+  String get approxPrice;
 
   /// No description provided for @areaSqm.
   ///
@@ -1801,6 +1831,12 @@ abstract class AppLocalizations {
   /// **'Фото-анализ'**
   String get photoAnalysis;
 
+  /// No description provided for @photoMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото проблемы'**
+  String get photoMessage;
+
   /// No description provided for @photoProblemAnalysis.
   ///
   /// In ru, this message translates to:
@@ -1891,6 +1927,12 @@ abstract class AppLocalizations {
   /// **'Сфотографируйте проблему: AI определит работу, а цену посчитаем по ценам мастеров'**
   String get priceByPhotoHint;
 
+  /// No description provided for @priceCalculating.
+  ///
+  /// In ru, this message translates to:
+  /// **'Считаем цену по ценам мастеров…'**
+  String get priceCalculating;
+
   /// No description provided for @priceEstimate.
   ///
   /// In ru, this message translates to:
@@ -1956,6 +1998,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Вы мастер?'**
   String get proBannerTitle;
+
+  /// No description provided for @proChatsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чаты со специалистами'**
+  String get proChatsTitle;
 
   /// No description provided for @profileAndServices.
   ///
@@ -2352,6 +2400,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сохранить'**
   String get save;
+
+  /// No description provided for @searchByPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти по фото'**
+  String get searchByPhoto;
 
   /// No description provided for @searchRadius.
   ///

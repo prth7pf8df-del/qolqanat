@@ -461,7 +461,15 @@ class _Header extends StatelessWidget {
                   style: QType.display.copyWith(color: Colors.white),
                 ),
                 const SizedBox(height: 20),
-                QSearchField(hint: l10n.homeSearchHint, onTap: onSearch),
+                QSearchField(
+                  hint: l10n.homeSearchHint,
+                  onTap: onSearch,
+                  trailing: IconButton(
+                    tooltip: l10n.searchByPhoto,
+                    onPressed: () => context.push('/vision'),
+                    icon: Icon(LucideIcons.camera, color: QColors.light.brand),
+                  ),
+                ),
               ],
             ),
           ),

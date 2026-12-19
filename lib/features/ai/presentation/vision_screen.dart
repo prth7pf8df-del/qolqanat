@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -32,6 +33,8 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
   Map<String, dynamic>? _estimate;
   bool _estimating = false;
   String? _error;
+  String? _estimateError;
+  int? _conversationId;
 
   @override
   void dispose() {
@@ -73,7 +76,11 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
       setState(() {
         _result = (res['analysis'] as Map?)?.cast<String, dynamic>();
         _providers = (res['matched_providers'] as List? ?? []);
+        _conversationId = res['conversation_id'] as int?;
       });
+      ref.invalidate(aiConversationsProvider);
+      // Problem, price and pros in one go: the estimate starts right away.
+      unawaited(_estimatePrice());
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final ctx = _resultKey.currentContext;
         if (ctx != null)
@@ -93,7 +100,10 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
   Future<void> _estimatePrice() async {
     final r = _result;
     if (r == null) return;
-    setState(() => _estimating = true);
+    setState(() {
+      _estimating = true;
+      _estimateError = null;
+    });
     try {
       final slug = '${r['recommended_category_slug'] ?? ''}';
       int? categoryId;
@@ -110,10 +120,12 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
         'category_id': ?categoryId,
         'description': description,
         'region': ref.read(locationControllerProvider).city.apiName,
+        'conversation_id': ?_conversationId,
       });
-      setState(() => _estimate = res);
+      if (mounted) setState(() => _estimate = res);
+      ref.invalidate(aiConversationsProvider);
     } catch (e) {
-      if (mounted) setState(() => _error = friendlyApiError(e));
+      if (mounted) setState(() => _estimateError = friendlyApiError(e));
     } finally {
       if (mounted) setState(() => _estimating = false);
     }
@@ -240,16 +252,27 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
             const SizedBox(height: 24),
             _VisionResult(key: _resultKey, r: r),
             const SizedBox(height: 16),
+            Text(l10n.approxPrice, style: QType.titleM),
+            const SizedBox(height: 10),
             if (_estimate != null)
               PriceEstimateResult(result: _estimate!)
-            else
+            else if (_estimating)
+              Row(children: [
+                const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                const SizedBox(width: 10),
+                Text(l10n.priceCalculating, style: QType.body.copyWith(color: c.inkMuted)),
+              ])
+            else ...[
+              if (_estimateError != null) ...[
+                AiErrorBox(message: _estimateError!),
+                const SizedBox(height: 10),
+              ],
               OutlinedButton.icon(
-                onPressed: _estimating ? null : _estimatePrice,
-                icon: _estimating
-                    ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(LucideIcons.calculator, size: 18),
+                onPressed: _estimatePrice,
+                icon: const Icon(LucideIcons.calculator, size: 18),
                 label: Text(l10n.priceByPhoto),
               ),
+            ],
             if (_providers.isNotEmpty) ...[
               const SizedBox(height: 20),
               Text(l10n.matchingPros, style: QType.titleM),

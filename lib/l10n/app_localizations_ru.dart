@@ -71,7 +71,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aiAsk => 'Спросить AI';
 
   @override
+  String get aiAskNew => 'Спросить';
+
+  @override
   String get aiAssistant => 'AI-помощник';
+
+  @override
+  String get aiChatsTitle => 'AI-помощник';
 
   @override
   String get aiEntrySubtitle =>
@@ -90,8 +96,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aiExample3 => 'Кондиционер плохо охлаждает';
 
   @override
+  String get aiHistoryEmpty =>
+      'Опишите проблему или пришлите фото: AI определит, что сломалось, примерную цену и подберёт мастера.';
+
+  @override
   String get aiPhotoHint =>
       'Сфотографируйте поломку, AI подскажет, кого вызвать';
+
+  @override
+  String get aiPhotoNew => 'По фото';
 
   @override
   String get aiThinking => 'Думаю…';
@@ -123,6 +136,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appTitle => 'Qolqanat';
+
+  @override
+  String get approxPrice => 'Примерная цена';
 
   @override
   String get areaSqm => 'Площадь (м²)';
@@ -941,6 +957,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get photoAnalysis => 'Фото-анализ';
 
   @override
+  String get photoMessage => 'Фото проблемы';
+
+  @override
   String get photoProblemAnalysis => 'Фото-анализ проблемы';
 
   @override
@@ -987,6 +1006,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сфотографируйте проблему: AI определит работу, а цену посчитаем по ценам мастеров';
 
   @override
+  String get priceCalculating => 'Считаем цену по ценам мастеров…';
+
+  @override
   String get priceEstimate => 'Оценка стоимости';
 
   @override
@@ -1022,6 +1044,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get proBannerTitle => 'Вы мастер?';
+
+  @override
+  String get proChatsTitle => 'Чаты со специалистами';
 
   @override
   String get profileAndServices => 'Профиль и услуги';
@@ -1278,6 +1303,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get save => 'Сохранить';
+
+  @override
+  String get searchByPhoto => 'Найти по фото';
 
   @override
   String get searchRadius => 'Радиус поиска';
