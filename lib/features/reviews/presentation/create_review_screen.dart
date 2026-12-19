@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/network/api_client.dart';
 import '../../../ds/components.dart';
 import '../../../ds/tokens.dart';
@@ -22,7 +26,16 @@ class CreateReviewScreen extends ConsumerStatefulWidget {
 class _CreateReviewScreenState extends ConsumerState<CreateReviewScreen> {
   int _rating = 5;
   final _text = TextEditingController();
+  final List<XFile> _before = [];
+  final List<XFile> _after = [];
   bool _loading = false;
+
+  Future<void> _pick(List<XFile> into) async {
+    final room = ReviewsRepository.maxPhotosPerKind - into.length;
+    if (room <= 0) return;
+    final picked = await ImagePicker().pickMultiImage(imageQuality: 80, maxWidth: 2000);
+    if (picked.isNotEmpty && mounted) setState(() => into.addAll(picked.take(room)));
+  }
 
   @override
   void dispose() {
@@ -39,6 +52,8 @@ class _CreateReviewScreenState extends ConsumerState<CreateReviewScreen> {
             orderId: widget.orderId,
             rating: _rating,
             text: _text.text.trim(),
+            beforePhotoPaths: _before.map((p) => p.path).toList(),
+            afterPhotoPaths: _after.map((p) => p.path).toList(),
           );
       ref.invalidate(providerReviewsProvider(widget.providerId));
       if (mounted) {
@@ -118,6 +133,27 @@ class _CreateReviewScreenState extends ConsumerState<CreateReviewScreen> {
               hintText: context.l10n.reviewCommentHint,
             ),
           ),
+          const SizedBox(height: 24),
+          Text(context.l10n.reviewPhotosTitle, style: QType.titleM),
+          const SizedBox(height: 4),
+          Text(
+            context.l10n.reviewPhotosHint,
+            style: QType.caption.copyWith(color: QColors.light.inkMuted),
+          ),
+          const SizedBox(height: 12),
+          _PhotoRow(
+            label: context.l10n.photoBefore,
+            photos: _before,
+            onAdd: _loading ? null : () => _pick(_before),
+            onRemove: (i) => setState(() => _before.removeAt(i)),
+          ),
+          const SizedBox(height: 12),
+          _PhotoRow(
+            label: context.l10n.photoAfter,
+            photos: _after,
+            onAdd: _loading ? null : () => _pick(_after),
+            onRemove: (i) => setState(() => _after.removeAt(i)),
+          ),
         ],
       ),
       bottomNavigationBar: QActionBar(
@@ -132,6 +168,71 @@ class _CreateReviewScreenState extends ConsumerState<CreateReviewScreen> {
               : Text(context.l10n.reviewSubmit),
         ),
       ),
+    );
+  }
+}
+
+/// One labelled strip of picked photos ("Before" or "After") with an add tile.
+class _PhotoRow extends StatelessWidget {
+  const _PhotoRow({required this.label, required this.photos, required this.onAdd, required this.onRemove});
+  final String label;
+  final List<XFile> photos;
+  final VoidCallback? onAdd;
+  final ValueChanged<int> onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = QColors.light;
+    final full = photos.length >= ReviewsRepository.maxPhotosPerKind;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('$label · ${photos.length}/${ReviewsRepository.maxPhotosPerKind}', style: QType.label),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (var i = 0; i < photos.length; i++)
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(QRadius.sm),
+                    child: Image.file(File(photos[i].path), width: 76, height: 76, fit: BoxFit.cover),
+                  ),
+                  Positioned(
+                    right: -10,
+                    top: -10,
+                    child: IconButton(
+                      tooltip: context.l10n.deletePhoto,
+                      onPressed: () => onRemove(i),
+                      icon: Icon(LucideIcons.circleX, size: 20, color: c.danger),
+                    ),
+                  ),
+                ],
+              ),
+            if (!full)
+              Semantics(
+                button: true,
+                label: '${context.l10n.add}: $label',
+                child: InkWell(
+                  onTap: onAdd,
+                  borderRadius: BorderRadius.circular(QRadius.sm),
+                  child: Container(
+                    width: 76,
+                    height: 76,
+                    decoration: BoxDecoration(
+                      color: c.brandTint,
+                      borderRadius: BorderRadius.circular(QRadius.sm),
+                    ),
+                    child: Icon(LucideIcons.imagePlus, color: c.brand),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1684,4 +1685,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yes => 'Yes';
+
+  @override
+  String get reviewPhotosTitle => 'Before and after photos';
+
+  @override
+  String get reviewPhotosHint =>
+      'Show how it was and how it turned out. It helps others choose a specialist';
+
+  @override
+  String get photoBefore => 'Before';
+
+  @override
+  String get photoAfter => 'After';
 }

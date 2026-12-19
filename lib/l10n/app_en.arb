@@ -501,5 +501,9 @@
   "writeToPro": "Message",
   "yearsExperience": "{years, plural, one{{years} year of experience} other{{years} years of experience}}",
   "yearsShort": "{years} yr",
-  "yes": "Yes"
+  "yes": "Yes",
+  "reviewPhotosTitle": "Before and after photos",
+  "reviewPhotosHint": "Show how it was and how it turned out. It helps others choose a specialist",
+  "photoBefore": "Before",
+  "photoAfter": "After"
 }

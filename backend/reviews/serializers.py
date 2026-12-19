@@ -1,16 +1,24 @@
 from django.db.models import Avg, Count
 from rest_framework import serializers
-from .models import Review
+from .models import Review, ReviewPhoto
 from orders.models import Order
+
+
+class ReviewPhotoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ReviewPhoto
+        fields = ['id', 'kind', 'image']
 
 
 class ReviewSerializer(serializers.ModelSerializer):
     customer_name = serializers.SerializerMethodField()
+    customer_avatar = serializers.ImageField(source='customer.avatar', read_only=True)
+    photos = ReviewPhotoSerializer(many=True, read_only=True)
     provider_name = serializers.CharField(source='provider.display_name', read_only=True)
 
     class Meta:
         model = Review
-        fields = ['id', 'order', 'customer', 'customer_name', 'provider', 'provider_name', 'rating', 'text', 'created_at']
+        fields = ['id', 'order', 'customer', 'customer_name', 'provider', 'provider_name', 'rating', 'text', 'created_at', 'customer_avatar', 'photos']
         read_only_fields = ['id', 'customer', 'provider', 'created_at']
 
     def get_customer_name(self, obj):

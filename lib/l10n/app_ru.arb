@@ -711,5 +711,9 @@
       }
     }
   },
-  "yes": "Да"
+  "yes": "Да",
+  "reviewPhotosTitle": "Фото до и после",
+  "reviewPhotosHint": "Покажите, как было и как стало. Так другим проще выбрать мастера",
+  "photoBefore": "До",
+  "photoAfter": "После"
 }
