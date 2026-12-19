@@ -72,6 +72,7 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
             filePath: _image!.path,
             text: _text.text.trim(),
             language: lang,
+            city: ref.read(locationControllerProvider).city.apiName,
           );
       setState(() {
         _result = (res['analysis'] as Map?)?.cast<String, dynamic>();
@@ -342,7 +343,7 @@ class _VisionResult extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: QBadge(
-                label: '${l10n.urgency}: ${r['urgency']}',
+                label: '${l10n.urgency}: ${switch ('${r['urgency']}') { 'low' => l10n.urgencyLow, 'normal' => l10n.urgencyNormal, 'high' => l10n.urgencyHigh, 'emergency' => l10n.urgencyEmergency, _ => '${r['urgency']}' }}',
                 kind: urgent ? QBadgeKind.danger : QBadgeKind.success,
                 icon: urgent
                     ? LucideIcons.triangleAlert

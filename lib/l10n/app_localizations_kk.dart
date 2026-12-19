@@ -1456,6 +1456,18 @@ class AppLocalizationsKk extends AppLocalizations {
   String get urgency => 'Шұғылдығы';
 
   @override
+  String get urgencyEmergency => 'шұғыл';
+
+  @override
+  String get urgencyHigh => 'жоғары';
+
+  @override
+  String get urgencyLow => 'төмен';
+
+  @override
+  String get urgencyNormal => 'қалыпты';
+
+  @override
   String get validationEmail => 'Дұрыс email енгізіңіз';
 
   @override

@@ -101,7 +101,7 @@ def _chat(messages: list[dict], model: str, temperature: float = 0.2, response_f
     fallback = _fallback_model()
     try:
         # Keep room for the fallback inside the app's own request timeout.
-        return _chat_once(messages, model, temperature, response_format, timeout=40 if fallback else 60)
+        return _chat_once(messages, model, temperature, response_format, timeout=25 if fallback else 60)
     except _Retryable:
         if not fallback or fallback == model:
             raise

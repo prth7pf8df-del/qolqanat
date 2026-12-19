@@ -8,6 +8,7 @@ import '../../../ds/tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../data/ai_repository.dart';
 import 'ai_widgets.dart';
+import '../../location/data/location_controller.dart';
 import 'price_estimate_screen.dart' show PriceEstimateResult;
 import '../../../core/network/api_client.dart';
 
@@ -102,6 +103,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
             text: text,
             language: lang,
             conversationId: _conversationId,
+            city: ref.read(locationControllerProvider).city.apiName,
           );
       _conversationId = res['conversation_id'] as int?;
       final analysis = (res['analysis'] as Map?)?.cast<String, dynamic>() ?? {};

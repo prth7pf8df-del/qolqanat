@@ -30,12 +30,14 @@ class QuickAskSerializer(serializers.Serializer):
     text = serializers.CharField()
     language = serializers.CharField(required=False, default='ru')
     conversation_id = serializers.IntegerField(required=False)
+    city = serializers.CharField(required=False, allow_blank=True)
 
 
 class VisionAnalyzeSerializer(serializers.Serializer):
     text = serializers.CharField(required=False, allow_blank=True, default='')
     language = serializers.CharField(required=False, default='ru')
     conversation_id = serializers.IntegerField(required=False, allow_null=True)
+    city = serializers.CharField(required=False, allow_blank=True)
 
 
 class ProblemAnalysisSerializer(serializers.ModelSerializer):
