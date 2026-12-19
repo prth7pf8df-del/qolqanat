@@ -81,13 +81,18 @@ class _CreateOrderScreenState extends ConsumerState<CreateOrderScreen> {
   }
 
   Future<void> _pickPoint() async {
-    FocusScope.of(context).unfocus();
+    // Unfocus the field itself: unfocusing the scope would let the route
+    // restore the field (and the keyboard) when the map closes.
+    FocusManager.instance.primaryFocus?.unfocus();
     final loc = ref.read(locationControllerProvider);
     final lat = _lat ?? loc.lat ?? loc.city.latitude;
     final lng = _lng ?? loc.lng ?? loc.city.longitude;
     final res = await context.push<PickedPoint>(
       Uri(path: '/pick-location', queryParameters: {'lat': '$lat', 'lng': '$lng'}).toString(),
     );
+    if (!mounted) return;
+    // Coming back from the map must not reopen the keyboard.
+    WidgetsBinding.instance.addPostFrameCallback((_) => FocusManager.instance.primaryFocus?.unfocus());
     if (res != null) {
       setState(() {
         _lat = res.lat;
@@ -156,7 +161,8 @@ class _CreateOrderScreenState extends ConsumerState<CreateOrderScreen> {
           );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.requestSent)));
-        context.go('/order/${order.id}');
+        // Replace the form so back returns to the specialist, not the form.
+        context.pushReplacement('/order/${order.id}');
       }
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyApiError(e))));

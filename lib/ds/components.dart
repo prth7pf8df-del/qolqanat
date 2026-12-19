@@ -686,14 +686,18 @@ class QNavBar extends StatelessWidget {
                             ),
                             ...[
                               const SizedBox(width: 8),
+                              // Long labels (kk "Тапсырыстар") shrink a little instead of being cut.
                               Flexible(
-                                child: Text(
-                                  items[i].label,
-                                  textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.1),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.fade,
-                                  softWrap: false,
-                                  style: QType.label.copyWith(color: Colors.white, fontSize: 13),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    items[i].label,
+                                    textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.1),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    style: QType.label.copyWith(color: Colors.white, fontSize: 13),
+                                  ),
                                 ),
                               ),
                             ],
