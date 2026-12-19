@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -70,6 +71,21 @@ class OrderDetailScreen extends ConsumerWidget {
                     children: [
                       _InfoRow(icon: LucideIcons.userRound, label: isProvider ? l10n.roleCustomer : l10n.roleProvider, value: (isProvider ? o.customerName : o.providerName).isNotEmpty ? (isProvider ? o.customerName : o.providerName) : '—'),
                       _InfoRow(icon: LucideIcons.mapPin, label: l10n.address, value: o.addressText.isNotEmpty ? o.addressText : l10n.notSpecifiedM),
+                      if (o.addressLat != null && o.addressLng != null)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 30, bottom: 8),
+                            child: TextButton.icon(
+                              icon: const Icon(LucideIcons.map, size: 18),
+                              label: Text(l10n.openInMap),
+                              onPressed: () => launchUrl(
+                                Uri.parse('https://2gis.kz/geo/${o.addressLng},${o.addressLat}'),
+                                mode: LaunchMode.externalApplication,
+                              ),
+                            ),
+                          ),
+                        ),
                       _InfoRow(icon: LucideIcons.calendar, label: l10n.date, value: o.scheduledDate != null ? formatDate(o.scheduledDate) : l10n.notSpecifiedF),
                       _InfoRow(icon: LucideIcons.banknote, label: l10n.price, value: o.price > 0 ? formatPrice(o.price) : l10n.priceByAgreement),
                       if (o.description.isNotEmpty) _InfoRow(icon: LucideIcons.notebookText, label: l10n.comment, value: o.description),

@@ -311,6 +311,7 @@
   "messageHint": "Сообщение...",
   "messages": "Сообщения",
   "myOrders": "Мои заказы",
+  "mySavedAddresses": "Мои адреса",
   "navChats": "Чаты",
   "navHome": "Главная",
   "navOrders": "Заказы",
@@ -336,10 +337,13 @@
   "onboardText1": "Уборка, сантехника, электрика, ремонт техники и другое.",
   "onboardTitle1": "Мастера для дома в вашем городе",
   "open": "Открыть",
+  "openInMap": "Открыть на карте",
   "orContinue": "или",
   "orderAddressHint": "Город, улица, дом, квартира",
+  "orderAddressLabel": "Адрес заказа",
   "orderAddressRequired": "Укажите адрес",
   "orderAfterConfirm": "После подтверждения заказ появится в разделе «Мои заказы».",
+  "orderApartment": "Квартира, подъезд, этаж",
   "orderCheckout": "Оформление заказа",
   "orderComment": "Комментарий к заказу",
   "orderCommentHint": "Опишите задачу: что нужно сделать и когда удобно",
@@ -352,6 +356,7 @@
       }
     }
   },
+  "orderPointWhy": "Специалист увидит точное место на карте",
   "orderService": "Заказать услугу",
   "orderStatusUpdated": "Статус заказа обновлён",
   "ordersDone": "{count, plural, =0{нет заказов} one{{count} заказ} few{{count} заказа} many{{count} заказов} other{{count} заказа}}",
@@ -398,7 +403,9 @@
   "phone": "Телефон",
   "phoneCopied": "Номер скопирован",
   "photo": "Фото",
+  "photoAfter": "После",
   "photoAnalysis": "Фото-анализ",
+  "photoBefore": "До",
   "photoMessage": "Фото проблемы",
   "photoProblemAnalysis": "Фото-анализ проблемы",
   "photosOptional": "Фото (необязательно)",
@@ -537,6 +544,8 @@
   "reviewCommentHint": "Что понравилось или что можно улучшить?",
   "reviewHelpsOthers": "Ваша оценка поможет другим клиентам выбрать специалиста.",
   "reviewHowWasIt": "Как прошёл заказ?",
+  "reviewPhotosHint": "Покажите, как было и как стало. Так другим проще выбрать мастера",
+  "reviewPhotosTitle": "Фото до и после",
   "reviewSubmit": "Отправить отзыв",
   "reviewThanks": "Спасибо за отзыв!",
   "reviews": "Отзывы",
@@ -711,9 +720,5 @@
       }
     }
   },
-  "yes": "Да",
-  "reviewPhotosTitle": "Фото до и после",
-  "reviewPhotosHint": "Покажите, как было и как стало. Так другим проще выбрать мастера",
-  "photoBefore": "До",
-  "photoAfter": "После"
+  "yes": "Да"
 }

@@ -16,6 +16,9 @@ class OrderModel {
   final String serviceName;
   final String categoryName;
   final String addressText;
+  /// Exact point the customer picked, from the saved address.
+  final double? addressLat;
+  final double? addressLng;
   final String description;
   final String? scheduledDate;
   final String? scheduledTime;
@@ -33,6 +36,7 @@ class OrderModel {
     required this.categoryName, required this.addressText, required this.description, required this.price,
     required this.status, required this.createdAt, required this.photoUrls, required this.hasReview,
     required this.statusHistory, this.providerAvatar, this.providerRating = 0, this.scheduledDate, this.scheduledTime, this.cancelReason,
+    this.addressLat, this.addressLng,
   });
 
   factory OrderModel.fromJson(Map<String, dynamic> j) {
@@ -54,6 +58,8 @@ class OrderModel {
       serviceName: service['name'] ?? '',
       categoryName: service['category_name'] ?? '',
       addressText: (j['address_text'] ?? '').toString().isNotEmpty ? j['address_text'] : (addr?['street'] != null ? '${addr?['city'] ?? ''}, ${addr?['street'] ?? ''}' : ''),
+      addressLat: (addr?['latitude'] as num?)?.toDouble(),
+      addressLng: (addr?['longitude'] as num?)?.toDouble(),
       description: j['description'] ?? '',
       scheduledDate: j['scheduled_date']?.toString(),
       scheduledTime: j['scheduled_time']?.toString(),
@@ -88,6 +94,7 @@ class OrdersRepository {
     required int serviceId,
     required int providerServiceId,
     required String addressText,
+    int? addressId,
     required String description,
     String? scheduledDate,
     String? scheduledTime,
@@ -102,6 +109,7 @@ class OrdersRepository {
       'service': serviceId,
       'provider_service': providerServiceId,
       'address_text': addressText,
+      if (addressId != null) 'address': addressId,
       'description': description,
       if (scheduledDate != null && scheduledDate.isNotEmpty) 'scheduled_date': scheduledDate,
       if (scheduledTime != null && scheduledTime.isNotEmpty) 'scheduled_time': scheduledTime,

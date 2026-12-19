@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1462,6 +1459,12 @@ abstract class AppLocalizations {
   /// **'Мои заказы'**
   String get myOrders;
 
+  /// No description provided for @mySavedAddresses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои адреса'**
+  String get mySavedAddresses;
+
   /// No description provided for @navChats.
   ///
   /// In ru, this message translates to:
@@ -1612,6 +1615,12 @@ abstract class AppLocalizations {
   /// **'Открыть'**
   String get open;
 
+  /// No description provided for @openInMap.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть на карте'**
+  String get openInMap;
+
   /// No description provided for @orContinue.
   ///
   /// In ru, this message translates to:
@@ -1624,6 +1633,12 @@ abstract class AppLocalizations {
   /// **'Город, улица, дом, квартира'**
   String get orderAddressHint;
 
+  /// No description provided for @orderAddressLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес заказа'**
+  String get orderAddressLabel;
+
   /// No description provided for @orderAddressRequired.
   ///
   /// In ru, this message translates to:
@@ -1635,6 +1650,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'После подтверждения заказ появится в разделе «Мои заказы».'**
   String get orderAfterConfirm;
+
+  /// No description provided for @orderApartment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Квартира, подъезд, этаж'**
+  String get orderApartment;
 
   /// No description provided for @orderCheckout.
   ///
@@ -1665,6 +1686,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Заказ №{id}'**
   String orderNumber(int id);
+
+  /// No description provided for @orderPointWhy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Специалист увидит точное место на карте'**
+  String get orderPointWhy;
 
   /// No description provided for @orderService.
   ///
@@ -1900,11 +1927,23 @@ abstract class AppLocalizations {
   /// **'Фото'**
   String get photo;
 
+  /// No description provided for @photoAfter.
+  ///
+  /// In ru, this message translates to:
+  /// **'После'**
+  String get photoAfter;
+
   /// No description provided for @photoAnalysis.
   ///
   /// In ru, this message translates to:
   /// **'Фото-анализ'**
   String get photoAnalysis;
+
+  /// No description provided for @photoBefore.
+  ///
+  /// In ru, this message translates to:
+  /// **'До'**
+  String get photoBefore;
 
   /// No description provided for @photoMessage.
   ///
@@ -2439,6 +2478,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Как прошёл заказ?'**
   String get reviewHowWasIt;
+
+  /// No description provided for @reviewPhotosHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покажите, как было и как стало. Так другим проще выбрать мастера'**
+  String get reviewPhotosHint;
+
+  /// No description provided for @reviewPhotosTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото до и после'**
+  String get reviewPhotosTitle;
 
   /// No description provided for @reviewSubmit.
   ///
@@ -3111,30 +3162,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Да'**
   String get yes;
-
-  /// No description provided for @reviewPhotosTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Фото до и после'**
-  String get reviewPhotosTitle;
-
-  /// No description provided for @reviewPhotosHint.
-  ///
-  /// In ru, this message translates to:
-  /// **'Покажите, как было и как стало. Так другим проще выбрать мастера'**
-  String get reviewPhotosHint;
-
-  /// No description provided for @photoBefore.
-  ///
-  /// In ru, this message translates to:
-  /// **'До'**
-  String get photoBefore;
-
-  /// No description provided for @photoAfter.
-  ///
-  /// In ru, this message translates to:
-  /// **'После'**
-  String get photoAfter;
 }
 
 class _AppLocalizationsDelegate

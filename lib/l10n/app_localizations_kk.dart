@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -746,6 +745,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get myOrders => 'Менің тапсырыстарым';
 
   @override
+  String get mySavedAddresses => 'Менің мекенжайларым';
+
+  @override
   String get navChats => 'Чаттар';
 
   @override
@@ -824,10 +826,16 @@ class AppLocalizationsKk extends AppLocalizations {
   String get open => 'Ашу';
 
   @override
+  String get openInMap => 'Картадан ашу';
+
+  @override
   String get orContinue => 'немесе';
 
   @override
   String get orderAddressHint => 'Қала, көше, үй, пәтер';
+
+  @override
+  String get orderAddressLabel => 'Тапсырыс мекенжайы';
 
   @override
   String get orderAddressRequired => 'Мекенжайды көрсетіңіз';
@@ -835,6 +843,9 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get orderAfterConfirm =>
       'Растағаннан кейін тапсырыс «Менің тапсырыстарым» бөлімінде пайда болады.';
+
+  @override
+  String get orderApartment => 'Пәтер, кіреберіс, қабат';
 
   @override
   String get orderCheckout => 'Тапсырысты рәсімдеу';
@@ -853,6 +864,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String orderNumber(int id) {
     return '№$id тапсырыс';
   }
+
+  @override
+  String get orderPointWhy => 'Маман нақты орынды картадан көреді';
 
   @override
   String get orderService => 'Қызметке тапсырыс беру';
@@ -978,7 +992,13 @@ class AppLocalizationsKk extends AppLocalizations {
   String get photo => 'Фото';
 
   @override
+  String get photoAfter => 'Кейін';
+
+  @override
   String get photoAnalysis => 'Фото-талдау';
+
+  @override
+  String get photoBefore => 'Дейін';
 
   @override
   String get photoMessage => 'Мәселе фотосы';
@@ -1273,6 +1293,13 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get reviewHowWasIt => 'Тапсырыс қалай өтті?';
+
+  @override
+  String get reviewPhotosHint =>
+      'Жұмысқа дейін және кейін қандай болғанын көрсетіңіз. Басқаларға шебер таңдау оңай болады';
+
+  @override
+  String get reviewPhotosTitle => 'Дейінгі және кейінгі фото';
 
   @override
   String get reviewSubmit => 'Пікір жіберу';
@@ -1645,17 +1672,4 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get yes => 'Иә';
-
-  @override
-  String get reviewPhotosTitle => 'Дейінгі және кейінгі фото';
-
-  @override
-  String get reviewPhotosHint =>
-      'Жұмысқа дейін және кейін қандай болғанын көрсетіңіз. Басқаларға шебер таңдау оңай болады';
-
-  @override
-  String get photoBefore => 'Дейін';
-
-  @override
-  String get photoAfter => 'Кейін';
 }
