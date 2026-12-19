@@ -206,16 +206,20 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final params = _params(ref);
     final providersAsync = ref.watch(providersListProvider(params));
     final services = ref.watch(servicesProvider(null)).valueOrNull ?? const <ServiceModel>[];
-    final q = _query.toLowerCase();
-    final matchingServices = q.isEmpty
+    final terms = searchTerms(_query);
+    final matchingServices = terms.isEmpty
         ? const <ServiceModel>[]
-        : services
-            .where((s) =>
-                s.localizedName(lang).toLowerCase().contains(q) ||
-                s.name.toLowerCase().contains(q) ||
-                s.categoryName.toLowerCase().contains(q))
-            .take(6)
-            .toList();
+        : services.where((s) {
+            final hay = [
+              s.localizedName(lang),
+              s.name,
+              s.localizedName('en'),
+              s.localizedName('kk'),
+              s.categoryName,
+              s.localizedDescription(lang),
+            ].join(' ').toLowerCase();
+            return terms.any(hay.contains);
+          }).take(8).toList();
 
     providersAsync.whenData((items) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -402,4 +406,36 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       message: error == 'sdk' ? context.l10n.mapSdkMissing : context.l10n.mapLoadError(error),
     );
   }
+}
+
+/// Words people type for a job, mapped to words the catalogue uses, so
+/// "кран" finds "Установка смесителя" and "течёт" finds "Устранение протечки".
+const _synonyms = <String, List<String>>{
+  'кран': ['смесител', 'протеч', 'кран'],
+  'теч': ['протеч', 'сифон'],
+  'засор': ['слив', 'засор'],
+  'унитаз': ['унитаз', 'бачк'],
+  'свет': ['светильник', 'освещ'],
+  'лампа': ['светильник', 'освещ'],
+  'люстр': ['светильник'],
+  'кондей': ['кондиционер'],
+  'клининг': ['уборк'],
+  'убор': ['уборк', 'чистка'],
+  'стирал': ['стиральной'],
+  'мебел': ['мебел'],
+  'замок': ['замка', 'замок'],
+  'дверь': ['двер'],
+  'плитк': ['плитк', 'затирк'],
+  'краск': ['покраск'],
+};
+
+/// Lower-case search terms for [query], with catalogue synonyms added.
+List<String> searchTerms(String query) {
+  final q = query.trim().toLowerCase();
+  if (q.isEmpty) return const [];
+  final out = <String>{q};
+  for (final e in _synonyms.entries) {
+    if (q.contains(e.key)) out.addAll(e.value);
+  }
+  return out.toList();
 }

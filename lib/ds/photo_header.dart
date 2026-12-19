@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'components.dart';
 import 'tokens.dart';
@@ -30,6 +31,8 @@ class PhotoSliverHeader extends StatelessWidget {
       backgroundColor: c.forest,
       foregroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
+      systemOverlayStyle: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      leadingWidth: 64,
       leading: Navigator.of(context).canPop()
           ? Padding(
               padding: const EdgeInsets.only(left: 8),

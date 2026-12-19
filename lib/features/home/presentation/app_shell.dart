@@ -74,7 +74,7 @@ class AppShell extends ConsumerWidget {
       ];
       items = [
         QNavItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: l10n.navHome),
-        QNavItem(icon: Icons.search_rounded, activeIcon: Icons.manage_search_rounded, label: l10n.navSearch),
+        QNavItem(icon: Icons.search_rounded, activeIcon: Icons.search_rounded, label: l10n.navSearch),
         QNavItem(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long_rounded, label: l10n.navOrders),
         QNavItem(icon: Icons.chat_bubble_outline, activeIcon: Icons.chat_bubble_rounded, label: l10n.navChats),
         QNavItem(icon: Icons.person_outline, activeIcon: Icons.person_rounded, label: l10n.navProfile),

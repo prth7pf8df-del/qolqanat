@@ -12,24 +12,53 @@ import '../../../l10n/l10n.dart';
 import '../../location/data/location_controller.dart';
 import '../../providers/data/providers_repository.dart';
 import '../data/catalog_repository.dart';
+import '../../home/presentation/app_shell.dart';
 
 const _c = QColors.light;
 
-class ServiceDetailScreen extends ConsumerWidget {
+class ServiceDetailScreen extends ConsumerStatefulWidget {
   const ServiceDetailScreen({super.key, required this.serviceId});
 
   final int serviceId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ServiceDetailScreen> createState() => _ServiceDetailScreenState();
+}
+
+class _ServiceDetailScreenState extends ConsumerState<ServiceDetailScreen> {
+  final _prosKey = GlobalKey();
+  int get serviceId => widget.serviceId;
+
+  @override
+  Widget build(BuildContext context) {
     final serviceAsync = ref.watch(serviceDetailProvider(serviceId));
     final l10n = context.l10n;
     final location = ref.watch(locationControllerProvider);
     final query = ProviderQuery({'service': '$serviceId', ...location.toProviderParams()});
     final providersAsync = ref.watch(providersListProvider(query));
 
+    final hasPros = providersAsync.valueOrNull?.any((p) => p.services.any((s) => s.serviceId == serviceId && s.isActive)) ?? false;
     return Scaffold(
       backgroundColor: _c.surface50,
+      bottomNavigationBar: serviceAsync.hasValue
+          ? QActionBar(
+              child: FilledButton(
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                onPressed: hasPros
+                    ? () {
+                        final ctx = _prosKey.currentContext;
+                        if (ctx != null) {
+                          Scrollable.ensureVisible(ctx, duration: QMotion.of(context, QMotion.page), curve: QMotion.enter);
+                        }
+                      }
+                    : () {
+                        ref.read(shellTabProvider.notifier).state = ShellTab.search;
+                        context.go('/home');
+                      },
+                child: Text(hasPros ? l10n.choosePro : l10n.findOtherPros),
+              ),
+            )
+          : null,
       body: serviceAsync.when(
         loading: () => Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator())),
         error: (error, _) => Scaffold(
@@ -110,7 +139,7 @@ class ServiceDetailScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              SliverToBoxAdapter(child: QSectionHeader(title: l10n.prosForService, subtitle: location.label(l10n))),
+              SliverToBoxAdapter(child: QSectionHeader(key: _prosKey, title: l10n.prosForService, subtitle: location.label(l10n))),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
                 sliver: providersAsync.when(

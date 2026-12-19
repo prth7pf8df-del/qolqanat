@@ -66,24 +66,17 @@ class CategoryTile extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       LayoutBuilder(
-                        builder: (context, constraints) {
-                          // Long single words (Кондиционеры, Kazakh compounds)
-                          // shrink instead of breaking mid-word.
-                          var style = QType.label.copyWith(color: Colors.white, fontSize: 13.5, height: 1.2);
-                          final scale = MediaQuery.textScalerOf(context);
-                          for (final word in title.split(RegExp(r'\s+'))) {
-                            final tp = TextPainter(
-                              text: TextSpan(text: word, style: style),
-                              textDirection: TextDirection.ltr,
-                              textScaler: scale,
-                              maxLines: 1,
-                            )..layout();
-                            if (tp.width > constraints.maxWidth * 0.97) {
-                              style = style.copyWith(fontSize: (style.fontSize! * constraints.maxWidth * 0.94 / tp.width).clamp(9.0, 13.5));
-                            }
-                          }
-                          return Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: style);
-                        },
+                        builder: (context, constraints) => Text(
+                          title,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: fitWords(
+                            context,
+                            title,
+                            QType.label.copyWith(color: Colors.white, fontSize: 13.5, height: 1.2),
+                            constraints.maxWidth,
+                          ),
+                        ),
                       ),
                       if (subtitle != null)
                         Text(
@@ -129,7 +122,7 @@ class ServiceTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    height: MediaQuery.textScalerOf(context).scale(38),
+                    height: MediaQuery.textScalerOf(context).scale(14.5) * 1.3 * 2 + 2,
                     child: Text(
                       service.localizedName(lang),
                       maxLines: 2,
@@ -140,6 +133,8 @@ class ServiceTile extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     servicePriceText(context, service),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: QType.label.copyWith(color: _c.brand),
                   ),
                 ],

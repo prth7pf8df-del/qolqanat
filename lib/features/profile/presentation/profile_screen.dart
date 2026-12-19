@@ -191,17 +191,16 @@ class _GuestProfile extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(l10n.guestProfileMessage, style: QType.body.copyWith(color: const Color(0xFFB9D9C7))),
                 const SizedBox(height: 18),
-                Row(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: _c.forest),
-                        onPressed: () => context.push('/login'),
-                        child: Text(l10n.signIn),
-                      ),
+                    FilledButton(
+                      style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: _c.forest),
+                      onPressed: () => context.push('/login'),
+                      child: Text(l10n.signIn),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
+                    const SizedBox(height: 10),
+                    SizedBox(
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.white,

@@ -13,8 +13,12 @@ abstract final class Photos {
   static const aiAssist = '$_dir/ai_assist.jpg';
 
   static const _table = <(List<String>, String)>[
+    (['water filter', 'water purifier', 'фильтр', 'су сүзгі'], 'water_filter'),
+    (['сифон', 'sink trap', 'слив', 'засор', 'drain', 'унитаз', 'бачк', 'toilet', 'протеч', 'leak', 'ағу'], 'plumbing'),
+    (['microwave', 'микровол', 'посудомо', 'dishwasher', 'ыдыс жуғыш'], 'appliance_repair'),
+    (['stove', 'плиты', 'плита', 'плитаны'], 'kitchen_cleaning'),
     (['deep clean', 'генерал', 'жалпы тазалау'], 'deep_cleaning'),
-    (['kitchen', 'кухн', 'плит', 'stove', 'ас үй'], 'kitchen_cleaning'),
+    (['kitchen', 'кухн', 'ас үй'], 'kitchen_cleaning'),
     (['tap', 'кран', 'смесит', 'faucet'], 'tap_repair'),
     (['switch', 'socket', 'розет', 'выключат'], 'sockets_switches'),
     (['air condition', 'кондиц', 'ac ', 'ac-', 'сплит', 'purifier', 'очистит воздух'], 'air_conditioning'),
@@ -42,10 +46,15 @@ abstract final class Photos {
 
   /// Best photo for a category or service described by [texts] (names,
   /// slugs, category names). Falls back to the general handyman photo.
+  ///
+  /// Each text is tried in order, so a service's own name wins over its
+  /// category name.
   static String forText(Iterable<String> texts) {
-    final text = ' ${texts.join(' ').toLowerCase()} ';
-    for (final (keys, slot) in _table) {
-      if (keys.any(text.contains)) return '$_dir/$slot.jpg';
+    for (final t in texts) {
+      final text = ' ${t.toLowerCase()} ';
+      for (final (keys, slot) in _table) {
+        if (keys.any(text.contains)) return '$_dir/$slot.jpg';
+      }
     }
     return '$_dir/handyman.jpg';
   }

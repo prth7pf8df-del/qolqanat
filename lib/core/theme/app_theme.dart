@@ -108,7 +108,8 @@ class AppTheme {
         foregroundColor: c.ink,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        scrolledUnderElevation: 0,
+        scrolledUnderElevation: 0.6,
+        shadowColor: c.line,
         centerTitle: false,
         titleSpacing: QSpace.page,
         systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(

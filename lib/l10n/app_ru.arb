@@ -72,7 +72,7 @@
       }
     }
   },
-  "categoriesNotFound": "Категории не найдены.",
+  "categoriesNotFound": "Категории не найдены",
   "category": "Категория",
   "categoryLabel": "Категория: {name}",
   "@categoryLabel": {
@@ -88,6 +88,7 @@
   "chatEmptyTitle": "Пока нет сообщений",
   "chatUnavailable": "Чат пока недоступен",
   "choosePhotoFirst": "Сначала выберите фото",
+  "choosePro": "Выбрать специалиста",
   "cityAlmaty": "Алматы",
   "cityAstana": "Астана",
   "cityKyzylorda": "Кызылорда",
@@ -189,6 +190,7 @@
   "filterCompleted": "Завершены",
   "filterInProgress": "В работе",
   "filterPending": "Ожидают",
+  "findOtherPros": "Найти специалиста",
   "findService": "Найти услугу",
   "findServiceInCategory": "Найти услугу этой категории",
   "firstName": "Имя",
@@ -408,7 +410,7 @@
   "prosEmptyCityHint": "В этом городе пока мало специалистов. Попробуйте другой город или зайдите позже.",
   "prosEmptyNearbyHint": "Попробуйте увеличить радиус или изменить адрес.",
   "prosEmptyService": "В вашем городе пока нет специалистов, которые оказывают эту услугу.",
-  "prosEmptyTitle": "Специалисты не найдены.",
+  "prosEmptyTitle": "Специалисты не найдены",
   "prosForService": "Специалисты для этой услуги",
   "prosInCategory": "Специалисты в этой категории",
   "prosInCity": "Специалисты в вашем городе",
@@ -529,7 +531,7 @@
   },
   "servicesEmptyCategory": "В этой категории пока нет активных услуг.",
   "servicesEmptyTitle": "Услуг пока нет",
-  "servicesNotFound": "Услуги не найдены.",
+  "servicesNotFound": "Услуги не найдены",
   "settingsCity": "Город",
   "settingsLanguage": "Язык",
   "signIn": "Войти",

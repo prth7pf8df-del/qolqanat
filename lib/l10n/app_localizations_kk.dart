@@ -170,7 +170,7 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get categoriesNotFound => 'Санаттар табылмады.';
+  String get categoriesNotFound => 'Санаттар табылмады';
 
   @override
   String get category => 'Санат';
@@ -197,6 +197,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get choosePhotoFirst => 'Алдымен фото таңдаңыз';
+
+  @override
+  String get choosePro => 'Маман таңдау';
 
   @override
   String get cityAlmaty => 'Алматы';
@@ -435,6 +438,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get filterPending => 'Күтуде';
+
+  @override
+  String get findOtherPros => 'Маман іздеу';
 
   @override
   String get findService => 'Қызмет табу';
@@ -988,7 +994,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'Сіздің қалаңызда бұл қызметті көрсететін мамандар әзірге жоқ.';
 
   @override
-  String get prosEmptyTitle => 'Мамандар табылмады.';
+  String get prosEmptyTitle => 'Мамандар табылмады';
 
   @override
   String get prosForService => 'Осы қызметке арналған мамандар';
@@ -1193,7 +1199,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get servicesEmptyTitle => 'Әзірге қызметтер жоқ';
 
   @override
-  String get servicesNotFound => 'Қызметтер табылмады.';
+  String get servicesNotFound => 'Қызметтер табылмады';
 
   @override
   String get settingsCity => 'Қала';

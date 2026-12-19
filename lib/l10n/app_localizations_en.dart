@@ -170,7 +170,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get categoriesNotFound => 'No categories found.';
+  String get categoriesNotFound => 'No categories found';
 
   @override
   String get category => 'Category';
@@ -197,6 +197,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get choosePhotoFirst => 'Choose a photo first';
+
+  @override
+  String get choosePro => 'Choose a pro';
 
   @override
   String get cityAlmaty => 'Almaty';
@@ -440,6 +443,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filterPending => 'Pending';
+
+  @override
+  String get findOtherPros => 'Find a pro';
 
   @override
   String get findService => 'Find a service';
@@ -1003,7 +1009,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prosEmptyService => 'No pros offer this service in your city yet.';
 
   @override
-  String get prosEmptyTitle => 'No pros found.';
+  String get prosEmptyTitle => 'No pros found';
 
   @override
   String get prosForService => 'Pros for this service';
@@ -1232,7 +1238,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get servicesEmptyTitle => 'No services yet';
 
   @override
-  String get servicesNotFound => 'No services found.';
+  String get servicesNotFound => 'No services found';
 
   @override
   String get settingsCity => 'City';

@@ -7,6 +7,26 @@ import 'tokens.dart';
 
 const _c = QColors.light;
 
+/// [style] scaled down just enough that the longest word of [text] fits
+/// in [maxWidth], so long single words (Кондиционеры, Kazakh compounds)
+/// shrink instead of breaking mid-word.
+TextStyle fitWords(BuildContext context, String text, TextStyle style, double maxWidth, {double min = 9}) {
+  final scaler = MediaQuery.textScalerOf(context);
+  var out = style;
+  for (final word in text.split(RegExp(r'\s+'))) {
+    final tp = TextPainter(
+      text: TextSpan(text: word, style: out),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    if (tp.width > maxWidth * 0.97) {
+      out = out.copyWith(fontSize: (out.fontSize! * maxWidth * 0.94 / tp.width).clamp(min, style.fontSize!));
+    }
+  }
+  return out;
+}
+
 /// White card on the off-white canvas: hairline, soft green-tinted shadow,
 /// large radius. Pressable when [onTap] is set, with a gentle scale.
 class QCard extends StatelessWidget {
@@ -232,7 +252,7 @@ class QSectionHeader extends StatelessWidget {
     return Padding(
       padding: padding,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: Column(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -59,6 +60,7 @@ class ProviderDetailScreen extends ConsumerWidget {
                 backgroundColor: _c.forest,
                 foregroundColor: Colors.white,
                 surfaceTintColor: Colors.transparent,
+                systemOverlayStyle: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
                 title: Text(p.displayName, style: QType.titleS.copyWith(color: Colors.white)),
               ),
               SliverToBoxAdapter(

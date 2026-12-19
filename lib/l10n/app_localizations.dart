@@ -406,7 +406,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoriesNotFound.
   ///
   /// In ru, this message translates to:
-  /// **'Категории не найдены.'**
+  /// **'Категории не найдены'**
   String get categoriesNotFound;
 
   /// No description provided for @category.
@@ -456,6 +456,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сначала выберите фото'**
   String get choosePhotoFirst;
+
+  /// No description provided for @choosePro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать специалиста'**
+  String get choosePro;
 
   /// No description provided for @cityAlmaty.
   ///
@@ -894,6 +900,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Ожидают'**
   String get filterPending;
+
+  /// No description provided for @findOtherPros.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти специалиста'**
+  String get findOtherPros;
 
   /// No description provided for @findService.
   ///
@@ -1918,7 +1930,7 @@ abstract class AppLocalizations {
   /// No description provided for @prosEmptyTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Специалисты не найдены.'**
+  /// **'Специалисты не найдены'**
   String get prosEmptyTitle;
 
   /// No description provided for @prosForService.
@@ -2266,7 +2278,7 @@ abstract class AppLocalizations {
   /// No description provided for @servicesNotFound.
   ///
   /// In ru, this message translates to:
-  /// **'Услуги не найдены.'**
+  /// **'Услуги не найдены'**
   String get servicesNotFound;
 
   /// No description provided for @settingsCity.

@@ -171,7 +171,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get categoriesNotFound => 'Категории не найдены.';
+  String get categoriesNotFound => 'Категории не найдены';
 
   @override
   String get category => 'Категория';
@@ -198,6 +198,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get choosePhotoFirst => 'Сначала выберите фото';
+
+  @override
+  String get choosePro => 'Выбрать специалиста';
 
   @override
   String get cityAlmaty => 'Алматы';
@@ -441,6 +444,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get filterPending => 'Ожидают';
+
+  @override
+  String get findOtherPros => 'Найти специалиста';
 
   @override
   String get findService => 'Найти услугу';
@@ -1011,7 +1017,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'В вашем городе пока нет специалистов, которые оказывают эту услугу.';
 
   @override
-  String get prosEmptyTitle => 'Специалисты не найдены.';
+  String get prosEmptyTitle => 'Специалисты не найдены';
 
   @override
   String get prosForService => 'Специалисты для этой услуги';
@@ -1252,7 +1258,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get servicesEmptyTitle => 'Услуг пока нет';
 
   @override
-  String get servicesNotFound => 'Услуги не найдены.';
+  String get servicesNotFound => 'Услуги не найдены';
 
   @override
   String get settingsCity => 'Город';
