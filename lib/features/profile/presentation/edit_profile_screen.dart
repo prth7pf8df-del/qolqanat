@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/network/api_client.dart';
+import '../../../ds/components.dart';
+import '../../../ds/tokens.dart';
 import '../../auth/data/auth_controller.dart';
 import '../../location/data/location_controller.dart';
 import '../../../l10n/l10n.dart';
@@ -28,7 +31,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _last = TextEditingController(text: u?.lastName ?? '');
     _phone = TextEditingController(text: u?.phone ?? '');
     _city = TextEditingController(
-      text: u?.customerProfile?.city ?? ref.read(locationControllerProvider).city.apiName,
+      text:
+          u?.customerProfile?.city ??
+          ref.read(locationControllerProvider).city.apiName,
     );
     _address = TextEditingController(
       text: u?.customerProfile?.defaultAddress ?? '',
@@ -75,51 +80,93 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = QColors.light;
+    final u = ref.watch(authControllerProvider).user;
+    final name = [
+      u?.firstName ?? '',
+      u?.lastName ?? '',
+    ].where((e) => e.trim().isNotEmpty).join(' ');
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.editProfile)),
+      appBar: AppBar(title: Text(l10n.editProfile)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(QSpace.page, 8, QSpace.page, 24),
         children: [
+          Center(
+            child: QAvatar(
+              name: name.isEmpty ? (u?.email ?? '?') : name,
+              url: u?.avatar,
+              size: 84,
+            ),
+          ),
+          if ((u?.email ?? '').isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Center(
+              child: Text(
+                u!.email,
+                style: QType.body.copyWith(color: c.inkMuted),
+              ),
+            ),
+          ],
+          const SizedBox(height: 24),
           TextField(
             controller: _first,
-            decoration: InputDecoration(labelText: context.l10n.firstName),
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              labelText: l10n.firstName,
+              prefixIcon: const Icon(LucideIcons.user),
+            ),
           ),
           const SizedBox(height: 14),
           TextField(
             controller: _last,
-            decoration: InputDecoration(labelText: context.l10n.lastName),
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              labelText: l10n.lastName,
+              prefixIcon: const Icon(LucideIcons.user),
+            ),
           ),
           const SizedBox(height: 14),
           TextField(
             controller: _phone,
-            decoration: InputDecoration(labelText: context.l10n.phone),
+            decoration: InputDecoration(
+              labelText: l10n.phone,
+              prefixIcon: const Icon(LucideIcons.phone),
+            ),
             keyboardType: TextInputType.phone,
           ),
           const SizedBox(height: 14),
           TextField(
             controller: _city,
-            decoration: InputDecoration(labelText: context.l10n.settingsCity),
+            decoration: InputDecoration(
+              labelText: l10n.settingsCity,
+              prefixIcon: const Icon(LucideIcons.building2),
+            ),
           ),
           const SizedBox(height: 14),
           TextField(
             controller: _address,
-            decoration: InputDecoration(labelText: context.l10n.defaultAddress),
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: _saving ? null : _save,
-            child: _saving
-                ? const SizedBox(
-                    height: 22,
-                    width: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : Text(context.l10n.save),
+            decoration: InputDecoration(
+              labelText: l10n.defaultAddress,
+              prefixIcon: const Icon(LucideIcons.mapPin),
+            ),
           ),
         ],
+      ),
+      bottomNavigationBar: QActionBar(
+        child: FilledButton(
+          onPressed: _saving ? null : _save,
+          child: _saving
+              ? const SizedBox(
+                  height: 22,
+                  width: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : Text(l10n.save),
+        ),
       ),
     );
   }

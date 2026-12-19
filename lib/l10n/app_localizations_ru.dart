@@ -81,6 +81,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aiEntryTitle => 'Не знаете, кого позвать?';
 
   @override
+  String get aiExample1 => 'Течёт кран на кухне, что делать?';
+
+  @override
+  String get aiExample2 => 'Сколько стоит генеральная уборка двушки?';
+
+  @override
+  String get aiExample3 => 'Кондиционер плохо охлаждает';
+
+  @override
+  String get aiPhotoHint =>
+      'Сфотографируйте поломку, AI подскажет, кого вызвать';
+
+  @override
+  String get aiThinking => 'Думаю…';
+
+  @override
+  String get aiTryAsking => 'Например';
+
+  @override
   String get allCategories => 'Все категории';
 
   @override
@@ -811,6 +830,35 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passwordRepeat => 'Повторите пароль';
 
   @override
+  String get payConfirmMethod => 'Подтвердить способ оплаты';
+
+  @override
+  String get payDirect => 'Специалисту напрямую';
+
+  @override
+  String get payDirectChosen => 'Оплата специалисту напрямую';
+
+  @override
+  String get payDirectChosenHint =>
+      'Рассчитайтесь, когда работа будет выполнена.';
+
+  @override
+  String get payDirectHint => 'Наличными или переводом после работы';
+
+  @override
+  String get payDirectNotice =>
+      'Оплата передаётся специалисту напрямую, когда работа выполнена и вы всё проверили. Qolqanat не списывает деньги с карты.';
+
+  @override
+  String get payOnline => 'Картой в приложении';
+
+  @override
+  String get payOnlineSoon => 'Скоро появится';
+
+  @override
+  String get payPaid => 'Оплачено';
+
+  @override
   String get payment => 'Оплата';
 
   @override
@@ -1059,6 +1107,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String radiusKm(int km) {
     return '$km км';
   }
+
+  @override
+  String get rate1 => 'Плохо';
+
+  @override
+  String get rate2 => 'Так себе';
+
+  @override
+  String get rate3 => 'Нормально';
+
+  @override
+  String get rate4 => 'Хорошо';
+
+  @override
+  String get rate5 => 'Отлично';
 
   @override
   String ratingOutOf5(int rating) {

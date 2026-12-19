@@ -59,7 +59,6 @@ class ProviderDetailScreen extends ConsumerWidget {
                 foregroundColor: Colors.white,
                 surfaceTintColor: Colors.transparent,
                 systemOverlayStyle: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
-                title: Text(p.displayName, style: QType.titleS.copyWith(color: Colors.white)),
               ),
               SliverToBoxAdapter(
                 child: Container(

@@ -1,13 +1,17 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import '../../../core/network/api_client.dart';
-import '../../../core/theme/app_theme.dart';
-import '../data/ai_repository.dart';
+import '../../../ds/components.dart';
+import '../../../ds/tokens.dart';
 import '../../../l10n/l10n.dart';
+import '../data/ai_repository.dart';
+import 'ai_widgets.dart';
 
 class VisionScreen extends ConsumerStatefulWidget {
   const VisionScreen({super.key});
@@ -17,34 +21,65 @@ class VisionScreen extends ConsumerStatefulWidget {
 
 class _VisionScreenState extends ConsumerState<VisionScreen> {
   final _text = TextEditingController();
+  final _resultKey = GlobalKey();
   XFile? _image;
   bool _loading = false;
   Map<String, dynamic>? _result;
   List<dynamic> _providers = [];
 
   @override
-  void dispose() { _text.dispose(); super.dispose(); }
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
 
   Future<void> _pick(ImageSource source) async {
-    final picker = ImagePicker();
-    final file = await picker.pickImage(source: source, imageQuality: 80);
+    final file = await ImagePicker().pickImage(
+      source: source,
+      imageQuality: 80,
+    );
     if (file != null) setState(() => _image = file);
   }
 
   Future<void> _analyze() async {
     if (_image == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.choosePhotoFirst)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.choosePhotoFirst)));
       return;
     }
-    setState(() { _loading = true; _result = null; _providers = []; });
+    final lang = Localizations.localeOf(context).languageCode;
+    setState(() {
+      _loading = true;
+      _result = null;
+      _providers = [];
+    });
     try {
-      final res = await ref.read(aiRepositoryProvider).analyzeImage(filePath: _image!.path, text: _text.text.trim(), language: 'ru');
+      final res = await ref
+          .read(aiRepositoryProvider)
+          .analyzeImage(
+            filePath: _image!.path,
+            text: _text.text.trim(),
+            language: lang,
+          );
       setState(() {
         _result = (res['analysis'] as Map?)?.cast<String, dynamic>();
         _providers = (res['matched_providers'] as List? ?? []);
       });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _resultKey.currentContext;
+        if (ctx != null)
+          Scrollable.ensureVisible(
+            ctx,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOut,
+          );
+      });
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyApiError(e))));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(friendlyApiError(e))));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -52,82 +87,232 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = QColors.light;
     final r = _result;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.photoProblemAnalysis)),
+      appBar: AppBar(title: Text(l10n.photoProblemAnalysis)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(QSpace.page, 12, QSpace.page, 24),
         children: [
-          Text(context.l10n.uploadProblemPhoto, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(l10n.uploadProblemPhoto, style: QType.titleL),
           const SizedBox(height: 6),
-          Text(context.l10n.visionIntro, style: const TextStyle(color: AppColors.muted)),
-          const SizedBox(height: 16),
-          if (_image != null)
-            ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.file(File(_image!.path), height: 220, fit: BoxFit.cover)),
-          const SizedBox(height: 12),
-          Row(children: [
-            Expanded(child: OutlinedButton.icon(onPressed: () => _pick(ImageSource.camera), icon: const Icon(LucideIcons.camera), label: Text(context.l10n.camera))),
-            const SizedBox(width: 10),
-            Expanded(child: OutlinedButton.icon(onPressed: () => _pick(ImageSource.gallery), icon: const Icon(LucideIcons.images), label: Text(context.l10n.gallery))),
-          ]),
-          const SizedBox(height: 14),
-          TextField(controller: _text, maxLines: 3, decoration: InputDecoration(labelText: context.l10n.descriptionOptional, hintText: context.l10n.visionDescriptionHint)),
-          const SizedBox(height: 16),
-          ElevatedButton(onPressed: _loading ? null : _analyze, child: _loading ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Text(context.l10n.analyze)),
-          const SizedBox(height: 20),
-          if (r != null) ...[
-            Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(context.l10n.analysisResult, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 10),
-              _row(context.l10n.detectedObject, r['detected_object']),
-              _row(context.l10n.possibleProblem, r['possible_problem']),
-              _row(context.l10n.category, r['recommended_category']),
-              if ((r['recommended_category_slug'] ?? '').toString().isNotEmpty)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: () => context.push(
-                      '/category/${r['recommended_category_slug']}?name=${Uri.encodeComponent(r['recommended_category']?.toString() ?? '')}',
+          Text(l10n.visionIntro, style: QType.body.copyWith(color: c.inkMuted)),
+          const SizedBox(height: 18),
+          // Photo area
+          ClipRRect(
+            borderRadius: BorderRadius.circular(QRadius.lg),
+            child: AspectRatio(
+              aspectRatio: 4 / 3,
+              child: _image != null
+                  ? Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.file(File(_image!.path), fit: BoxFit.cover),
+                        Positioned(
+                          right: 10,
+                          top: 10,
+                          child: QGlassButton(
+                            icon: LucideIcons.x,
+                            tooltip: l10n.cancel,
+                            onPressed: () => setState(() {
+                              _image = null;
+                              _result = null;
+                              _providers = [];
+                            }),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Material(
+                      color: c.brandTint,
+                      child: InkWell(
+                        onTap: () => _pick(ImageSource.camera),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 64,
+                              height: 64,
+                              decoration: BoxDecoration(
+                                color: c.surface0,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                LucideIcons.camera,
+                                size: 28,
+                                color: c.brand,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              l10n.camera,
+                              style: QType.titleS.copyWith(color: c.forest),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    icon: const Icon(LucideIcons.search),
-                    label: Text(context.l10n.findServiceInCategory),
-                  ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _pick(ImageSource.camera),
+                  icon: const Icon(LucideIcons.camera, size: 18),
+                  label: Text(l10n.camera),
                 ),
-              _row(context.l10n.urgency, r['urgency']),
-              _row(context.l10n.confidence, '${((r['confidence'] ?? 0) * 100).round()}%'),
-              if ((r['possible_causes'] as List?)?.isNotEmpty == true) ...[
-                const SizedBox(height: 8), Text(context.l10n.possibleCauses, style: const TextStyle(fontWeight: FontWeight.w600)),
-                ...((r['possible_causes'] as List).map((e) => Text('• $e', style: const TextStyle(color: AppColors.muted)))),
-              ],
-              if ((r['safe_initial_actions'] as List?)?.isNotEmpty == true) ...[
-                const SizedBox(height: 8), Text(context.l10n.safeFirstActions, style: const TextStyle(fontWeight: FontWeight.w600)),
-                ...((r['safe_initial_actions'] as List).map((e) => Text('• $e', style: const TextStyle(color: AppColors.muted)))),
-              ],
-              if ((r['disclaimer'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(r['disclaimer'].toString(), style: const TextStyle(fontSize: 12, color: AppColors.muted))),
-            ]))),
-            const SizedBox(height: 12),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _pick(ImageSource.gallery),
+                  icon: const Icon(LucideIcons.images, size: 18),
+                  label: Text(l10n.gallery),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _text,
+            minLines: 2,
+            maxLines: 4,
+            decoration: InputDecoration(
+              labelText: l10n.descriptionOptional,
+              hintText: l10n.visionDescriptionHint,
+              alignLabelWithHint: true,
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: _loading ? null : _analyze,
+            icon: _loading
+                ? const SizedBox(
+                    height: 18,
+                    width: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(LucideIcons.sparkles, size: 18),
+            label: Text(l10n.analyze),
+          ),
+          if (r != null) ...[
+            const SizedBox(height: 24),
+            _VisionResult(key: _resultKey, r: r),
             if (_providers.isNotEmpty) ...[
-              Text(context.l10n.matchingPros, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              ..._providers.map((p) {
-                final m = (p as Map).cast<String, dynamic>();
-                return Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
-                  title: Text(m['display_name'] ?? ''),
-                  subtitle: Text('⭐ ${m['rating_avg'] ?? 0} • ${m['city'] ?? ''}'),
-                  trailing: const Icon(LucideIcons.chevronRight),
-                  onTap: () => context.push('/provider/${m['id']}'),
-                ));
-              }),
+              const SizedBox(height: 20),
+              Text(l10n.matchingPros, style: QType.titleM),
+              const SizedBox(height: 10),
+              for (final p in _providers)
+                AiProRow(data: (p as Map).cast<String, dynamic>()),
             ],
           ],
         ],
       ),
     );
   }
+}
 
-  Widget _row(String label, dynamic value) {
-    final v = (value ?? '').toString();
-    if (v.isEmpty) return const SizedBox.shrink();
-    return Padding(padding: const EdgeInsets.only(bottom: 6), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(width: 120, child: Text(label, style: const TextStyle(color: AppColors.muted))), Expanded(child: Text(v))]));
+class _VisionResult extends StatelessWidget {
+  const _VisionResult({super.key, required this.r});
+  final Map<String, dynamic> r;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = QColors.light;
+    final confidence = ((double.tryParse('${r['confidence'] ?? 0}') ?? 0) * 100)
+        .round();
+    final urgent =
+        '${r['urgency'] ?? ''}' == 'emergency' ||
+        '${r['urgency'] ?? ''}' == 'high';
+    final cat = '${r['recommended_category'] ?? ''}';
+    final slug = '${r['recommended_category_slug'] ?? ''}';
+
+    Widget row(String label, dynamic value) {
+      final v = (value ?? '').toString();
+      if (v.isEmpty) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: QType.caption.copyWith(color: c.inkMuted)),
+            const SizedBox(height: 2),
+            Text(v, style: QType.bodyL),
+          ],
+        ),
+      );
+    }
+
+    return QCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(l10n.analysisResult, style: QType.titleM)),
+              QBadge(
+                label: '${l10n.confidence} $confidence%',
+                kind: QBadgeKind.neutral,
+                icon: LucideIcons.gauge,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          row(l10n.detectedObject, r['detected_object']),
+          row(l10n.possibleProblem, r['possible_problem']),
+          row(l10n.category, cat),
+          if ('${r['urgency'] ?? ''}'.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: QBadge(
+                label: '${l10n.urgency}: ${r['urgency']}',
+                kind: urgent ? QBadgeKind.danger : QBadgeKind.success,
+                icon: urgent
+                    ? LucideIcons.triangleAlert
+                    : LucideIcons.circleCheck,
+              ),
+            ),
+          AiPoints(
+            title: l10n.possibleCauses,
+            items: (r['possible_causes'] as List?) ?? const [],
+            icon: LucideIcons.dot,
+          ),
+          if (((r['possible_causes'] as List?) ?? const []).isNotEmpty)
+            const SizedBox(height: 12),
+          AiPoints(
+            title: l10n.safeFirstActions,
+            items: (r['safe_initial_actions'] as List?) ?? const [],
+          ),
+          if (slug.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => context.push(
+                  '/category/$slug?name=${Uri.encodeComponent(cat)}',
+                ),
+                icon: const Icon(LucideIcons.search, size: 18),
+                label: Text(l10n.findServiceInCategory),
+              ),
+            ),
+          ],
+          if ('${r['disclaimer'] ?? ''}'.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              '${r['disclaimer']}',
+              style: QType.caption.copyWith(color: c.inkSubtle),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }

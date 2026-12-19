@@ -3,7 +3,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/location/cities.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../ds/components.dart';
+import '../../../ds/tokens.dart';
 import '../../../core/widgets/choice_tile.dart';
 import '../../../l10n/l10n.dart';
 import '../data/location_controller.dart';
@@ -84,9 +85,9 @@ class _AddressSelectScreenState extends ConsumerState<AddressSelectScreen> {
           for (final city in supportedCities) ...[
             ChoiceTile(
               title: city.localizedName(l10n),
-              leading: const Icon(
+              leading: Icon(
                 LucideIcons.building2,
-                color: AppColors.primary,
+                color: QColors.light.brand,
               ),
               selected: loc.city == city,
               onTap: () => _selectCity(city),
@@ -98,7 +99,7 @@ class _AddressSelectScreenState extends ConsumerState<AddressSelectScreen> {
           const SizedBox(height: 6),
           Text(
             l10n.locationPreciseHint,
-            style: const TextStyle(color: AppColors.muted, height: 1.45),
+            style: QType.body.copyWith(color: QColors.light.inkMuted),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
@@ -119,13 +120,12 @@ class _AddressSelectScreenState extends ConsumerState<AddressSelectScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.surfaceMuted,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
+                color: QColors.light.warningTint,
+                borderRadius: BorderRadius.circular(QRadius.sm),
               ),
               child: Text(
                 issue,
-                style: const TextStyle(color: AppColors.inkSoft, height: 1.4),
+                style: QType.body.copyWith(color: QColors.light.ink),
               ),
             ),
           ],
@@ -134,19 +134,14 @@ class _AddressSelectScreenState extends ConsumerState<AddressSelectScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.softGreen,
-                borderRadius: BorderRadius.circular(14),
+                color: QColors.light.brandTint,
+                borderRadius: BorderRadius.circular(QRadius.md),
               ),
               child: Row(
                 children: [
-                  const Icon(LucideIcons.mapPin, color: AppColors.primary),
+                  Icon(LucideIcons.mapPin, color: QColors.light.brand),
                   const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      loc.label(l10n),
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ),
+                  Expanded(child: Text(loc.label(l10n), style: QType.titleS)),
                   TextButton(
                     onPressed: () {
                       _addressCtrl.clear();
@@ -183,9 +178,10 @@ class _AddressSelectScreenState extends ConsumerState<AddressSelectScreen> {
               prefixIcon: const Icon(LucideIcons.mapPinPen),
             ),
           ),
-          const SizedBox(height: 24),
-          ElevatedButton(onPressed: _save, child: Text(l10n.save)),
         ],
+      ),
+      bottomNavigationBar: QActionBar(
+        child: FilledButton(onPressed: _save, child: Text(l10n.save)),
       ),
     );
   }
@@ -196,8 +192,5 @@ class _Heading extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-  );
+  Widget build(BuildContext context) => Text(text, style: QType.titleM);
 }

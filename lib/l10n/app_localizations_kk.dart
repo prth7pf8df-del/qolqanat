@@ -80,6 +80,25 @@ class AppLocalizationsKk extends AppLocalizations {
   String get aiEntryTitle => 'Кімді шақыруды білмейсіз бе?';
 
   @override
+  String get aiExample1 => 'Асүйде кран ағып тұр, не істеу керек?';
+
+  @override
+  String get aiExample2 => 'Екі бөлмелі пәтерді жалпы тазалау қанша тұрады?';
+
+  @override
+  String get aiExample3 => 'Кондиционер нашар салқындатады';
+
+  @override
+  String get aiPhotoHint =>
+      'Ақаулықты суретке түсіріңіз, AI кімді шақыру керегін айтады';
+
+  @override
+  String get aiThinking => 'Ойланып жатырмын…';
+
+  @override
+  String get aiTryAsking => 'Мысалы';
+
+  @override
   String get allCategories => 'Барлық санаттар';
 
   @override
@@ -796,6 +815,34 @@ class AppLocalizationsKk extends AppLocalizations {
   String get passwordRepeat => 'Құпиясөзді қайталаңыз';
 
   @override
+  String get payConfirmMethod => 'Төлем тәсілін растау';
+
+  @override
+  String get payDirect => 'Маманға тікелей';
+
+  @override
+  String get payDirectChosen => 'Маманға тікелей төлем';
+
+  @override
+  String get payDirectChosenHint => 'Жұмыс аяқталғанда есеп айырысыңыз.';
+
+  @override
+  String get payDirectHint => 'Жұмыстан кейін қолма-қол немесе аударыммен';
+
+  @override
+  String get payDirectNotice =>
+      'Төлем жұмыс аяқталып, бәрін тексергеннен кейін маманға тікелей беріледі. Qolqanat картадан ақша шешпейді.';
+
+  @override
+  String get payOnline => 'Қосымшада картамен';
+
+  @override
+  String get payOnlineSoon => 'Жақында қосылады';
+
+  @override
+  String get payPaid => 'Төленді';
+
+  @override
   String get payment => 'Төлем';
 
   @override
@@ -1036,6 +1083,21 @@ class AppLocalizationsKk extends AppLocalizations {
   String radiusKm(int km) {
     return '$km км';
   }
+
+  @override
+  String get rate1 => 'Нашар';
+
+  @override
+  String get rate2 => 'Орташа';
+
+  @override
+  String get rate3 => 'Жақсы';
+
+  @override
+  String get rate4 => 'Өте жақсы';
+
+  @override
+  String get rate5 => 'Керемет';
 
   @override
   String ratingOutOf5(int rating) {

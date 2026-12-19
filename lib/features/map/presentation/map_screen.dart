@@ -33,6 +33,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   sdk.MapWidgetController? _controller;
   sdk.MapObjectManager? _objectManager;
   sdk.Image? _markerIcon;
+
   /// Set when the map can't be shown: `sdk` when the 2GIS SDK did not
   /// initialise (usually a missing key), otherwise the load error text.
   String? _mapError;
@@ -80,7 +81,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       if (!mounted) return;
       _objectManager = sdk.MapObjectManager(map);
       try {
-        _markerIcon = await sdk.ImageLoader(ctx).loadSVGFromAsset('assets/icons/marker.svg');
+        _markerIcon = await sdk.ImageLoader(
+          ctx,
+        ).loadSVGFromAsset('assets/icons/marker.svg');
       } catch (_) {
         _markerIcon = null; // map still works without custom markers
       }
@@ -102,19 +105,21 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       if (p.latitude == null || p.longitude == null) continue;
       if (_markerIcon == null) continue;
       try {
-        markers.add(sdk.Marker(
-          sdk.MarkerOptions(
-            position: sdk.GeoPointWithElevation(
-              latitude: sdk.Latitude(p.latitude!),
-              longitude: sdk.Longitude(p.longitude!),
+        markers.add(
+          sdk.Marker(
+            sdk.MarkerOptions(
+              position: sdk.GeoPointWithElevation(
+                latitude: sdk.Latitude(p.latitude!),
+                longitude: sdk.Longitude(p.longitude!),
+              ),
+              icon: _markerIcon!,
+              anchor: const sdk.Anchor(x: 0.5, y: 1.0),
+              iconWidth: const sdk.LogicalPixel(28),
+              text: p.displayName,
+              userData: p.id,
             ),
-            icon: _markerIcon!,
-            anchor: const sdk.Anchor(x: 0.5, y: 1.0),
-            iconWidth: const sdk.LogicalPixel(28),
-            text: p.displayName,
-            userData: p.id,
           ),
-        ));
+        );
       } catch (_) {
         // Skip marker if SDK API differs; map/list remain functional.
       }
@@ -136,7 +141,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     try {
       map?.camera.moveToCameraPosition(
         sdk.CameraPosition(
-          point: sdk.GeoPoint(latitude: sdk.Latitude(lat), longitude: sdk.Longitude(lng)),
+          point: sdk.GeoPoint(
+            latitude: sdk.Latitude(lat),
+            longitude: sdk.Longitude(lng),
+          ),
           zoom: sdk.Zoom(zoom),
           tilt: const sdk.Tilt(0),
           bearing: const sdk.Bearing(0),
@@ -174,15 +182,21 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             children: [
               Text(context.l10n.sorting, style: QType.titleL),
               const SizedBox(height: 12),
-              for (final option in [(null, context.l10n.sortDefault), ('-rating_avg', context.l10n.sortRating)])
+              for (final option in [
+                (null, context.l10n.sortDefault),
+                ('-rating_avg', context.l10n.sortRating),
+              ])
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(option.$2, style: QType.bodyL),
                   trailing: Icon(
-                    _ordering == option.$1 ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded,
+                    _ordering == option.$1
+                        ? Icons.radio_button_checked_rounded
+                        : Icons.radio_button_unchecked_rounded,
                     color: _ordering == option.$1 ? c.brand : c.inkSubtle,
                   ),
-                  onTap: () => Navigator.pop(context, option.$1 ?? '__default__'),
+                  onTap: () =>
+                      Navigator.pop(context, option.$1 ?? '__default__'),
                 ),
             ],
           ),
@@ -200,27 +214,37 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final lang = Localizations.localeOf(context).languageCode;
     final loc = ref.watch(locationControllerProvider);
     ref.listen<LocationState>(locationControllerProvider, (prev, next) {
-      if (prev?.city != next.city || prev?.lat != next.lat || prev?.lng != next.lng) {
-        _moveTo(next.lat ?? next.city.latitude, next.lng ?? next.city.longitude, next.hasCoordinates ? 13 : 12);
+      if (prev?.city != next.city ||
+          prev?.lat != next.lat ||
+          prev?.lng != next.lng) {
+        _moveTo(
+          next.lat ?? next.city.latitude,
+          next.lng ?? next.city.longitude,
+          next.hasCoordinates ? 13 : 12,
+        );
       }
     });
     final params = _params(ref);
     final providersAsync = ref.watch(providersListProvider(params));
-    final services = ref.watch(servicesProvider(null)).valueOrNull ?? const <ServiceModel>[];
+    final services =
+        ref.watch(servicesProvider(null)).valueOrNull ?? const <ServiceModel>[];
     final terms = searchTerms(_query);
     final matchingServices = terms.isEmpty
         ? const <ServiceModel>[]
-        : services.where((s) {
-            final hay = [
-              s.localizedName(lang),
-              s.name,
-              s.localizedName('en'),
-              s.localizedName('kk'),
-              s.categoryName,
-              s.localizedDescription(lang),
-            ].join(' ').toLowerCase();
-            return terms.any(hay.contains);
-          }).take(8).toList();
+        : services
+              .where((s) {
+                final hay = [
+                  s.localizedName(lang),
+                  s.name,
+                  s.localizedName('en'),
+                  s.localizedName('kk'),
+                  s.categoryName,
+                  s.localizedDescription(lang),
+                ].join(' ').toLowerCase();
+                return terms.any(hay.contains);
+              })
+              .take(8)
+              .toList();
 
     providersAsync.whenData((items) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -249,7 +273,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         SliverToBoxAdapter(
           child: QSectionHeader(
             title: loc.hasCoordinates ? l10n.prosNearby : l10n.prosInCity,
-            subtitle: providersAsync.valueOrNull == null ? null : l10n.prosCount(providersAsync.valueOrNull!.length),
+            subtitle: providersAsync.valueOrNull == null
+                ? null
+                : l10n.prosCount(providersAsync.valueOrNull!.length),
           ),
         ),
         SliverPadding(
@@ -261,7 +287,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               itemBuilder: (_, _) => const ProCardSkeleton(),
             ),
             error: (e, _) => SliverToBoxAdapter(
-              child: InlineRetry(message: friendlyApiError(e), onRetry: () => ref.invalidate(providersListProvider(params))),
+              child: InlineRetry(
+                message: friendlyApiError(e),
+                onRetry: () => ref.invalidate(providersListProvider(params)),
+              ),
             ),
             data: (items) => items.isEmpty
                 ? SliverToBoxAdapter(
@@ -269,7 +298,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       compact: true,
                       icon: LucideIcons.userSearch,
                       title: l10n.prosEmptyTitle,
-                      message: loc.hasCoordinates ? l10n.prosEmptyNearbyHint : l10n.prosEmptyCityHint,
+                      message: loc.hasCoordinates
+                          ? l10n.prosEmptyNearbyHint
+                          : l10n.prosEmptyCityHint,
                       action: l10n.changeLocation,
                       onAction: () => context.push('/address-select'),
                     ),
@@ -291,39 +322,43 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final map = _mapError != null
         ? _mapFallback(_mapError!)
         : (_controller == null || !_mapReady || dgisContext == null)
-            ? const Center(child: CircularProgressIndicator())
-            : Stack(
-                children: [
-                  sdk.MapWidget(sdkContext: dgisContext!, controller: _controller!),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 12 + bottomInset,
-                    height: 112,
-                    child: providersAsync.maybeWhen(
-                      data: (items) => items.isEmpty
-                          ? const SizedBox.shrink()
-                          : ListView.separated(
-                              padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
-                              scrollDirection: Axis.horizontal,
-                              itemCount: items.length,
-                              separatorBuilder: (_, _) => const SizedBox(width: 10),
-                              itemBuilder: (context, i) => SizedBox(
-                                width: 300,
-                                child: ProCard(
-                                  provider: items[i],
-                                  onTap: () {
-                                    _moveToProvider(items[i]);
-                                    context.push('/provider/${items[i].id}');
-                                  },
-                                ),
-                              ),
+        ? const Center(child: CircularProgressIndicator())
+        : Stack(
+            children: [
+              sdk.MapWidget(sdkContext: dgisContext!, controller: _controller!),
+              Positioned(
+                left: 0,
+                right: 0,
+                // Leave room under the cards for the 2GIS logo, which the
+                // SDK terms require to stay visible.
+                bottom: 40 + bottomInset,
+                height: _MapProCard.heightFor(context),
+                child: providersAsync.maybeWhen(
+                  data: (items) => items.isEmpty
+                      ? const SizedBox.shrink()
+                      : ListView.separated(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: QSpace.page,
+                          ),
+                          scrollDirection: Axis.horizontal,
+                          itemCount: items.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 10),
+                          itemBuilder: (context, i) => SizedBox(
+                            width: 280,
+                            child: _MapProCard(
+                              provider: items[i],
+                              onTap: () {
+                                _moveToProvider(items[i]);
+                                context.push('/provider/${items[i].id}');
+                              },
                             ),
-                      orElse: () => const SizedBox.shrink(),
-                    ),
-                  ),
-                ],
-              );
+                          ),
+                        ),
+                  orElse: () => const SizedBox.shrink(),
+                ),
+              ),
+            ],
+          );
 
     return Scaffold(
       backgroundColor: c.surface50,
@@ -332,24 +367,43 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(QSpace.page, 12, QSpace.page, 0),
+              padding: const EdgeInsets.fromLTRB(
+                QSpace.page,
+                12,
+                QSpace.page,
+                0,
+              ),
               child: Row(
                 children: [
                   Expanded(child: Text(l10n.searchTitle, style: QType.display)),
                   SegmentedButton<bool>(
                     showSelectedIcon: false,
                     segments: [
-                      ButtonSegment(value: false, icon: const Icon(LucideIcons.list, size: 18), tooltip: l10n.viewList),
-                      ButtonSegment(value: true, icon: const Icon(LucideIcons.map, size: 18), tooltip: l10n.viewMap),
+                      ButtonSegment(
+                        value: false,
+                        icon: const Icon(LucideIcons.list, size: 18),
+                        tooltip: l10n.viewList,
+                      ),
+                      ButtonSegment(
+                        value: true,
+                        icon: const Icon(LucideIcons.map, size: 18),
+                        tooltip: l10n.viewMap,
+                      ),
                     ],
                     selected: {_showMap},
-                    onSelectionChanged: (v) => setState(() => _showMap = v.first),
+                    onSelectionChanged: (v) =>
+                        setState(() => _showMap = v.first),
                   ),
                 ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(QSpace.page, 14, QSpace.page, 10),
+              padding: const EdgeInsets.fromLTRB(
+                QSpace.page,
+                14,
+                QSpace.page,
+                10,
+              ),
               child: QSearchField(
                 hint: l10n.homeSearchHint,
                 controller: _searchController,
@@ -358,7 +412,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 trailing: _searchController.text.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                        tooltip: MaterialLocalizations.of(
+                          context,
+                        ).deleteButtonTooltip,
                         icon: const Icon(LucideIcons.x),
                         onPressed: () {
                           _searchController.clear();
@@ -375,13 +431,23 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 children: [
                   ActionChip(
                     avatar: Icon(LucideIcons.mapPin, size: 18, color: c.brand),
-                    label: Text(loc.hasCoordinates ? '${loc.label(l10n)} · ${l10n.radiusKm(loc.radiusKm.toInt())}' : loc.label(l10n)),
+                    label: Text(
+                      loc.hasCoordinates
+                          ? '${loc.label(l10n)} · ${l10n.radiusKm(loc.radiusKm.toInt())}'
+                          : loc.label(l10n),
+                    ),
                     onPressed: () => context.push('/address-select'),
                   ),
                   const SizedBox(width: 8),
                   ActionChip(
-                    avatar: Icon(LucideIcons.arrowUpDown, size: 18, color: c.brand),
-                    label: Text(_ordering == null ? l10n.sortDefault : l10n.sortRating),
+                    avatar: Icon(
+                      LucideIcons.arrowUpDown,
+                      size: 18,
+                      color: c.brand,
+                    ),
+                    label: Text(
+                      _ordering == null ? l10n.sortDefault : l10n.sortRating,
+                    ),
                     onPressed: _filters,
                   ),
                 ],
@@ -404,7 +470,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     return QMessage(
       icon: LucideIcons.map,
       title: context.l10n.mapUnavailable,
-      message: error == 'sdk' ? context.l10n.mapSdkMissing : context.l10n.mapLoadError(error),
+      message: error == 'sdk'
+          ? context.l10n.mapSdkMissing
+          : context.l10n.mapLoadError(error),
     );
   }
 }
@@ -439,4 +507,66 @@ List<String> searchTerms(String query) {
     if (q.contains(e.key)) out.addAll(e.value);
   }
   return out.toList();
+}
+
+/// One-line specialist card for the carousel over the map.
+class _MapProCard extends StatelessWidget {
+  const _MapProCard({required this.provider, required this.onTap});
+  final ProviderProfile provider;
+  final VoidCallback onTap;
+
+  static double heightFor(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final text = scaler.scale(15) * 1.35 + 4 + scaler.scale(13) * 1.5;
+    return 24 + (text > 48 ? text : 48) + 6;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = QColors.light;
+    final l10n = context.l10n;
+    final p = provider;
+    final specialty = p.services.isNotEmpty
+        ? p.services.map((s) => s.categoryName).toSet().first
+        : l10n.roleProvider;
+    return QCard(
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      child: Row(
+        children: [
+          QAvatar(name: p.displayName, url: p.avatar, size: 48),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  p.displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: QType.titleS,
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    QRating(rating: p.ratingAvg, count: p.reviewsCount),
+                    Flexible(
+                      child: Text(
+                        ' · ${p.distanceKm != null ? l10n.kmFromYou(p.distanceKm!.toStringAsFixed(p.distanceKm! < 10 ? 1 : 0)) : specialty}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: QType.caption.copyWith(color: c.inkMuted),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Icon(LucideIcons.chevronRight, size: 18, color: c.inkSubtle),
+        ],
+      ),
+    );
+  }
 }

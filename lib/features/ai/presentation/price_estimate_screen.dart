@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../location/data/location_controller.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/theme/app_theme.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../core/widgets/common_widgets.dart';
+import '../../../ds/components.dart';
+import '../../../ds/tokens.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../data/ai_repository.dart';
 import '../../../l10n/l10n.dart';
@@ -10,7 +13,8 @@ import '../../../l10n/l10n.dart';
 class PriceEstimateScreen extends ConsumerStatefulWidget {
   const PriceEstimateScreen({super.key});
   @override
-  ConsumerState<PriceEstimateScreen> createState() => _PriceEstimateScreenState();
+  ConsumerState<PriceEstimateScreen> createState() =>
+      _PriceEstimateScreenState();
 }
 
 class _PriceEstimateScreenState extends ConsumerState<PriceEstimateScreen> {
@@ -24,23 +28,38 @@ class _PriceEstimateScreenState extends ConsumerState<PriceEstimateScreen> {
   Map<String, dynamic>? _result;
 
   @override
-  void dispose() { _desc.dispose(); _area.dispose(); _qty.dispose(); _hours.dispose(); super.dispose(); }
+  void dispose() {
+    _desc.dispose();
+    _area.dispose();
+    _qty.dispose();
+    _hours.dispose();
+    super.dispose();
+  }
 
   Future<void> _submit() async {
-    setState(() { _loading = true; _result = null; });
+    setState(() {
+      _loading = true;
+      _result = null;
+    });
     try {
       final res = await ref.read(aiRepositoryProvider).createPriceEstimate({
         if (_categoryId != null) 'category_id': _categoryId,
         if (_serviceId != null) 'service_id': _serviceId,
         'description': _desc.text.trim(),
-        if (_area.text.trim().isNotEmpty) 'area_sqm': double.tryParse(_area.text.trim()),
-        if (_qty.text.trim().isNotEmpty) 'quantity': double.tryParse(_qty.text.trim()),
-        if (_hours.text.trim().isNotEmpty) 'estimated_hours': double.tryParse(_hours.text.trim()),
+        if (_area.text.trim().isNotEmpty)
+          'area_sqm': double.tryParse(_area.text.trim()),
+        if (_qty.text.trim().isNotEmpty)
+          'quantity': double.tryParse(_qty.text.trim()),
+        if (_hours.text.trim().isNotEmpty)
+          'estimated_hours': double.tryParse(_hours.text.trim()),
         'region': ref.read(locationControllerProvider).city.apiName,
       });
       setState(() => _result = res);
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyApiError(e))));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(friendlyApiError(e))));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -53,29 +72,63 @@ class _PriceEstimateScreenState extends ConsumerState<PriceEstimateScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.priceEstimate)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(QSpace.page, 12, QSpace.page, 24),
         children: [
-          Text(context.l10n.smartPriceEstimate, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+          Text(context.l10n.smartPriceEstimate, style: QType.titleL),
           const SizedBox(height: 6),
-          Text(context.l10n.priceEstimateIntro, style: const TextStyle(color: AppColors.muted)),
-          const SizedBox(height: 16),
+          Text(
+            context.l10n.priceEstimateIntro,
+            style: QType.body.copyWith(color: QColors.light.inkMuted),
+          ),
+          const SizedBox(height: 20),
           cats.when(
             data: (list) => DropdownButtonFormField<int>(
               initialValue: _categoryId,
               decoration: InputDecoration(labelText: context.l10n.category),
-              items: list.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
-              onChanged: (v) => setState(() { _categoryId = v; _serviceId = null; }),
+              isExpanded: true,
+              items: list
+                  .map(
+                    (c) => DropdownMenuItem(
+                      value: c.id,
+                      child: Text(c.name, overflow: TextOverflow.ellipsis),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (v) => setState(() {
+                _categoryId = v;
+                _serviceId = null;
+              }),
             ),
             loading: () => const LinearProgressIndicator(),
-            error: (e, _) => Text(context.l10n.categoriesLoadError(friendlyApiError(e))),
+            error: (e, _) =>
+                Text(context.l10n.categoriesLoadError(friendlyApiError(e))),
           ),
           const SizedBox(height: 12),
           services.when(
-            data: (list) {
+            data: (all) {
+              final list = _categoryId == null
+                  ? all
+                  : all.where((s) => s.categoryId == _categoryId).toList();
               return DropdownButtonFormField<int>(
+                key: ValueKey(_categoryId),
                 initialValue: _serviceId,
-                decoration: InputDecoration(labelText: context.l10n.serviceOptional),
-                items: list.map((s) => DropdownMenuItem(value: s.id, child: Text('${s.categoryName}: ${s.name}'))).toList(),
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: context.l10n.serviceOptional,
+                ),
+                items: list
+                    .map(
+                      (s) => DropdownMenuItem(
+                        value: s.id,
+                        child: Text(
+                          _categoryId == null
+                              ? '${s.categoryName}: ${s.name}'
+                              : s.name,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    )
+                    .toList(),
                 onChanged: (v) => setState(() => _serviceId = v),
               );
             },
@@ -83,18 +136,57 @@ class _PriceEstimateScreenState extends ConsumerState<PriceEstimateScreen> {
             error: (_, _) => const SizedBox.shrink(),
           ),
           const SizedBox(height: 12),
-          TextField(controller: _desc, maxLines: 3, decoration: InputDecoration(labelText: context.l10n.taskDescription)),
+          TextField(
+            controller: _desc,
+            minLines: 3,
+            maxLines: 6,
+            decoration: InputDecoration(
+              labelText: context.l10n.taskDescription,
+              alignLabelWithHint: true,
+            ),
+          ),
           const SizedBox(height: 12),
-          Row(children: [
-            Expanded(child: TextField(controller: _area, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: context.l10n.areaSqm))),
-            const SizedBox(width: 10),
-            Expanded(child: TextField(controller: _qty, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: context.l10n.quantity))),
-          ]),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _area,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(labelText: context.l10n.areaSqm),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: TextField(
+                  controller: _qty,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(labelText: context.l10n.quantity),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
-          TextField(controller: _hours, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: context.l10n.hoursOptional)),
+          TextField(
+            controller: _hours,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: context.l10n.hoursOptional),
+          ),
           const SizedBox(height: 16),
-          ElevatedButton(onPressed: _loading ? null : _submit, child: _loading ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Text(context.l10n.calculate)),
-          const SizedBox(height: 20),
+          FilledButton.icon(
+            onPressed: _loading ? null : _submit,
+            icon: _loading
+                ? const SizedBox(
+                    height: 18,
+                    width: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(LucideIcons.calculator, size: 18),
+            label: Text(context.l10n.calculate),
+          ),
+          const SizedBox(height: 24),
           if (_result != null) _EstimateResult(result: _result!),
         ],
       ),
@@ -107,26 +199,108 @@ class _EstimateResult extends StatelessWidget {
   const _EstimateResult({required this.result});
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = QColors.light;
     final factors = (result['factors'] as List? ?? []);
-    return Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(context.l10n.preliminaryEstimate, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-      const SizedBox(height: 8),
-      Text('${_n(result['min_price'])} – ${_n(result['max_price'])} ₸', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.primary)),
-      const SizedBox(height: 8),
-      _line(context.l10n.labor, '${_n(result['labor_cost'])} ₸'),
-      _line(context.l10n.materials, '${_n(result['materials_cost'])} ₸'),
-      _line(context.l10n.extraCosts, '${_n(result['additional_costs'])} ₸'),
-      _line(context.l10n.needsInspection, result['needs_inspection'] == true ? context.l10n.yes : context.l10n.no),
-      _line(context.l10n.basedOnOrders, '${result['based_on_orders_count'] ?? 0}'),
-      _line(context.l10n.basedOnOffers, '${result['based_on_providers_count'] ?? 0}'),
-      const SizedBox(height: 10),
-      Text(context.l10n.factors, style: const TextStyle(fontWeight: FontWeight.w600)),
-      const SizedBox(height: 4),
-      ...factors.map((f) => Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• $f', style: const TextStyle(color: AppColors.muted, height: 1.35)))),
-      const SizedBox(height: 8),
-      Text(context.l10n.estimateDisclaimer, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-    ])));
+    Widget line(String k, String v) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(k, style: QType.body.copyWith(color: c.inkMuted)),
+          ),
+          const SizedBox(width: 12),
+          Text(v, style: QType.titleS),
+        ],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: c.forest,
+            borderRadius: BorderRadius.circular(QRadius.lg),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.preliminaryEstimate,
+                style: QType.body.copyWith(color: const Color(0xCCFFFFFF)),
+              ),
+              const SizedBox(height: 6),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '${formatPrice(result['min_price'])} – ${formatPrice(result['max_price'])}',
+                  style: QType.display.copyWith(color: Colors.white),
+                ),
+              ),
+              if (result['needs_inspection'] == true) ...[
+                const SizedBox(height: 12),
+                QBadge(
+                  label: l10n.needsInspection,
+                  kind: QBadgeKind.neutral,
+                  icon: LucideIcons.search,
+                  onDark: true,
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        QCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Column(
+            children: [
+              line(l10n.labor, formatPrice(result['labor_cost'])),
+              Divider(height: 1, color: c.line),
+              line(l10n.materials, formatPrice(result['materials_cost'])),
+              Divider(height: 1, color: c.line),
+              line(l10n.extraCosts, formatPrice(result['additional_costs'])),
+              Divider(height: 1, color: c.line),
+              line(
+                l10n.basedOnOrders,
+                '${result['based_on_orders_count'] ?? 0}',
+              ),
+              Divider(height: 1, color: c.line),
+              line(
+                l10n.basedOnOffers,
+                '${result['based_on_providers_count'] ?? 0}',
+              ),
+            ],
+          ),
+        ),
+        if (factors.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(l10n.factors, style: QType.titleS),
+          for (final f in factors)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Icon(LucideIcons.dot, size: 16, color: c.brand),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text('$f', style: QType.body.copyWith(color: c.ink)),
+                  ),
+                ],
+              ),
+            ),
+        ],
+        const SizedBox(height: 14),
+        Text(
+          l10n.estimateDisclaimer,
+          style: QType.caption.copyWith(color: c.inkSubtle),
+        ),
+      ],
+    );
   }
-  Widget _line(String k, String v) => Padding(padding: const EdgeInsets.only(bottom: 4), child: Row(children: [Expanded(child: Text(k, style: const TextStyle(color: AppColors.muted))), Text(v, style: const TextStyle(fontWeight: FontWeight.w600))]));
-  String _n(dynamic v) { final n = double.tryParse(v?.toString() ?? '0') ?? 0; return n.toStringAsFixed(0); }
 }
