@@ -70,13 +70,25 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> with SingleTickerPr
             error: (e, _) => ErrorView(message: friendlyApiError(e), onRetry: () => ref.invalidate(myOrdersProvider(key))),
             data: (orders) {
               if (orders.isEmpty) {
-                return EmptyView(
+                // Scrollable so pull-to-refresh works on the empty screen too.
+                return RefreshIndicator(
+                  onRefresh: () async => ref.invalidate(myOrdersProvider(key)),
+                  child: LayoutBuilder(
+                    builder: (context, box) => SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: box.maxHeight),
+                        child: EmptyView(
                   icon: LucideIcons.clipboardList,
                   title: context.l10n.ordersEmpty,
                   subtitle: isProvider
                       ? context.l10n.ordersEmptyProvider
                       : context.l10n.ordersEmptyCustomer,
                   action: !isProvider ? FilledButton(onPressed: () => ref.read(shellTabProvider.notifier).state = ShellTab.home, child: Text(context.l10n.findService)) : null,
+                        ),
+                      ),
+                    ),
+                  ),
                 );
               }
               return RefreshIndicator(
