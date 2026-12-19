@@ -80,6 +80,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiEntryTitle => 'Not sure who to call?';
 
   @override
+  String get aiExample1 => 'The kitchen tap is leaking, what should I do?';
+
+  @override
+  String get aiExample2 => 'How much is a deep clean of a 2-room flat?';
+
+  @override
+  String get aiExample3 => 'The air conditioner barely cools';
+
+  @override
+  String get aiPhotoHint => 'Snap the problem, AI tells you who to call';
+
+  @override
+  String get aiThinking => 'Thinking…';
+
+  @override
+  String get aiTryAsking => 'For example';
+
+  @override
   String get allCategories => 'All categories';
 
   @override
@@ -142,6 +160,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calculate => 'Calculate';
+
+  @override
+  String get call => 'Call';
+
+  @override
+  String get callFailed => 'Couldn\'t start the call';
 
   @override
   String get camera => 'Camera';
@@ -801,6 +825,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordRepeat => 'Repeat password';
 
   @override
+  String get payConfirmMethod => 'Confirm payment method';
+
+  @override
+  String get payDirect => 'Pay the pro directly';
+
+  @override
+  String get payDirectChosen => 'Paying the pro directly';
+
+  @override
+  String get payDirectChosenHint => 'Settle up once the job is done.';
+
+  @override
+  String get payDirectHint => 'Cash or transfer after the job';
+
+  @override
+  String get payDirectNotice =>
+      'You pay the pro directly once the job is done and checked. Qolqanat does not charge your card.';
+
+  @override
+  String get payOnline => 'Card in the app';
+
+  @override
+  String get payOnlineSoon => 'Coming soon';
+
+  @override
+  String get payPaid => 'Paid';
+
+  @override
   String get payment => 'Payment';
 
   @override
@@ -1047,6 +1099,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get rate1 => 'Poor';
+
+  @override
+  String get rate2 => 'Fair';
+
+  @override
+  String get rate3 => 'Good';
+
+  @override
+  String get rate4 => 'Very good';
+
+  @override
+  String get rate5 => 'Excellent';
+
+  @override
   String ratingOutOf5(int rating) {
     return '$rating out of 5';
   }
@@ -1102,6 +1169,16 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get requestHint =>
+      'Describe the job. The pro replies in chat, clarifies details and confirms the order.';
+
+  @override
+  String get requestSent => 'Request sent';
+
+  @override
+  String get requestTitle => 'Request to a pro';
 
   @override
   String get retry => 'Retry';
@@ -1177,6 +1254,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get send => 'Send';
+
+  @override
+  String get sendRequest => 'Send request';
 
   @override
   String get service => 'Service';
@@ -1437,10 +1517,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeTitle => 'Home pros near you';
 
   @override
+  String get whatNeedsDoing => 'What needs doing?';
+
+  @override
   String get whatToDo => 'What to do';
 
   @override
+  String get whenConvenient => 'When suits you';
+
+  @override
   String get writeMessage => 'Message';
+
+  @override
+  String get writeToPro => 'Message';
 
   @override
   String yearsExperience(int years) {

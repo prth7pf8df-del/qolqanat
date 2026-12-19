@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../../core/network/api_client.dart';
@@ -117,7 +118,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 : _error != null
                     ? ErrorView(message: _error!, onRetry: _load)
                     : _messages.isEmpty
-                        ? EmptyView(icon: Icons.forum_outlined, title: context.l10n.chatEmptyTitle, subtitle: context.l10n.chatEmptySubtitle)
+                        ? EmptyView(icon: LucideIcons.messagesSquare, title: context.l10n.chatEmptyTitle, subtitle: context.l10n.chatEmptySubtitle)
                         : ListView.builder(
                             controller: _scroll,
                             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -191,7 +192,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       tooltip: context.l10n.send,
                       onPressed: _send,
                       style: IconButton.styleFrom(backgroundColor: c.brand, fixedSize: const Size(48, 48)),
-                      icon: const Icon(Icons.arrow_upward_rounded),
+                      icon: const Icon(LucideIcons.arrowUp),
                     ),
                   ],
                 ),

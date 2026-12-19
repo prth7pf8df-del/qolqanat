@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../ds/components.dart';
 import '../../../l10n/l10n.dart';
@@ -45,10 +46,10 @@ class AppShell extends ConsumerWidget {
         ProfileScreen(),
       ];
       items = [
-        QNavItem(icon: Icons.space_dashboard_outlined, activeIcon: Icons.space_dashboard_rounded, label: l10n.navWorkspace),
-        QNavItem(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long_rounded, label: l10n.navOrders),
-        QNavItem(icon: Icons.chat_bubble_outline, activeIcon: Icons.chat_bubble_rounded, label: l10n.navChats),
-        QNavItem(icon: Icons.person_outline, activeIcon: Icons.person_rounded, label: l10n.navProfile),
+        QNavItem(icon: LucideIcons.layoutDashboard, activeIcon: LucideIcons.layoutDashboard, label: l10n.navWorkspace),
+        QNavItem(icon: LucideIcons.clipboardList, activeIcon: LucideIcons.clipboardList, label: l10n.navOrders),
+        QNavItem(icon: LucideIcons.messageCircle, activeIcon: LucideIcons.messageCircle, label: l10n.navChats),
+        QNavItem(icon: LucideIcons.userRound, activeIcon: LucideIcons.userRound, label: l10n.navProfile),
       ];
     } else {
       pages = [
@@ -56,7 +57,7 @@ class AppShell extends ConsumerWidget {
         const MapScreen(),
         isGuest
             ? GuestGate(
-                icon: Icons.receipt_long_outlined,
+                icon: LucideIcons.clipboardList,
                 appBarTitle: l10n.myOrders,
                 title: l10n.guestOrdersTitle,
                 message: l10n.guestOrdersMessage,
@@ -64,7 +65,7 @@ class AppShell extends ConsumerWidget {
             : const OrdersScreen(),
         isGuest
             ? GuestGate(
-                icon: Icons.chat_bubble_outline,
+                icon: LucideIcons.messageCircle,
                 appBarTitle: l10n.messages,
                 title: l10n.guestChatsTitle,
                 message: l10n.guestChatsMessage,
@@ -73,11 +74,11 @@ class AppShell extends ConsumerWidget {
         const ProfileScreen(),
       ];
       items = [
-        QNavItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: l10n.navHome),
-        QNavItem(icon: Icons.search_rounded, activeIcon: Icons.search_rounded, label: l10n.navSearch),
-        QNavItem(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long_rounded, label: l10n.navOrders),
-        QNavItem(icon: Icons.chat_bubble_outline, activeIcon: Icons.chat_bubble_rounded, label: l10n.navChats),
-        QNavItem(icon: Icons.person_outline, activeIcon: Icons.person_rounded, label: l10n.navProfile),
+        QNavItem(icon: LucideIcons.house, activeIcon: LucideIcons.house, label: l10n.navHome),
+        QNavItem(icon: LucideIcons.search, activeIcon: LucideIcons.search, label: l10n.navSearch),
+        QNavItem(icon: LucideIcons.clipboardList, activeIcon: LucideIcons.clipboardList, label: l10n.navOrders),
+        QNavItem(icon: LucideIcons.messageCircle, activeIcon: LucideIcons.messageCircle, label: l10n.navChats),
+        QNavItem(icon: LucideIcons.userRound, activeIcon: LucideIcons.userRound, label: l10n.navProfile),
       ];
     }
 

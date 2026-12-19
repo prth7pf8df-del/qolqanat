@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/media/photos.dart';
 import '../core/widgets/common_widgets.dart' show formatPrice;
@@ -192,7 +193,7 @@ class ServiceRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          Icon(Icons.chevron_right_rounded, color: _c.inkSubtle),
+          Icon(LucideIcons.chevronRight, color: _c.inkSubtle),
         ],
       ),
     );
@@ -240,7 +241,7 @@ class ProCard extends StatelessWidget {
                     ),
                     if (p.isVerified) ...[
                       const SizedBox(width: 4),
-                      Icon(Icons.verified_rounded, size: 17, color: _c.brand, semanticLabel: l10n.verifiedLabel),
+                      Icon(LucideIcons.badgeCheck, size: 17, color: _c.brand, semanticLabel: l10n.verifiedLabel),
                     ],
                   ],
                 ),
@@ -322,7 +323,7 @@ class InlineRetry extends StatelessWidget {
   Widget build(BuildContext context) => QMessage(
     compact: true,
     tone: QBadgeKind.danger,
-    icon: Icons.wifi_off_rounded,
+    icon: LucideIcons.wifiOff,
     title: message,
     action: context.l10n.retry,
     onAction: onRetry,

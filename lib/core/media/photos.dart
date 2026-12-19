@@ -17,6 +17,7 @@ abstract final class Photos {
     (['сифон', 'sink trap', 'слив', 'засор', 'drain', 'унитаз', 'бачк', 'toilet', 'протеч', 'leak', 'ағу'], 'plumbing'),
     (['microwave', 'микровол', 'посудомо', 'dishwasher', 'ыдыс жуғыш'], 'appliance_repair'),
     (['stove', 'плиты', 'плита', 'плитаны'], 'kitchen_cleaning'),
+    (['upholster', 'sofa clean', 'мягкой мебел', 'химчист', 'жұмсақ жиһаз'], 'cleaning'),
     (['deep clean', 'генерал', 'жалпы тазалау'], 'deep_cleaning'),
     (['kitchen', 'кухн', 'ас үй'], 'kitchen_cleaning'),
     (['tap', 'кран', 'смесит', 'faucet'], 'tap_repair'),

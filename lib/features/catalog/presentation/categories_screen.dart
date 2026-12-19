@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -35,7 +36,7 @@ class CategoriesScreen extends ConsumerWidget {
         ),
         error: (e, _) => QMessage(
           tone: QBadgeKind.danger,
-          icon: Icons.wifi_off_rounded,
+          icon: LucideIcons.wifiOff,
           title: friendlyApiError(e),
           action: l10n.retry,
           onAction: () => ref.invalidate(categoriesProvider),
@@ -43,7 +44,7 @@ class CategoriesScreen extends ConsumerWidget {
         data: (all) {
           final roots = all.where((c) => c.parentId == null).toList();
           if (roots.isEmpty) {
-            return QMessage(icon: Icons.category_outlined, title: l10n.categoriesNotFound);
+            return QMessage(icon: LucideIcons.layoutGrid, title: l10n.categoriesNotFound);
           }
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(categoriesProvider),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
@@ -67,12 +68,12 @@ class OrderDetailScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
                   child: Column(
                     children: [
-                      _InfoRow(icon: Icons.person_outline_rounded, label: isProvider ? l10n.roleCustomer : l10n.roleProvider, value: (isProvider ? o.customerName : o.providerName).isNotEmpty ? (isProvider ? o.customerName : o.providerName) : '—'),
-                      _InfoRow(icon: Icons.place_outlined, label: l10n.address, value: o.addressText.isNotEmpty ? o.addressText : l10n.notSpecifiedM),
-                      _InfoRow(icon: Icons.event_outlined, label: l10n.date, value: o.scheduledDate != null ? formatDate(o.scheduledDate) : l10n.notSpecifiedF),
-                      _InfoRow(icon: Icons.payments_outlined, label: l10n.price, value: o.price > 0 ? formatPrice(o.price) : l10n.priceByAgreement),
-                      if (o.description.isNotEmpty) _InfoRow(icon: Icons.notes_rounded, label: l10n.comment, value: o.description),
-                      if (o.cancelReason != null && o.cancelReason!.isNotEmpty) _InfoRow(icon: Icons.info_outline_rounded, label: l10n.cancelReason, value: o.cancelReason!),
+                      _InfoRow(icon: LucideIcons.userRound, label: isProvider ? l10n.roleCustomer : l10n.roleProvider, value: (isProvider ? o.customerName : o.providerName).isNotEmpty ? (isProvider ? o.customerName : o.providerName) : '—'),
+                      _InfoRow(icon: LucideIcons.mapPin, label: l10n.address, value: o.addressText.isNotEmpty ? o.addressText : l10n.notSpecifiedM),
+                      _InfoRow(icon: LucideIcons.calendar, label: l10n.date, value: o.scheduledDate != null ? formatDate(o.scheduledDate) : l10n.notSpecifiedF),
+                      _InfoRow(icon: LucideIcons.banknote, label: l10n.price, value: o.price > 0 ? formatPrice(o.price) : l10n.priceByAgreement),
+                      if (o.description.isNotEmpty) _InfoRow(icon: LucideIcons.notebookText, label: l10n.comment, value: o.description),
+                      if (o.cancelReason != null && o.cancelReason!.isNotEmpty) _InfoRow(icon: LucideIcons.info, label: l10n.cancelReason, value: o.cancelReason!),
                     ],
                   ),
                 ),
@@ -81,7 +82,7 @@ class OrderDetailScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
-                        icon: const Icon(Icons.chat_bubble_outline_rounded, size: 19),
+                        icon: const Icon(LucideIcons.messageCircle, size: 19),
                         label: Text(l10n.writeMessage),
                         onPressed: () async {
                           try {
@@ -102,7 +103,7 @@ class OrderDetailScreen extends ConsumerWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: OutlinedButton.icon(
-                          icon: const Icon(Icons.account_balance_wallet_outlined, size: 19),
+                          icon: const Icon(LucideIcons.wallet, size: 19),
                           label: Text(l10n.payment),
                           onPressed: () => context.push('/payment/${o.id}'),
                         ),
@@ -161,7 +162,7 @@ class _Progress extends StatelessWidget {
                     color: i <= current ? c.brand : c.surface100,
                   ),
                   child: i < current
-                      ? const Icon(Icons.check_rounded, size: 14, color: Colors.white)
+                      ? const Icon(LucideIcons.check, size: 14, color: Colors.white)
                       : i == current
                       ? const Icon(Icons.circle, size: 8, color: Colors.white)
                       : null,

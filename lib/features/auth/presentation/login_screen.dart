@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../ds/logo.dart';
@@ -108,7 +109,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.error_outline_rounded, size: 20, color: _c.danger),
+                            Icon(LucideIcons.circleAlert, size: 20, color: _c.danger),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
@@ -125,7 +126,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       decoration: InputDecoration(
                         labelText: context.l10n.emailLabel,
                         hintText: 'name@example.com',
-                        prefixIcon: const Icon(Icons.email_outlined),
+                        prefixIcon: const Icon(LucideIcons.mail),
                       ),
                       validator: (v) => (v == null || !v.contains('@'))
                           ? context.l10n.validationEmail
@@ -137,12 +138,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       obscureText: _obscure,
                       decoration: InputDecoration(
                         labelText: context.l10n.password,
-                        prefixIcon: const Icon(Icons.lock_outline),
+                        prefixIcon: const Icon(LucideIcons.lock),
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscure
-                                ? Icons.visibility_off_outlined
-                                : Icons.visibility_outlined,
+                                ? LucideIcons.eyeOff
+                                : LucideIcons.eye,
                           ),
                           onPressed: () => setState(() => _obscure = !_obscure),
                         ),

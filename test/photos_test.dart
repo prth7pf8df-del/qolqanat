@@ -24,6 +24,7 @@ void main() {
       'Установка или замена розетки': 'sockets_switches',
       'Покраска помещения': 'painting',
       'Сборка корпусной мебели': 'furniture_assembly',
+      'Чистка мягкой мебели': 'cleaning',
     };
     for (final e in cases.entries) {
       expect(slot([e.key, 'Техника и электроника']), e.value, reason: e.key);

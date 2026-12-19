@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
@@ -129,7 +130,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     Expanded(
                       child: _RoleCard(
                         title: context.l10n.registerRoleCustomer,
-                        icon: Icons.search_rounded,
+                        icon: LucideIcons.search,
                         selected: _role == 'customer',
                         onTap: () => setState(() => _role = 'customer'),
                       ),
@@ -138,7 +139,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     Expanded(
                       child: _RoleCard(
                         title: context.l10n.registerRoleProvider,
-                        icon: Icons.handyman_outlined,
+                        icon: LucideIcons.wrench,
                         selected: _role == 'provider',
                         onTap: () => setState(() => _role = 'provider'),
                       ),
@@ -175,7 +176,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(
                     labelText: 'Email',
-                    prefixIcon: Icon(Icons.email_outlined),
+                    prefixIcon: Icon(LucideIcons.mail),
                   ),
                   validator: (v) =>
                       (v == null ||
@@ -192,7 +193,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   decoration: InputDecoration(
                     labelText: context.l10n.phone,
                     hintText: '+7 ...',
-                    prefixIcon: const Icon(Icons.phone_outlined),
+                    prefixIcon: const Icon(LucideIcons.phone),
                   ),
                   validator: (v) {
                     final digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
@@ -208,12 +209,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   obscureText: _obscure,
                   decoration: InputDecoration(
                     labelText: context.l10n.password,
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    prefixIcon: const Icon(LucideIcons.lock),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscure
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
+                            ? LucideIcons.eyeOff
+                            : LucideIcons.eye,
                       ),
                       onPressed: () => setState(() => _obscure = !_obscure),
                     ),
@@ -227,7 +228,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   obscureText: _obscure,
                   decoration: InputDecoration(
                     labelText: context.l10n.passwordRepeat,
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    prefixIcon: const Icon(LucideIcons.lock),
                   ),
                   validator: (v) =>
                       v != _password.text ? context.l10n.validationPasswordsMismatch : null,

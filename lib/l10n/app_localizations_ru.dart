@@ -81,6 +81,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aiEntryTitle => 'Не знаете, кого позвать?';
 
   @override
+  String get aiExample1 => 'Течёт кран на кухне, что делать?';
+
+  @override
+  String get aiExample2 => 'Сколько стоит генеральная уборка двушки?';
+
+  @override
+  String get aiExample3 => 'Кондиционер плохо охлаждает';
+
+  @override
+  String get aiPhotoHint =>
+      'Сфотографируйте поломку, AI подскажет, кого вызвать';
+
+  @override
+  String get aiThinking => 'Думаю…';
+
+  @override
+  String get aiTryAsking => 'Например';
+
+  @override
   String get allCategories => 'Все категории';
 
   @override
@@ -143,6 +162,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get calculate => 'Рассчитать';
+
+  @override
+  String get call => 'Позвонить';
+
+  @override
+  String get callFailed => 'Не удалось открыть звонок';
 
   @override
   String get camera => 'Камера';
@@ -805,6 +830,35 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passwordRepeat => 'Повторите пароль';
 
   @override
+  String get payConfirmMethod => 'Подтвердить способ оплаты';
+
+  @override
+  String get payDirect => 'Специалисту напрямую';
+
+  @override
+  String get payDirectChosen => 'Оплата специалисту напрямую';
+
+  @override
+  String get payDirectChosenHint =>
+      'Рассчитайтесь, когда работа будет выполнена.';
+
+  @override
+  String get payDirectHint => 'Наличными или переводом после работы';
+
+  @override
+  String get payDirectNotice =>
+      'Оплата передаётся специалисту напрямую, когда работа выполнена и вы всё проверили. Qolqanat не списывает деньги с карты.';
+
+  @override
+  String get payOnline => 'Картой в приложении';
+
+  @override
+  String get payOnlineSoon => 'Скоро появится';
+
+  @override
+  String get payPaid => 'Оплачено';
+
+  @override
   String get payment => 'Оплата';
 
   @override
@@ -1055,6 +1109,21 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get rate1 => 'Плохо';
+
+  @override
+  String get rate2 => 'Так себе';
+
+  @override
+  String get rate3 => 'Нормально';
+
+  @override
+  String get rate4 => 'Хорошо';
+
+  @override
+  String get rate5 => 'Отлично';
+
+  @override
   String ratingOutOf5(int rating) {
     return '$rating из 5';
   }
@@ -1115,6 +1184,16 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get requestHint =>
+      'Опишите задачу. Специалист ответит в чате, уточнит детали и подтвердит заказ.';
+
+  @override
+  String get requestSent => 'Заявка отправлена';
+
+  @override
+  String get requestTitle => 'Заявка специалисту';
 
   @override
   String get retry => 'Повторить';
@@ -1192,6 +1271,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get send => 'Отправить';
+
+  @override
+  String get sendRequest => 'Отправить заявку';
 
   @override
   String get service => 'Услуга';
@@ -1458,10 +1540,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get welcomeTitle => 'Мастера для дома рядом с вами';
 
   @override
+  String get whatNeedsDoing => 'Что нужно сделать?';
+
+  @override
   String get whatToDo => 'Что сделать';
 
   @override
+  String get whenConvenient => 'Когда удобно';
+
+  @override
   String get writeMessage => 'Написать';
+
+  @override
+  String get writeToPro => 'Написать';
 
   @override
   String yearsExperience(int years) {

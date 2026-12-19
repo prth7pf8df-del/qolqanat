@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -65,7 +66,7 @@ class _ServiceDetailScreenState extends ConsumerState<ServiceDetailScreen> {
           appBar: AppBar(),
           body: QMessage(
             tone: QBadgeKind.danger,
-            icon: Icons.wifi_off_rounded,
+            icon: LucideIcons.wifiOff,
             title: friendlyApiError(error),
             action: l10n.retry,
             onAction: () => ref.invalidate(serviceDetailProvider(serviceId)),
@@ -118,7 +119,7 @@ class _ServiceDetailScreenState extends ConsumerState<ServiceDetailScreen> {
                             width: 48,
                             height: 48,
                             decoration: BoxDecoration(color: _c.brandTint, shape: BoxShape.circle),
-                            child: Icon(Icons.payments_outlined, color: _c.brand),
+                            child: Icon(LucideIcons.banknote, color: _c.brand),
                           ),
                         ],
                       ),
@@ -159,7 +160,7 @@ class _ServiceDetailScreenState extends ConsumerState<ServiceDetailScreen> {
                       return SliverToBoxAdapter(
                         child: QMessage(
                           compact: true,
-                          icon: Icons.person_search_outlined,
+                          icon: LucideIcons.userSearch,
                           title: l10n.prosEmptyTitle,
                           message: l10n.prosEmptyService,
                           action: l10n.changeLocation,
@@ -184,7 +185,7 @@ class _ServiceDetailScreenState extends ConsumerState<ServiceDetailScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.info_outline_rounded, size: 16, color: _c.inkSubtle),
+                      Icon(LucideIcons.info, size: 16, color: _c.inkSubtle),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(l10n.servicePriceDisclaimer, style: QType.caption.copyWith(color: _c.inkMuted, height: 1.4)),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/location/cities.dart';
 import '../../../core/network/api_client.dart';
@@ -10,7 +12,6 @@ import '../../../ds/components.dart';
 import '../../../ds/marketplace.dart';
 import '../../../ds/tokens.dart';
 import '../../../l10n/l10n.dart';
-import '../../auth/data/auth_controller.dart';
 import '../../auth/data/auth_models.dart';
 import '../../reviews/data/reviews_repository.dart';
 import '../data/providers_repository.dart';
@@ -25,7 +26,6 @@ class ProviderDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final providerAsync = ref.watch(providerDetailProvider(providerId));
     final reviewsAsync = ref.watch(providerReviewsProvider(providerId));
-    final signedIn = ref.watch(authControllerProvider.select((s) => s.isAuthenticated));
     final l10n = context.l10n;
 
     return providerAsync.when(
@@ -37,7 +37,7 @@ class ProviderDetailScreen extends ConsumerWidget {
         appBar: AppBar(),
         body: QMessage(
           tone: QBadgeKind.danger,
-          icon: Icons.wifi_off_rounded,
+          icon: LucideIcons.wifiOff,
           title: friendlyApiError(error),
           action: l10n.retry,
           onAction: () => ref.invalidate(providerDetailProvider(providerId)),
@@ -47,8 +47,6 @@ class ProviderDetailScreen extends ConsumerWidget {
         final city = p.city.isNotEmpty ? (cityFromApiName(p.city)?.localizedName(l10n) ?? p.city) : l10n.cityNotSpecified;
         final specialties = p.services.map((s) => s.categoryName).where((s) => s.isNotEmpty).toSet().join(' · ');
         final active = p.services.where((s) => s.isActive).toList();
-        final fixed = active.where((s) => s.pricingType == 'fixed' && s.price > 0).map((s) => s.price);
-        final minPrice = fixed.isEmpty ? null : fixed.reduce((a, b) => a < b ? a : b);
         void order(ProviderServiceItem s) => context.push('/create-order?providerId=${p.id}&serviceId=${s.serviceId}');
 
         return Scaffold(
@@ -61,7 +59,6 @@ class ProviderDetailScreen extends ConsumerWidget {
                 foregroundColor: Colors.white,
                 surfaceTintColor: Colors.transparent,
                 systemOverlayStyle: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
-                title: Text(p.displayName, style: QType.titleS.copyWith(color: Colors.white)),
               ),
               SliverToBoxAdapter(
                 child: Container(
@@ -96,13 +93,13 @@ class ProviderDetailScreen extends ConsumerWidget {
                                   spacing: 6,
                                   runSpacing: 6,
                                   children: [
-                                    if (p.isVerified) QBadge(label: l10n.verifiedLabel, kind: QBadgeKind.verified, icon: Icons.verified_rounded, onDark: true),
+                                    if (p.isVerified) QBadge(label: l10n.verifiedLabel, kind: QBadgeKind.verified, icon: LucideIcons.badgeCheck, onDark: true),
                                     QBadge(
                                       label: p.isAvailable ? l10n.acceptingOrders : l10n.temporarilyUnavailable,
                                       kind: p.isAvailable ? QBadgeKind.success : QBadgeKind.neutral,
                                       onDark: true,
                                     ),
-                                    QBadge(label: city, kind: QBadgeKind.neutral, icon: Icons.place_outlined, onDark: true),
+                                    QBadge(label: city, kind: QBadgeKind.neutral, icon: LucideIcons.mapPin, onDark: true),
                                   ],
                                 ),
                               ],
@@ -139,7 +136,7 @@ class ProviderDetailScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
                 sliver: active.isEmpty
                     ? SliverToBoxAdapter(
-                        child: QMessage(compact: true, icon: Icons.home_repair_service_outlined, title: l10n.providerNoServices),
+                        child: QMessage(compact: true, icon: LucideIcons.hammer, title: l10n.providerNoServices),
                       )
                     : SliverList.separated(
                         itemCount: active.length,
@@ -172,7 +169,7 @@ class ProviderDetailScreen extends ConsumerWidget {
                                     ],
                                   ),
                                 ),
-                                if (p.isAvailable) Icon(Icons.add_circle_rounded, color: _c.forest, size: 28),
+                                if (p.isAvailable) Icon(LucideIcons.circlePlus, color: _c.forest, size: 28),
                               ],
                             ),
                           );
@@ -209,7 +206,7 @@ class ProviderDetailScreen extends ConsumerWidget {
                   ),
                   data: (reviews) => reviews.isEmpty
                       ? SliverToBoxAdapter(
-                          child: QMessage(compact: true, icon: Icons.rate_review_outlined, title: l10n.reviewsEmpty),
+                          child: QMessage(compact: true, icon: LucideIcons.messageSquareText, title: l10n.reviewsEmpty),
                         )
                       : SliverList.separated(
                           itemCount: reviews.take(10).length,
@@ -224,20 +221,34 @@ class ProviderDetailScreen extends ConsumerWidget {
           bottomNavigationBar: active.isEmpty || !p.isAvailable
               ? null
               : QActionBar(
-                  leading: minPrice == null
-                      ? null
-                      : Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l10n.fromLabel, style: QType.caption.copyWith(color: _c.inkMuted)),
-                            Text(formatPrice(minPrice), style: QType.titleM.copyWith(color: _c.forest)),
-                          ],
+                  child: Row(
+                    children: [
+                      if ((p.phone ?? '').trim().isNotEmpty) ...[
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                            icon: const Icon(LucideIcons.phone, size: 19),
+                            label: Text(l10n.call),
+                            onPressed: () async {
+                              final ok = await launchUrl(Uri(scheme: 'tel', path: p.phone!.replaceAll(RegExp(r'[^0-9+]'), '')));
+                              if (!ok && context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.callFailed)));
+                              }
+                            },
+                          ),
                         ),
-                  child: FilledButton(
-                    onPressed: () => order(active.first),
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                    child: Text(signedIn ? l10n.orderService : l10n.signInToOrder),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                          icon: const Icon(LucideIcons.messageCircle, size: 19),
+                          label: Text(l10n.writeToPro),
+                          // Guests are sent to sign in by the router and come back here.
+                          onPressed: () => order(active.first),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
         );

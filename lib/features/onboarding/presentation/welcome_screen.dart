@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -131,7 +132,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                         for (final city in supportedCities) ...[
                           ChoiceTile(
                             title: city.localizedName(l10n),
-                            leading: Icon(Icons.place_outlined, color: c.brand),
+                            leading: Icon(LucideIcons.mapPin, color: c.brand),
                             selected: _city == city,
                             onTap: () => setState(() => _city = city),
                           ),

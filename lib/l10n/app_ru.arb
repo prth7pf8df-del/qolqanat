@@ -23,6 +23,12 @@
   "aiAssistant": "AI-помощник",
   "aiEntrySubtitle": "Опишите проблему или пришлите фото. AI подскажет услугу и примерную цену.",
   "aiEntryTitle": "Не знаете, кого позвать?",
+  "aiExample1": "Течёт кран на кухне, что делать?",
+  "aiExample2": "Сколько стоит генеральная уборка двушки?",
+  "aiExample3": "Кондиционер плохо охлаждает",
+  "aiPhotoHint": "Сфотографируйте поломку, AI подскажет, кого вызвать",
+  "aiThinking": "Думаю…",
+  "aiTryAsking": "Например",
   "allCategories": "Все категории",
   "allOrders": "Все заказы",
   "allServicesAdded": "Все доступные услуги уже добавлены.",
@@ -57,6 +63,8 @@
     }
   },
   "calculate": "Рассчитать",
+  "call": "Позвонить",
+  "callFailed": "Не удалось открыть звонок",
   "camera": "Камера",
   "cancel": "Отмена",
   "cancelAction": "Отменить",
@@ -332,6 +340,15 @@
   "ordersEmptyProvider": "Когда клиент оформит заказ, он появится здесь.",
   "password": "Пароль",
   "passwordRepeat": "Повторите пароль",
+  "payConfirmMethod": "Подтвердить способ оплаты",
+  "payDirect": "Специалисту напрямую",
+  "payDirectChosen": "Оплата специалисту напрямую",
+  "payDirectChosenHint": "Рассчитайтесь, когда работа будет выполнена.",
+  "payDirectHint": "Наличными или переводом после работы",
+  "payDirectNotice": "Оплата передаётся специалисту напрямую, когда работа выполнена и вы всё проверили. Qolqanat не списывает деньги с карты.",
+  "payOnline": "Картой в приложении",
+  "payOnlineSoon": "Скоро появится",
+  "payPaid": "Оплачено",
   "payment": "Оплата",
   "paymentAwaiting": "Ожидает оплаты",
   "paymentCash": "Наличными специалисту",
@@ -435,6 +452,11 @@
       }
     }
   },
+  "rate1": "Плохо",
+  "rate2": "Так себе",
+  "rate3": "Нормально",
+  "rate4": "Хорошо",
+  "rate5": "Отлично",
   "ratingOutOf5": "{rating} из 5",
   "@ratingOutOf5": {
     "placeholders": {
@@ -469,6 +491,9 @@
       }
     }
   },
+  "requestHint": "Опишите задачу. Специалист ответит в чате, уточнит детали и подтвердит заказ.",
+  "requestSent": "Заявка отправлена",
+  "requestTitle": "Заявка специалисту",
   "retry": "Повторить",
   "reviewCommentHint": "Что понравилось или что можно улучшить?",
   "reviewHelpsOthers": "Ваша оценка поможет другим клиентам выбрать специалиста.",
@@ -504,6 +529,7 @@
   "seeAll": "Все",
   "selectService": "Выберите услугу",
   "send": "Отправить",
+  "sendRequest": "Отправить заявку",
   "service": "Услуга",
   "serviceArea": "Район выезда / адрес",
   "serviceExperience": "{years, plural, one{Опыт по услуге: {years} год} few{Опыт по услуге: {years} года} many{Опыт по услуге: {years} лет} other{Опыт по услуге: {years} года}}",
@@ -615,8 +641,11 @@
   "welcomeStart": "Начать",
   "welcomeSubtitle": "Смотрите специалистов, цены и отзывы без регистрации. Аккаунт понадобится, только когда решите оформить заказ.",
   "welcomeTitle": "Мастера для дома рядом с вами",
+  "whatNeedsDoing": "Что нужно сделать?",
   "whatToDo": "Что сделать",
+  "whenConvenient": "Когда удобно",
   "writeMessage": "Написать",
+  "writeToPro": "Написать",
   "yearsExperience": "{years, plural, one{{years} год опыта} few{{years} года опыта} many{{years} лет опыта} other{{years} года опыта}}",
   "@yearsExperience": {
     "placeholders": {

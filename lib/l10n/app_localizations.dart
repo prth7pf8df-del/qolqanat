@@ -235,6 +235,42 @@ abstract class AppLocalizations {
   /// **'Не знаете, кого позвать?'**
   String get aiEntryTitle;
 
+  /// No description provided for @aiExample1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Течёт кран на кухне, что делать?'**
+  String get aiExample1;
+
+  /// No description provided for @aiExample2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сколько стоит генеральная уборка двушки?'**
+  String get aiExample2;
+
+  /// No description provided for @aiExample3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кондиционер плохо охлаждает'**
+  String get aiExample3;
+
+  /// No description provided for @aiPhotoHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сфотографируйте поломку, AI подскажет, кого вызвать'**
+  String get aiPhotoHint;
+
+  /// No description provided for @aiThinking.
+  ///
+  /// In ru, this message translates to:
+  /// **'Думаю…'**
+  String get aiThinking;
+
+  /// No description provided for @aiTryAsking.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например'**
+  String get aiTryAsking;
+
   /// No description provided for @allCategories.
   ///
   /// In ru, this message translates to:
@@ -354,6 +390,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Рассчитать'**
   String get calculate;
+
+  /// No description provided for @call.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позвонить'**
+  String get call;
+
+  /// No description provided for @callFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть звонок'**
+  String get callFailed;
 
   /// No description provided for @camera.
   ///
@@ -1543,6 +1591,60 @@ abstract class AppLocalizations {
   /// **'Повторите пароль'**
   String get passwordRepeat;
 
+  /// No description provided for @payConfirmMethod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердить способ оплаты'**
+  String get payConfirmMethod;
+
+  /// No description provided for @payDirect.
+  ///
+  /// In ru, this message translates to:
+  /// **'Специалисту напрямую'**
+  String get payDirect;
+
+  /// No description provided for @payDirectChosen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата специалисту напрямую'**
+  String get payDirectChosen;
+
+  /// No description provided for @payDirectChosenHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рассчитайтесь, когда работа будет выполнена.'**
+  String get payDirectChosenHint;
+
+  /// No description provided for @payDirectHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наличными или переводом после работы'**
+  String get payDirectHint;
+
+  /// No description provided for @payDirectNotice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата передаётся специалисту напрямую, когда работа выполнена и вы всё проверили. Qolqanat не списывает деньги с карты.'**
+  String get payDirectNotice;
+
+  /// No description provided for @payOnline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Картой в приложении'**
+  String get payOnline;
+
+  /// No description provided for @payOnlineSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скоро появится'**
+  String get payOnlineSoon;
+
+  /// No description provided for @payPaid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплачено'**
+  String get payPaid;
+
   /// No description provided for @payment.
   ///
   /// In ru, this message translates to:
@@ -1993,6 +2095,36 @@ abstract class AppLocalizations {
   /// **'{km} км'**
   String radiusKm(int km);
 
+  /// No description provided for @rate1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Плохо'**
+  String get rate1;
+
+  /// No description provided for @rate2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Так себе'**
+  String get rate2;
+
+  /// No description provided for @rate3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нормально'**
+  String get rate3;
+
+  /// No description provided for @rate4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Хорошо'**
+  String get rate4;
+
+  /// No description provided for @rate5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отлично'**
+  String get rate5;
+
   /// No description provided for @ratingOutOf5.
   ///
   /// In ru, this message translates to:
@@ -2070,6 +2202,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{count, plural, one{{count} напоминание} few{{count} напоминания} many{{count} напоминаний} other{{count} напоминания}}'**
   String remindersCount(int count);
+
+  /// No description provided for @requestHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опишите задачу. Специалист ответит в чате, уточнит детали и подтвердит заказ.'**
+  String get requestHint;
+
+  /// No description provided for @requestSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка отправлена'**
+  String get requestSent;
+
+  /// No description provided for @requestTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка специалисту'**
+  String get requestTitle;
 
   /// No description provided for @retry.
   ///
@@ -2196,6 +2346,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Отправить'**
   String get send;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить заявку'**
+  String get sendRequest;
 
   /// No description provided for @service.
   ///
@@ -2653,17 +2809,35 @@ abstract class AppLocalizations {
   /// **'Мастера для дома рядом с вами'**
   String get welcomeTitle;
 
+  /// No description provided for @whatNeedsDoing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что нужно сделать?'**
+  String get whatNeedsDoing;
+
   /// No description provided for @whatToDo.
   ///
   /// In ru, this message translates to:
   /// **'Что сделать'**
   String get whatToDo;
 
+  /// No description provided for @whenConvenient.
+  ///
+  /// In ru, this message translates to:
+  /// **'Когда удобно'**
+  String get whenConvenient;
+
   /// No description provided for @writeMessage.
   ///
   /// In ru, this message translates to:
   /// **'Написать'**
   String get writeMessage;
+
+  /// No description provided for @writeToPro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Написать'**
+  String get writeToPro;
 
   /// No description provided for @yearsExperience.
   ///

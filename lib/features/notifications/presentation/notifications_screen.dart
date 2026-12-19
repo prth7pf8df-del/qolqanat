@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_client.dart';
 import '../../../ds/components.dart';
@@ -27,7 +28,7 @@ class NotificationsScreen extends ConsumerWidget {
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(message: friendlyApiError(e), onRetry: () => ref.invalidate(notificationsProvider)),
         data: (items) {
-          if (items.isEmpty) return EmptyView(icon: Icons.notifications_none_outlined, title: context.l10n.notificationsEmpty, subtitle: context.l10n.notificationsEmptySubtitle);
+          if (items.isEmpty) return EmptyView(icon: LucideIcons.bell, title: context.l10n.notificationsEmpty, subtitle: context.l10n.notificationsEmptySubtitle);
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(notificationsProvider),
             child: ListView.separated(
@@ -87,12 +88,12 @@ class NotificationsScreen extends ConsumerWidget {
   }
 
   IconData _icon(String type) => switch (type) {
-    'new_order' => Icons.assignment_add,
-    'order_accepted' => Icons.check_circle_outline,
-    'order_cancelled' => Icons.cancel_outlined,
-    'order_completed' => Icons.task_alt,
-    'order_in_progress' => Icons.handyman_outlined,
-    'new_message' => Icons.chat_bubble_outline,
-    _ => Icons.notifications_outlined,
+    'new_order' => LucideIcons.clipboardPlus,
+    'order_accepted' => LucideIcons.circleCheck,
+    'order_cancelled' => LucideIcons.circleX,
+    'order_completed' => LucideIcons.circleCheck,
+    'order_in_progress' => LucideIcons.wrench,
+    'new_message' => LucideIcons.messageCircle,
+    _ => LucideIcons.bell,
   };
 }

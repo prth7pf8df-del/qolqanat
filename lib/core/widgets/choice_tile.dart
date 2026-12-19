@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../ds/tokens.dart';
 
@@ -85,7 +86,7 @@ class ChoiceTile extends StatelessWidget {
                           ScaleTransition(scale: anim, child: child),
                       child: selected
                           ? Icon(
-                              Icons.check_circle_rounded,
+                              LucideIcons.circleCheck,
                               key: const ValueKey(true),
                               color: c.brand,
                               size: 22,

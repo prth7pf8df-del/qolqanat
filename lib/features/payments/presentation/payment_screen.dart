@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import '../../../core/network/api_client.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../ds/components.dart';
+import '../../../ds/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../orders/data/orders_repository.dart';
 import '../data/payments_repository.dart';
-import '../../../l10n/l10n.dart';
 
+/// Payment for an order. Qolqanat does not process cards yet, so the only
+/// method offered is paying the specialist directly (cash or transfer) after
+/// the job. Nothing here pretends that money was charged.
 class PaymentScreen extends ConsumerStatefulWidget {
   final int orderId;
   const PaymentScreen({super.key, required this.orderId});
@@ -15,23 +21,27 @@ class PaymentScreen extends ConsumerStatefulWidget {
 }
 
 class _PaymentScreenState extends ConsumerState<PaymentScreen> {
-  String _method = 'card_test';
   bool _loading = false;
-  PaymentModel? _payment;
+  PaymentModel? _saved;
 
-  Future<void> _createAndPay(double amount) async {
+  Future<void> _confirm() async {
     setState(() => _loading = true);
     try {
-      final repo = ref.read(paymentsRepositoryProvider);
-      var p = await repo.create(widget.orderId, _method);
-      if (_method == 'card_test' && p.status != 'paid') {
-        p = await repo.pay(p.id);
-      }
-      setState(() => _payment = p);
+      final p = await ref
+          .read(paymentsRepositoryProvider)
+          .create(widget.orderId, 'cash');
+      setState(() => _saved = p);
       ref.invalidate(paymentsListProvider);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(p.status == 'paid' ? context.l10n.paymentTestDone : context.l10n.paymentMethodSaved)));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.paymentMethodSaved)),
+        );
+      }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyApiError(e))));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(friendlyApiError(e))));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -39,56 +49,266 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = QColors.light;
     final orderAsync = ref.watch(orderDetailProvider(widget.orderId));
+    final paymentsAsync = ref.watch(paymentsListProvider);
+    final existing =
+        _saved ??
+        paymentsAsync.valueOrNull
+            ?.where((p) => p.orderId == widget.orderId)
+            .firstOrNull;
+
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.payment)),
+      appBar: AppBar(title: Text(l10n.payment)),
       body: orderAsync.when(
         loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(message: friendlyApiError(e)),
+        error: (e, _) => QMessage(
+          icon: LucideIcons.wifiOff,
+          title: friendlyApiError(e),
+          action: l10n.retry,
+          onAction: () => ref.invalidate(orderDetailProvider(widget.orderId)),
+        ),
         data: (order) => ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(QSpace.page, 16, QSpace.page, 24),
           children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(context.l10n.amountDue, style: const TextStyle(color: AppColors.muted)),
-                  const SizedBox(height: 6),
-                  Text(formatPrice(order.price), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.primary)),
-                  const SizedBox(height: 8),
-                  Text('${context.l10n.orderNumber(order.id)} • ${order.serviceName}'),
-                ]),
+            // Amount summary
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: c.forest,
+                borderRadius: BorderRadius.circular(QRadius.lg),
               ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.amountDue,
+                    style: QType.body.copyWith(color: const Color(0xCCFFFFFF)),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    formatPrice(order.price),
+                    style: QType.display.copyWith(color: Colors.white),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      QAvatar(
+                        name: order.providerName,
+                        url: order.providerAvatar,
+                        size: 36,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              order.providerName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: QType.titleS.copyWith(color: Colors.white),
+                            ),
+                            Text(
+                              '${l10n.orderNumber(order.id)} · ${order.serviceName}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: QType.caption.copyWith(
+                                color: const Color(0xCCFFFFFF),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(l10n.paymentMethod, style: QType.titleM),
+            const SizedBox(height: 12),
+            _MethodCard(
+              icon: LucideIcons.handCoins,
+              title: l10n.payDirect,
+              subtitle: l10n.payDirectHint,
+              selected: true,
+            ),
+            const SizedBox(height: 10),
+            _MethodCard(
+              icon: LucideIcons.creditCard,
+              title: l10n.payOnline,
+              subtitle: l10n.payOnlineSoon,
+              selected: false,
+              enabled: false,
             ),
             const SizedBox(height: 16),
             Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: AppColors.softGreen, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(Icons.info_outline, color: AppColors.primary),
-                const SizedBox(width: 10),
-                Expanded(child: Text(context.l10n.paymentTestNotice, style: const TextStyle(color: Color(0xFF6A5200), height: 1.35))),
-              ]),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: c.brandTint,
+                borderRadius: BorderRadius.circular(QRadius.md),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(LucideIcons.shieldCheck, size: 20, color: c.forest),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l10n.payDirectNotice,
+                      style: QType.body.copyWith(color: c.forest),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 20),
-            Text(context.l10n.paymentMethod, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-            RadioListTile<String>(value: 'card_test', groupValue: _method, onChanged: (v) => setState(() => _method = v!), title: Text(context.l10n.paymentTestCard), subtitle: Text(context.l10n.paymentTestCardHint)),
-            RadioListTile<String>(value: 'cash', groupValue: _method, onChanged: (v) => setState(() => _method = v!), title: Text(context.l10n.paymentCash), subtitle: Text(context.l10n.paymentCashHint)),
-            const SizedBox(height: 12),
-            if (_payment != null) ...[
-              Card(child: ListTile(
-                leading: Icon(_payment!.status == 'paid' ? Icons.check_circle : Icons.schedule, color: _payment!.status == 'paid' ? AppColors.success : AppColors.accent),
-                title: Text(_payment!.status == 'paid' ? context.l10n.paymentPaidTest : context.l10n.paymentAwaiting),
-                subtitle: Text(_payment!.note),
-              )),
-              const SizedBox(height: 12),
+            if (existing != null) ...[
+              const SizedBox(height: 16),
+              _StatusCard(payment: existing),
             ],
-            ElevatedButton(
-              onPressed: _loading ? null : () => _createAndPay(order.price),
-              child: _loading ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Text(_method == 'cash' ? context.l10n.paymentSaveMethod : context.l10n.paymentPayTest),
-            ),
           ],
         ),
+      ),
+      bottomNavigationBar:
+          orderAsync.hasValue &&
+              existing == null &&
+              orderAsync.value!.status != 'cancelled'
+          ? QActionBar(
+              child: FilledButton(
+                onPressed: _loading ? null : _confirm,
+                child: _loading
+                    ? const SizedBox(
+                        height: 22,
+                        width: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(l10n.payConfirmMethod),
+              ),
+            )
+          : null,
+    );
+  }
+}
+
+class _MethodCard extends StatelessWidget {
+  const _MethodCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    this.enabled = true,
+  });
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = QColors.light;
+    return Semantics(
+      selected: selected,
+      enabled: enabled,
+      child: Opacity(
+        opacity: enabled ? 1 : 0.55,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: c.surface0,
+            borderRadius: BorderRadius.circular(QRadius.md),
+            border: Border.all(
+              color: selected ? c.brand : c.line,
+              width: selected ? 1.6 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: selected ? c.brandTint : c.surface100,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  icon,
+                  size: 22,
+                  color: selected ? c.brand : c.inkMuted,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: QType.titleS),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: QType.caption.copyWith(color: c.inkMuted),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                selected ? LucideIcons.circleCheck : LucideIcons.circle,
+                size: 22,
+                color: selected ? c.brand : c.inkSubtle,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusCard extends StatelessWidget {
+  const _StatusCard({required this.payment});
+  final PaymentModel payment;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = QColors.light;
+    final paid = payment.status == 'paid';
+    final title = paid
+        ? (payment.isTest ? l10n.paymentPaidTest : l10n.payPaid)
+        : (payment.method == 'cash'
+              ? l10n.payDirectChosen
+              : l10n.paymentAwaiting);
+    return QCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            paid ? LucideIcons.circleCheck : LucideIcons.clock,
+            color: paid ? c.success : c.accent,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: QType.titleS),
+                if (!paid && payment.method == 'cash') ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.payDirectChosenHint,
+                    style: QType.caption.copyWith(color: c.inkMuted),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
