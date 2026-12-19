@@ -186,11 +186,14 @@ class ProviderDetailScreen extends ConsumerWidget {
                       scrollDirection: Axis.horizontal,
                       itemCount: p.portfolio.length,
                       separatorBuilder: (_, _) => const SizedBox(width: 10),
-                      itemBuilder: (_, i) => QPhoto(
-                        source: p.portfolio[i]['image']?.toString(),
-                        width: 180,
-                        height: 140,
-                        radius: QRadius.md,
+                      itemBuilder: (_, i) => GestureDetector(
+                        onTap: () => _openPortfolio(context, p.portfolio, i),
+                        child: QPhoto(
+                          source: p.portfolio[i]['image']?.toString(),
+                          width: 180,
+                          height: 140,
+                          radius: QRadius.md,
+                        ),
                       ),
                     ),
                   ),
@@ -371,5 +374,73 @@ Future<void> _confirmCall(BuildContext context, String name, String phone) async
   final ok = await launchUrl(Uri(scheme: 'tel', path: phone.replaceAll(RegExp(r'[^0-9+]'), '')));
   if (!ok && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.callFailed)));
+  }
+}
+
+/// Full-screen, swipeable view of a specialist's portfolio photos.
+void _openPortfolio(BuildContext context, List<dynamic> items, int initial) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => _PortfolioViewer(items: items, initial: initial),
+    ),
+  );
+}
+
+class _PortfolioViewer extends StatefulWidget {
+  const _PortfolioViewer({required this.items, required this.initial});
+  final List<dynamic> items;
+  final int initial;
+
+  @override
+  State<_PortfolioViewer> createState() => _PortfolioViewerState();
+}
+
+class _PortfolioViewerState extends State<_PortfolioViewer> {
+  late final PageController _pages = PageController(initialPage: widget.initial);
+  late int _index = widget.initial;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final caption = widget.items[_index]['caption']?.toString() ?? '';
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: Text('${_index + 1} / ${widget.items.length}'),
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: PageView.builder(
+              controller: _pages,
+              itemCount: widget.items.length,
+              onPageChanged: (i) => setState(() => _index = i),
+              itemBuilder: (_, i) => InteractiveViewer(
+                maxScale: 4,
+                child: Center(
+                  child: QPhoto(source: widget.items[i]['image']?.toString(), fit: BoxFit.contain),
+                ),
+              ),
+            ),
+          ),
+          if (caption.isNotEmpty)
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(QSpace.page, 12, QSpace.page, 16),
+                child: Text(caption, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 15)),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
