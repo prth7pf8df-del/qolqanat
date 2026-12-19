@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_client.dart';
 import '../../auth/data/auth_controller.dart';
 
+/// AI answers take seconds, and the server may retry on a backup model,
+/// so these calls wait longer than ordinary API requests.
+final _aiOptions = Options(receiveTimeout: const Duration(seconds: 75), sendTimeout: const Duration(seconds: 30));
+
 class AiRepository {
   AiRepository(this._api);
   final ApiClient _api;
@@ -12,7 +16,7 @@ class AiRepository {
       'text': text,
       'language': language,
       if (conversationId != null) 'conversation_id': conversationId,
-    });
+    }, options: _aiOptions);
     return (res.data as Map).cast<String, dynamic>();
   }
 
@@ -22,7 +26,7 @@ class AiRepository {
       'language': language,
       'image': await MultipartFile.fromFile(filePath, filename: filePath.split(RegExp(r'[\\/]')).last),
     });
-    final res = await _api.dio.post('/ai/vision/analyze/', data: form);
+    final res = await _api.dio.post('/ai/vision/analyze/', data: form, options: _aiOptions);
     return (res.data as Map).cast<String, dynamic>();
   }
 
