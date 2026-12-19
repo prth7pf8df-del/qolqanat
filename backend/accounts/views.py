@@ -10,6 +10,7 @@ from rest_framework.exceptions import APIException
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.views import TokenObtainPairView
@@ -44,6 +45,8 @@ class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
 
     def create(self, request, *args, **kwargs):
         try:
@@ -70,6 +73,8 @@ class RegisterView(generics.CreateAPIView):
 
 class EmailTokenObtainPairView(TokenObtainPairView):
     serializer_class = EmailTokenObtainPairSerializer
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
 
 
 def verify_google_id_token(raw_token):
@@ -95,6 +100,8 @@ def verify_google_id_token(raw_token):
 
 class GoogleAuthView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
 
     def post(self, request):
         serializer = GoogleAuthSerializer(data=request.data)
@@ -254,7 +261,7 @@ class MyProviderProfileView(APIView):
 
 
 class ProviderPublicDetailView(generics.RetrieveAPIView):
-    queryset = ProviderProfile.objects.select_related('user').prefetch_related('services__service__category')
+    queryset = ProviderProfile.objects.filter(user__is_provider=True).select_related('user').prefetch_related('services__service__category')
     serializer_class = ProviderProfileSerializer
     permission_classes = [permissions.AllowAny]
     lookup_field = 'id'

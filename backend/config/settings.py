@@ -1,12 +1,14 @@
 
 from pathlib import Path
 import os
+import sys
 from datetime import timedelta
 from dotenv import load_dotenv
 
 load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+TESTING = len(sys.argv) > 1 and sys.argv[1] == 'test'
 
 SECRET_KEY = os.getenv('SECRET_KEY', 'dev-insecure-secret-key-change-me')
 DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
@@ -142,6 +144,11 @@ REST_FRAMEWORK = {
     ),
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 20,
+    'DEFAULT_THROTTLE_RATES': {
+        # The test runner logs in many times from one address; keep limits out of its way.
+        'auth': '10000/min' if TESTING else os.getenv('THROTTLE_AUTH_RATE', '20/min'),
+        'ai': '10000/min' if TESTING else os.getenv('THROTTLE_AI_RATE', '20/min'),
+    },
 }
 
 SIMPLE_JWT = {
@@ -151,6 +158,13 @@ SIMPLE_JWT = {
     'BLACKLIST_AFTER_ROTATION': True,
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
+
+# Railway terminates TLS at its proxy; trust its header so request.is_secure()
+# and absolute URLs (pagination links, media URLs) use https.
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 CORS_ALLOW_ALL_ORIGINS = os.getenv('CORS_ALLOW_ALL_ORIGINS', 'False').lower() == 'true'
 CORS_ALLOWED_ORIGINS = [o.strip() for o in os.getenv('CORS_ALLOWED_ORIGINS', '').split(',') if o.strip()]

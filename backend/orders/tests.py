@@ -99,3 +99,35 @@ class OrderFlowTests(APITestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertFalse(Order.objects.exists())
+
+    def test_order_rejects_other_users_address(self):
+        from catalog.models import Address
+        other = User.objects.create_user(username='other_addr', email='other_addr@test.com', password='StrongPass123')
+        foreign = Address.objects.create(user=other, street='Чужая улица 5')
+        self.auth(self.customer)
+
+        response = self.client.post('/api/orders/', {
+            'provider': self.provider.id,
+            'service': self.service.id,
+            'address': foreign.id,
+            'description': 'Тест доступа к адресу',
+        }, format='json')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('address', response.data)
+        self.assertFalse(Order.objects.exists())
+
+    def test_order_accepts_own_address(self):
+        from catalog.models import Address
+        mine = Address.objects.create(user=self.customer, street='Моя улица 1')
+        self.auth(self.customer)
+
+        response = self.client.post('/api/orders/', {
+            'provider': self.provider.id,
+            'service': self.service.id,
+            'address': mine.id,
+            'description': 'Свой адрес',
+        }, format='json')
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data['address'], mine.id)
