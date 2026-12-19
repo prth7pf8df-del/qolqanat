@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
@@ -48,6 +49,17 @@ class _QolqanatAppState extends ConsumerState<QolqanatApp> {
       themeMode: ThemeMode.light,
       routerConfig: _router,
       locale: const Locale('ru'),
+      // Light screens without an AppBar (login, register) need dark status
+      // bar icons. Screens on a dark field (splash) set their own region,
+      // which wins while they are shown.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark.copyWith(
+          statusBarColor: Colors.transparent,
+          systemNavigationBarColor: const Color(0xFFFAF8F4),
+          systemNavigationBarIconBrightness: Brightness.dark,
+        ),
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }
