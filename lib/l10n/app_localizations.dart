@@ -787,6 +787,12 @@ abstract class AppLocalizations {
   /// **'Профиль, адреса, история AI и уведомления будут удалены, профиль специалиста скрыт. Заказы и переписка останутся у второй стороны без вашего имени и телефона. Отменить это нельзя.'**
   String get deleteAccountBody;
 
+  /// No description provided for @deleteAccountBodyCustomer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профиль, адреса, история AI и уведомления будут удалены. Заказы и переписка останутся у специалистов без вашего имени и телефона. Отменить это нельзя.'**
+  String get deleteAccountBodyCustomer;
+
   /// No description provided for @deleteAccountConfirm.
   ///
   /// In ru, this message translates to:

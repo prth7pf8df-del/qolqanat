@@ -145,7 +145,7 @@ class ProfileScreen extends ConsumerWidget {
               onPressed: () async {
                 final deleted = await showDialog<bool>(
                   context: context,
-                  builder: (_) => _DeleteAccountDialog(hasPassword: user.hasPassword),
+                  builder: (_) => _DeleteAccountDialog(hasPassword: user.hasPassword, isProvider: user.isProvider),
                 );
                 if (deleted == true && context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.deleteAccountDone)));
@@ -332,8 +332,9 @@ class _Row extends StatelessWidget {
 /// Asks for the password (or an explicit tick for Google-only accounts)
 /// and deletes the account. Pops true once the server has deleted it.
 class _DeleteAccountDialog extends ConsumerStatefulWidget {
-  const _DeleteAccountDialog({required this.hasPassword});
+  const _DeleteAccountDialog({required this.hasPassword, required this.isProvider});
   final bool hasPassword;
+  final bool isProvider;
 
   @override
   ConsumerState<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
@@ -390,7 +391,7 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.deleteAccountBody),
+            Text(widget.isProvider ? l10n.deleteAccountBody : l10n.deleteAccountBodyCustomer),
             const SizedBox(height: 16),
             if (widget.hasPassword)
               TextField(
