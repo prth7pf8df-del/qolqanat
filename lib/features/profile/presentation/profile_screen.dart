@@ -9,6 +9,7 @@ import '../../../ds/components.dart';
 import '../../../ds/logo.dart';
 import '../../../ds/tokens.dart';
 import '../../../l10n/l10n.dart';
+import '../../home/presentation/app_shell.dart' show shellTabProvider;
 import '../../auth/data/auth_controller.dart';
 import '../../location/data/location_controller.dart';
 
@@ -27,6 +28,8 @@ class ProfileScreen extends ConsumerWidget {
     Future<void> switchRole() async {
       try {
         await ref.read(authControllerProvider.notifier).switchRole(isProviderMode ? 'customer' : 'provider');
+        // The tab sets differ between modes, so start on the first tab.
+        ref.read(shellTabProvider.notifier).state = 0;
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
