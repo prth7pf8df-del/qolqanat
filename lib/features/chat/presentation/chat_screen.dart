@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../ds/components.dart';
+import '../../../ds/tokens.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../auth/data/auth_controller.dart';
 import '../data/chat_repository.dart';
+import '../../../l10n/l10n.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   final int conversationId;
@@ -94,8 +96,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    const c = QColors.light;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      backgroundColor: c.surface50,
+      appBar: AppBar(
+        titleSpacing: 0,
+        title: Row(
+          children: [
+            QAvatar(name: widget.title, size: 38),
+            const SizedBox(width: 10),
+            Expanded(child: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: QType.titleS)),
+          ],
+        ),
+      ),
       body: Column(
         children: [
           Expanded(
@@ -104,48 +117,85 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 : _error != null
                     ? ErrorView(message: _error!, onRetry: _load)
                     : _messages.isEmpty
-                        ? const EmptyView(icon: Icons.forum_outlined, title: 'Пока нет сообщений', subtitle: 'Напишите первое сообщение.')
+                        ? EmptyView(icon: Icons.forum_outlined, title: context.l10n.chatEmptyTitle, subtitle: context.l10n.chatEmptySubtitle)
                         : ListView.builder(
                             controller: _scroll,
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                             itemCount: _messages.length,
                             itemBuilder: (context, i) {
                               final m = _messages[i];
                               final mine = m.isMine;
+                              final grouped = i + 1 < _messages.length && _messages[i + 1].isMine == mine;
                               return Align(
                                 alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
                                 child: Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
-                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                  constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+                                  margin: EdgeInsets.only(bottom: grouped ? 4 : 12),
+                                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+                                  constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.76),
                                   decoration: BoxDecoration(
-                                    color: mine ? AppColors.primary : Colors.white,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: mine ? null : Border.all(color: AppColors.border),
+                                    color: mine ? c.forest : c.surface0,
+                                    borderRadius: BorderRadius.only(
+                                      topLeft: const Radius.circular(18),
+                                      topRight: const Radius.circular(18),
+                                      bottomLeft: Radius.circular(mine || grouped ? 18 : 6),
+                                      bottomRight: Radius.circular(!mine || grouped ? 18 : 6),
+                                    ),
+                                    border: mine ? null : Border.all(color: c.line),
                                   ),
-                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    Text(m.text, style: TextStyle(color: mine ? Colors.white : AppColors.text)),
-                                    const SizedBox(height: 4),
-                                    Text(_time(m.createdAt), style: TextStyle(fontSize: 11, color: mine ? Colors.white70 : AppColors.muted)),
-                                  ]),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        widthFactor: 1,
+                                        child: Text(m.text, style: QType.bodyL.copyWith(color: mine ? Colors.white : c.ink, fontSize: 15)),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(_time(m.createdAt), style: QType.caption.copyWith(fontSize: 10.5, color: mine ? const Color(0xB3FFFFFF) : c.inkSubtle)),
+                                    ],
+                                  ),
                                 ),
                               );
                             },
                           ),
           ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-              child: Row(children: [
-                Expanded(child: TextField(
-                  controller: _ctrl,
-                  decoration: const InputDecoration(hintText: 'Сообщение...'),
-                  onSubmitted: (_) => _send(),
-                )),
-                const SizedBox(width: 8),
-                IconButton.filled(onPressed: _send, icon: const Icon(Icons.send_rounded)),
-              ]),
+          Container(
+            decoration: BoxDecoration(color: c.surface0, border: Border(top: BorderSide(color: c.line))),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _ctrl,
+                        minLines: 1,
+                        maxLines: 4,
+                        textInputAction: TextInputAction.send,
+                        decoration: InputDecoration(
+                          hintText: context.l10n.messageHint,
+                          filled: true,
+                          fillColor: c.surface50,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(QRadius.lg), borderSide: BorderSide.none),
+                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(QRadius.lg), borderSide: BorderSide.none),
+                          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(QRadius.lg), borderSide: BorderSide(color: c.brand)),
+                        ),
+                        onSubmitted: (_) => _send(),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    IconButton.filled(
+                      tooltip: context.l10n.send,
+                      onPressed: _send,
+                      style: IconButton.styleFrom(backgroundColor: c.brand, fixedSize: const Size(48, 48)),
+                      icon: const Icon(Icons.arrow_upward_rounded),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ],

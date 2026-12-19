@@ -2,10 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/theme/app_theme.dart';
+import 'package:flutter/services.dart';
+
+import '../../../ds/components.dart';
+import '../../../ds/marketplace.dart';
+import '../../../ds/tokens.dart';
+import '../../home/presentation/app_shell.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../auth/data/auth_controller.dart';
 import '../../orders/data/orders_repository.dart';
+import '../../../l10n/l10n.dart';
+
+const _c = QColors.light;
 
 class ProviderDashboardScreen extends ConsumerWidget {
   const ProviderDashboardScreen({super.key});
@@ -15,95 +23,125 @@ class ProviderDashboardScreen extends ConsumerWidget {
     final user = ref.watch(authControllerProvider).user;
     final allAsync = ref.watch(myOrdersProvider('provider:all'));
     final pendingAsync = ref.watch(myOrdersProvider('provider:pending'));
-    final name = (user?.firstName.trim().isNotEmpty == true) ? user!.firstName.trim() : 'специалист';
+    final name = (user?.firstName.trim().isNotEmpty == true) ? user!.firstName.trim() : context.l10n.helloFallback;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Кабинет'),
-        actions: [
-          IconButton(
-            tooltip: 'Уведомления',
-            onPressed: () => context.push('/notifications'),
-            icon: const Icon(Icons.notifications_none_rounded),
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          ref.invalidate(myOrdersProvider('provider:all'));
-          ref.invalidate(myOrdersProvider('provider:pending'));
-          await ref.read(authControllerProvider.notifier).refreshMe();
-        },
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-          children: [
-            Text('Здравствуйте, $name', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
-            const SizedBox(height: 6),
-            const Text('Здесь — только то, что важно прямо сейчас.', style: TextStyle(color: AppColors.muted, fontSize: 14)),
-            const SizedBox(height: 20),
-
-            _StatusCard(
-              isAvailable: user?.providerProfile?.isAvailable ?? true,
-              onManage: () => context.push('/edit-provider-profile'),
-            ),
-            const SizedBox(height: 16),
-
-            allAsync.when(
-              loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: LoadingView()),
-              error: (e, _) => _InlineError(message: friendlyApiError(e), onRetry: () => ref.invalidate(myOrdersProvider('provider:all'))),
-              data: (orders) {
-                final pending = orders.where((o) => o.status == 'pending').length;
-                final active = orders.where((o) => o.status == 'accepted' || o.status == 'in_progress').length;
-                final completed = orders.where((o) => o.status == 'completed').length;
-                return Row(
+    final isAvailable = user?.providerProfile?.isAvailable ?? true;
+    final top = MediaQuery.paddingOf(context).top;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: _c.surface50,
+        body: RefreshIndicator(
+          onRefresh: () async {
+            ref.invalidate(myOrdersProvider('provider:all'));
+            ref.invalidate(myOrdersProvider('provider:pending'));
+            await ref.read(authControllerProvider.notifier).refreshMe();
+          },
+          child: ListView(
+            padding: EdgeInsets.only(bottom: 28 + MediaQuery.paddingOf(context).bottom),
+            children: [
+              Container(
+                padding: EdgeInsets.fromLTRB(QSpace.page, top + 12, QSpace.page, 22),
+                decoration: BoxDecoration(
+                  color: _c.forest,
+                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(QRadius.xl)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: _MetricTile(label: 'Новые', value: '$pending', emphasis: pending > 0)),
-                    const SizedBox(width: 10),
-                    Expanded(child: _MetricTile(label: 'Активные', value: '$active')),
-                    const SizedBox(width: 10),
-                    Expanded(child: _MetricTile(label: 'Завершено', value: '$completed')),
+                    Row(
+                      children: [
+                        QBadge(
+                          label: context.l10n.navWorkspace,
+                          kind: QBadgeKind.neutral,
+                          icon: Icons.space_dashboard_outlined,
+                          onDark: true,
+                        ),
+                        const Spacer(),
+                        QGlassButton(
+                          dark: true,
+                          icon: Icons.notifications_none_rounded,
+                          tooltip: context.l10n.notifications,
+                          onPressed: () => context.push('/notifications'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    Text(context.l10n.helloName(name), style: QType.display.copyWith(color: Colors.white)),
+                    const SizedBox(height: 4),
+                    Text(context.l10n.dashboardSubtitle, style: QType.body.copyWith(color: const Color(0xFFB9D9C7))),
+                    const SizedBox(height: 18),
+                    allAsync.when(
+                      loading: () => const Row(
+                        children: [
+                          Expanded(child: QSkeleton(height: 72, radius: QRadius.md)),
+                          SizedBox(width: 10),
+                          Expanded(child: QSkeleton(height: 72, radius: QRadius.md)),
+                          SizedBox(width: 10),
+                          Expanded(child: QSkeleton(height: 72, radius: QRadius.md)),
+                        ],
+                      ),
+                      error: (e, _) => _InlineError(message: friendlyApiError(e), onRetry: () => ref.invalidate(myOrdersProvider('provider:all'))),
+                      data: (orders) {
+                        final pending = orders.where((o) => o.status == 'pending').length;
+                        final active = orders.where((o) => o.status == 'accepted' || o.status == 'in_progress').length;
+                        final completed = orders.where((o) => o.status == 'completed').length;
+                        return Row(
+                          children: [
+                            Expanded(child: _MetricTile(label: context.l10n.dashboardNew, value: '$pending', emphasis: pending > 0)),
+                            const SizedBox(width: 10),
+                            Expanded(child: _MetricTile(label: context.l10n.dashboardActive, value: '$active')),
+                            const SizedBox(width: 10),
+                            Expanded(child: _MetricTile(label: context.l10n.dashboardCompleted, value: '$completed')),
+                          ],
+                        );
+                      },
+                    ),
                   ],
-                );
-              },
-            ),
-
-            const SizedBox(height: 24),
-            _ProfileHint(onTap: () => context.push('/edit-provider-profile')),
-            const SizedBox(height: 24),
-
-            Row(
-              children: [
-                const Expanded(child: Text('Новые заявки', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
-                TextButton(onPressed: () => context.push('/orders'), child: const Text('Все заказы')),
-              ],
-            ),
-            const SizedBox(height: 4),
-
-            pendingAsync.when(
-              loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: LoadingView()),
-              error: (e, _) => _InlineError(message: friendlyApiError(e), onRetry: () => ref.invalidate(myOrdersProvider('provider:pending'))),
-              data: (orders) {
-                if (orders.isEmpty) {
-                  return Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
-                    child: const Text('Новых заявок пока нет. Когда клиент оформит заказ, он появится здесь.', style: TextStyle(color: AppColors.muted, height: 1.45)),
-                  );
-                }
-                return Column(
-                  children: orders.take(5).map((order) => _RequestCard(
-                    order: order,
-                    onOpen: () => context.push('/order/${order.id}').then((_) {
-                      ref.invalidate(myOrdersProvider('provider:all'));
-                      ref.invalidate(myOrdersProvider('provider:pending'));
-                    }),
-                    onAccept: () => _updateStatus(context, ref, order.id, 'accepted'),
-                    onDecline: () => _confirmDecline(context, ref, order.id),
-                  )).toList(),
-                );
-              },
-            ),
-          ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(QSpace.page, 18, QSpace.page, 0),
+                child: Column(
+                  children: [
+                    _StatusCard(isAvailable: isAvailable, onManage: () => context.push('/edit-provider-profile')),
+                    const SizedBox(height: 10),
+                    _ProfileHint(onTap: () => context.push('/edit-provider-profile')),
+                  ],
+                ),
+              ),
+              QSectionHeader(
+                title: context.l10n.dashboardNewRequests,
+                action: context.l10n.allOrders,
+                onAction: () => ref.read(shellTabProvider.notifier).state = 1,
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
+                child: pendingAsync.when(
+                  loading: () => const Column(
+                    children: [QSkeleton(height: 150, radius: QRadius.md), SizedBox(height: 10), QSkeleton(height: 150, radius: QRadius.md)],
+                  ),
+                  error: (e, _) => _InlineError(message: friendlyApiError(e), onRetry: () => ref.invalidate(myOrdersProvider('provider:pending'))),
+                  data: (orders) {
+                    if (orders.isEmpty) {
+                      return QMessage(compact: true, icon: Icons.inbox_outlined, title: context.l10n.dashboardNoRequests);
+                    }
+                    return Column(
+                      children: orders.take(5).map((order) => _RequestCard(
+                        order: order,
+                        onOpen: () => context.push('/order/${order.id}').then((_) {
+                          ref.invalidate(myOrdersProvider('provider:all'));
+                          ref.invalidate(myOrdersProvider('provider:pending'));
+                        }),
+                        onAccept: () => _updateStatus(context, ref, order.id, 'accepted'),
+                        onDecline: () => _confirmDecline(context, ref, order.id),
+                      )).toList(),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -125,16 +163,16 @@ class ProviderDashboardScreen extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Отклонить заявку?'),
-        content: const Text('Клиент увидит, что заказ отменён.'),
+        title: Text(context.l10n.declineRequestConfirm),
+        content: Text(context.l10n.declineRequestHint),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Назад')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Отклонить')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.back)),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.l10n.decline)),
         ],
       ),
     );
     if (ok == true && context.mounted) {
-      await _updateStatus(context, ref, orderId, 'cancelled', note: 'Отклонено специалистом');
+      await _updateStatus(context, ref, orderId, 'cancelled', note: context.l10n.declinedByProvider);
     }
   }
 }
@@ -146,23 +184,26 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isAvailable ? AppColors.success : AppColors.accent;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
+    final color = isAvailable ? _c.success : _c.warning;
+    return QCard(
+      padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
       child: Row(
         children: [
-          Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-          const SizedBox(width: 10),
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: isAvailable ? _c.brandTint : _c.warningTint, shape: BoxShape.circle),
+            child: Icon(isAvailable ? Icons.toggle_on_rounded : Icons.toggle_off_rounded, color: color, size: 24),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(isAvailable ? 'Вы принимаете заказы' : 'Приём заказов выключен', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+              Text(isAvailable ? context.l10n.dashboardAccepting : context.l10n.dashboardNotAccepting, style: QType.titleS.copyWith(fontSize: 15)),
               const SizedBox(height: 2),
-              Text(isAvailable ? 'Клиенты могут отправлять вам заявки.' : 'Включите доступность в профиле, когда будете готовы.', style: const TextStyle(color: AppColors.muted, fontSize: 13, height: 1.35)),
+              Text(isAvailable ? context.l10n.dashboardAcceptingHint : context.l10n.dashboardNotAcceptingHint, style: QType.caption.copyWith(color: _c.inkMuted, fontSize: 12.5)),
             ]),
           ),
-          const SizedBox(width: 8),
-          TextButton(onPressed: onManage, child: const Text('Настроить')),
+          TextButton(onPressed: onManage, child: Text(context.l10n.configure)),
         ],
       ),
     );
@@ -178,12 +219,14 @@ class _MetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: emphasis ? _c.accent : const Color(0x14FFFFFF),
+        borderRadius: BorderRadius.circular(QRadius.md),
+      ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(value, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: emphasis ? AppColors.primary : AppColors.text)),
-        const SizedBox(height: 2),
-        Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+        Text(value, style: QType.display.copyWith(color: Colors.white, fontSize: 26)),
+        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: QType.caption.copyWith(color: emphasis ? Colors.white : const Color(0xFFB9D9C7))),
       ]),
     );
   }
@@ -198,41 +241,47 @@ class _RequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        InkWell(
-          onTap: onOpen,
-          child: Row(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: QCard(
+        onTap: onOpen,
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(
             children: [
-              Expanded(child: Text(order.serviceName.isNotEmpty ? order.serviceName : 'Заказ #${order.id}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
-              Text(formatPrice(order.price), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
-              const SizedBox(width: 4),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.muted, size: 20),
+              QPhoto(source: photoForTexts([order.serviceName]), width: 48, height: 48, radius: QRadius.sm),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(order.serviceName.isNotEmpty ? order.serviceName : context.l10n.orderNumber(order.id), style: QType.titleS.copyWith(fontSize: 15)),
+                  Text(order.customerName, style: QType.caption.copyWith(color: _c.inkMuted, fontSize: 12.5)),
+                ]),
+              ),
+              Text(formatPrice(order.price), style: QType.label.copyWith(color: _c.forest)),
             ],
           ),
-        ),
-        const SizedBox(height: 6),
-        Text(order.customerName, style: const TextStyle(color: AppColors.inkSoft, fontSize: 13)),
-        if (order.addressText.isNotEmpty) ...[
-          const SizedBox(height: 2),
-          Text(order.addressText, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
-        ],
-        if (order.description.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text(order.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.inkSoft)),
-        ],
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(child: ElevatedButton(onPressed: onAccept, child: const Text('Принять'))),
-            const SizedBox(width: 10),
-            Expanded(child: OutlinedButton(onPressed: onDecline, child: const Text('Отклонить'))),
+          if (order.addressText.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Row(children: [
+              Icon(Icons.place_outlined, size: 16, color: _c.inkSubtle),
+              const SizedBox(width: 6),
+              Expanded(child: Text(order.addressText, maxLines: 1, overflow: TextOverflow.ellipsis, style: QType.body.copyWith(color: _c.inkMuted))),
+            ]),
           ],
-        ),
-      ]),
+          if (order.description.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(order.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: QType.body.copyWith(color: _c.ink)),
+          ],
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(child: FilledButton(onPressed: onAccept, child: Text(context.l10n.accept))),
+              const SizedBox(width: 10),
+              Expanded(child: OutlinedButton(onPressed: onDecline, child: Text(context.l10n.decline))),
+            ],
+          ),
+        ]),
+      ),
     );
   }
 }
@@ -242,26 +291,25 @@ class _ProfileHint extends StatelessWidget {
   const _ProfileHint({required this.onTap});
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return QCard(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: AppColors.surfaceMuted, borderRadius: BorderRadius.circular(14)),
-        child: Row(
-          children: [
-            const Icon(Icons.person_outline_rounded, color: AppColors.primary),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Профиль и услуги', style: TextStyle(fontWeight: FontWeight.w600)),
-                SizedBox(height: 2),
-                Text('Обновите описание, цены и доступность.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-              ]),
-            ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
-          ],
-        ),
+      color: _c.brandTint,
+      shadow: false,
+      border: false,
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Icon(Icons.storefront_outlined, color: _c.forest),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(context.l10n.profileAndServices, style: QType.titleS.copyWith(fontSize: 15)),
+              const SizedBox(height: 2),
+              Text(context.l10n.profileAndServicesHint, style: QType.caption.copyWith(color: _c.inkMuted, fontSize: 12.5)),
+            ]),
+          ),
+          Icon(Icons.chevron_right_rounded, color: _c.forest),
+        ],
       ),
     );
   }
@@ -272,13 +320,5 @@ class _InlineError extends StatelessWidget {
   final VoidCallback onRetry;
   const _InlineError({required this.message, required this.onRetry});
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(children: [
-        Expanded(child: Text(message, style: const TextStyle(color: AppColors.muted))),
-        TextButton(onPressed: onRetry, child: const Text('Повторить')),
-      ]),
-    );
-  }
+  Widget build(BuildContext context) => InlineRetry(message: message, onRetry: onRetry);
 }

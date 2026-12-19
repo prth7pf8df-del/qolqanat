@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -7,6 +9,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/storage/token_storage.dart';
+import '../../../l10n/l10n.dart';
 import 'auth_models.dart';
 
 final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage());
@@ -57,39 +60,79 @@ class AuthController extends StateNotifier<AuthState> {
   TokenStorage get _storage => ref.read(tokenStorageProvider);
   static Future<void>? _googleInitialization;
 
+  /// Starts the session from local storage only, so the splash screen never
+  /// waits on the network. A guest (no tokens) enters at once. A returning
+  /// user enters with the cached profile while `/auth/me/` refreshes it in
+  /// the background; an expired session is handled by the API client.
   Future<void> init() async {
     if (state.initialized || state.isLoading) return;
     state = state.copyWith(isLoading: true);
+    AppUser? cached;
+    var hasSession = false;
+    try {
+      final access = await _storage.getAccess();
+      final refresh = await _storage.getRefresh();
+      hasSession =
+          (access != null && access.isNotEmpty) ||
+          (refresh != null && refresh.isNotEmpty);
+      if (hasSession) cached = _decodeUser(await _storage.getCachedUser());
+    } catch (_) {
+      hasSession = false;
+    }
+    state = AuthState(user: cached, initialized: true);
+    if (hasSession) {
+      _restoring = _restoreSession();
+      unawaited(_restoring);
+    }
+  }
+
+  Future<void>? _restoring;
+
+  /// Completes when the background profile refresh started by [init] ends.
+  Future<void> get sessionRestored => _restoring ?? Future<void>.value();
+
+  /// Fetches the profile for a stored session. Network failures keep the
+  /// cached profile; only a rejected refresh token signs the person out.
+  Future<void> _restoreSession() async {
     try {
       var access = await _storage.getAccess();
-      final refresh = await _storage.getRefresh();
-      if ((access == null || access.isEmpty) && refresh != null) {
-        if (await _api.refreshAccess() == true) {
-          access = await _storage.getAccess();
-        }
-      }
       if (access == null || access.isEmpty) {
-        state = state.copyWith(
-          isLoading: false,
-          initialized: true,
-          clearUser: true,
-        );
-        return;
+        final refreshed = await _api.refreshAccess();
+        if (refreshed == false) {
+          await sessionExpired();
+          return;
+        }
+        access = await _storage.getAccess();
+        if (access == null || access.isEmpty) return;
       }
       final res = await _api.dio.get('/auth/me/');
-      state = state.copyWith(
-        user: AppUser.fromJson(res.data),
-        isLoading: false,
-        initialized: true,
-        clearError: true,
-      );
+      await _setUser(res.data);
     } catch (_) {
-      state = state.copyWith(
-        isLoading: false,
-        initialized: true,
-        clearUser: true,
-      );
+      // Offline or server error: stay on the cached profile and try again
+      // on the next request or launch.
     }
+  }
+
+  AppUser? _decodeUser(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return AppUser.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _setUser(dynamic data, {bool initialized = true}) async {
+    final user = AppUser.fromJson(data as Map<String, dynamic>);
+    state = state.copyWith(
+      user: user,
+      isLoading: false,
+      initialized: initialized,
+      clearError: true,
+    );
+    try {
+      await _storage.saveCachedUser(jsonEncode(data));
+    } catch (_) {}
   }
 
   Future<void> login({required String email, required String password}) async {
@@ -102,11 +145,7 @@ class AuthController extends StateNotifier<AuthState> {
       );
       await _saveTokens(res.data);
       final me = await _api.dio.get('/auth/me/');
-      state = state.copyWith(
-        user: AppUser.fromJson(me.data),
-        isLoading: false,
-        initialized: true,
-      );
+      await _setUser(me.data);
     } catch (e) {
       await _storage.clear();
       state = state.copyWith(isLoading: false, error: friendlyApiError(e));
@@ -119,9 +158,7 @@ class AuthController extends StateNotifier<AuthState> {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       if (AppConfig.googleWebClientId.isEmpty) {
-        throw ApiException(
-          'Google Sign-In is not configured for this build.',
-        );
+        throw ApiException(AppL10n.current.errorGoogleNotConfigured);
       }
       _googleInitialization ??= GoogleSignIn.instance.initialize(
         serverClientId: AppConfig.googleWebClientId,
@@ -130,7 +167,7 @@ class AuthController extends StateNotifier<AuthState> {
       final account = await GoogleSignIn.instance.authenticate();
       final idToken = account.authentication.idToken;
       if (idToken == null || idToken.isEmpty) {
-        throw ApiException('Google did not return an ID token.');
+        throw ApiException(AppL10n.current.errorGoogleNoToken);
       }
       final response = await _api.dio.post(
         '/auth/google/',
@@ -138,11 +175,7 @@ class AuthController extends StateNotifier<AuthState> {
       );
       await _saveTokens(response.data);
       final profile = await _api.dio.get('/auth/me/');
-      state = state.copyWith(
-        user: AppUser.fromJson(profile.data),
-        isLoading: false,
-        initialized: true,
-      );
+      await _setUser(profile.data);
     } on GoogleSignInException catch (error) {
       if (error.code == GoogleSignInExceptionCode.canceled) {
         state = state.copyWith(isLoading: false, clearError: true);
@@ -150,7 +183,7 @@ class AuthController extends StateNotifier<AuthState> {
       }
       state = state.copyWith(
         isLoading: false,
-        error: 'Google Sign-In failed. Please try again.',
+        error: AppL10n.current.errorGoogleFailed,
       );
       rethrow;
     } catch (error) {
@@ -188,11 +221,7 @@ class AuthController extends StateNotifier<AuthState> {
       );
       await _saveTokens(res.data);
       final profile = await _api.dio.get('/auth/me/');
-      state = state.copyWith(
-        user: AppUser.fromJson(profile.data),
-        isLoading: false,
-        initialized: true,
-      );
+      await _setUser(profile.data);
     } catch (e) {
       await _storage.clear();
       state = state.copyWith(isLoading: false, error: friendlyApiError(e));
@@ -204,16 +233,16 @@ class AuthController extends StateNotifier<AuthState> {
     if (data is! Map ||
         data['access'] is! String ||
         data['refresh'] is! String) {
-      throw const FormatException('Сервер не вернул токены авторизации.');
+      throw FormatException(AppL10n.current.errorNoTokens);
     }
     await _storage.saveTokens(access: data['access'], refresh: data['refresh']);
   }
 
   Future<void> sessionExpired() async {
     await _storage.clear();
-    state = const AuthState(
+    state = AuthState(
       initialized: true,
-      error: 'Сессия завершена. Войдите снова.',
+      error: AppL10n.current.errorSessionExpired,
     );
   }
 
@@ -249,13 +278,13 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> refreshMe() async {
     try {
       final res = await _api.dio.get('/auth/me/');
-      state = state.copyWith(user: AppUser.fromJson(res.data));
+      await _setUser(res.data);
     } catch (_) {}
   }
 
   Future<void> switchRole(String role) async {
     final res = await _api.dio.post('/auth/switch-role/', data: {'role': role});
-    state = state.copyWith(user: AppUser.fromJson(res.data));
+    await _setUser(res.data);
   }
 
   Future<void> updateProfile({
@@ -272,7 +301,7 @@ class AuthController extends StateNotifier<AuthState> {
     if (city != null) data['city'] = city;
     if (defaultAddress != null) data['default_address'] = defaultAddress;
     final res = await _api.dio.patch('/auth/me/', data: data);
-    state = state.copyWith(user: AppUser.fromJson(res.data));
+    await _setUser(res.data);
   }
 
   Future<void> updateProviderProfile(Map<String, dynamic> data) async {

@@ -1,0 +1,637 @@
+{
+  "@@locale": "ru",
+  "aboutApp": "О приложении",
+  "aboutLegalese": "Сервис поиска специалистов для дома в Казахстане.",
+  "aboutMe": "О себе",
+  "aboutMeHint": "Коротко: опыт, специализация, подход к работе",
+  "aboutService": "Об услуге",
+  "accept": "Принять",
+  "acceptOrder": "Принять заказ",
+  "acceptingOrders": "Принимает заказы",
+  "acceptingOrdersOff": "Вы временно скрыты из поиска по доступности",
+  "acceptingOrdersOn": "Клиенты могут отправлять заявки",
+  "acceptingOrdersToggle": "Принимаю заказы",
+  "account": "Аккаунт",
+  "add": "Добавить",
+  "addEquipment": "Добавить технику",
+  "addService": "Добавить услугу",
+  "address": "Адрес",
+  "addressLandmark": "Адрес или ориентир (необязательно)",
+  "addressLandmarkHint": "Например: ул. Абая, 10",
+  "addressNotSpecified": "Адрес не указан",
+  "aiAsk": "Спросить AI",
+  "aiAssistant": "AI-помощник",
+  "aiEntrySubtitle": "Опишите проблему или пришлите фото. AI подскажет услугу и примерную цену.",
+  "aiEntryTitle": "Не знаете, кого позвать?",
+  "allCategories": "Все категории",
+  "allOrders": "Все заказы",
+  "allServicesAdded": "Все доступные услуги уже добавлены.",
+  "amountDue": "Сумма к оплате",
+  "analysisResult": "Результат анализа",
+  "analyze": "Анализировать",
+  "appTitle": "Qolqanat",
+  "areaSqm": "Площадь (м²)",
+  "areaSqmComma": "Площадь, м²",
+  "areaValue": "{area} м²",
+  "@areaValue": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "available": "Свободен",
+  "back": "Назад",
+  "basedOnOffers": "Основано на предложениях",
+  "basedOnOrders": "Основано на заказах",
+  "basics": "Основное",
+  "basicsHint": "Это увидят клиенты в вашем профиле.",
+  "bookNow": "Заказать",
+  "brandModel": "Бренд/модель",
+  "builtYear": "Год постройки: {year}",
+  "@builtYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "calculate": "Рассчитать",
+  "camera": "Камера",
+  "cancel": "Отмена",
+  "cancelAction": "Отменить",
+  "cancelOrder": "Отменить заказ",
+  "cancelOrderConfirm": "Отменить заказ?",
+  "cancelReason": "Причина отмены",
+  "categories": "Категории",
+  "categoriesLoadError": "Не удалось загрузить категории: {error}",
+  "@categoriesLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "categoriesNotFound": "Категории не найдены",
+  "category": "Категория",
+  "categoryLabel": "Категория: {name}",
+  "@categoryLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "changeLocation": "Изменить город или адрес",
+  "chat": "Чат",
+  "chatEmptySubtitle": "Напишите первое сообщение.",
+  "chatEmptyTitle": "Пока нет сообщений",
+  "chatUnavailable": "Чат пока недоступен",
+  "choosePhotoFirst": "Сначала выберите фото",
+  "choosePro": "Выбрать специалиста",
+  "cityAlmaty": "Алматы",
+  "cityAstana": "Астана",
+  "cityKyzylorda": "Кызылорда",
+  "cityNotSpecified": "Город не указан",
+  "citySheetHint": "Покажем специалистов, которые работают в этом городе.",
+  "comment": "Комментарий",
+  "commentOptional": "Комментарий (необязательно)",
+  "completeOrder": "Завершить заказ",
+  "confidence": "Уверенность",
+  "configure": "Настроить",
+  "confirmOrder": "Подтвердить заказ",
+  "continueAsGuest": "Продолжить без входа",
+  "continueWithGoogle": "Войти через Google",
+  "conversationsEmpty": "Сообщений пока нет",
+  "createAccount": "Создать аккаунт",
+  "customerLabel": "Клиент: {name}",
+  "@customerLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customerOrders": "Заказы клиентов",
+  "dashboardAccepting": "Вы принимаете заказы",
+  "dashboardAcceptingHint": "Клиенты могут отправлять вам заявки.",
+  "dashboardActive": "Активные",
+  "dashboardCompleted": "Завершено",
+  "dashboardNew": "Новые",
+  "dashboardNewRequests": "Новые заявки",
+  "dashboardNoRequests": "Новых заявок пока нет. Когда клиент оформит заказ, он появится здесь.",
+  "dashboardNotAccepting": "Приём заказов выключен",
+  "dashboardNotAcceptingHint": "Включите доступность в профиле, когда будете готовы.",
+  "dashboardSubtitle": "Здесь — только то, что важно прямо сейчас.",
+  "date": "Дата",
+  "decline": "Отклонить",
+  "declineRequestConfirm": "Отклонить заявку?",
+  "declineRequestHint": "Клиент увидит, что заказ отменён.",
+  "declinedByProvider": "Отклонено специалистом",
+  "defaultAddress": "Адрес по умолчанию",
+  "delete": "Удалить",
+  "deleteOfferConfirm": "Удалить предложение?",
+  "deleteOfferHint": "Предложение нельзя удалить, пока по нему есть активный заказ.",
+  "deletePhoto": "Удалить фото",
+  "demoLabel": "Демо",
+  "describeProblemHint": "Опишите проблему...",
+  "description": "Описание",
+  "descriptionOptional": "Описание (необязательно)",
+  "detectedObject": "Объект",
+  "displayName": "Имя или название",
+  "dueDate": "Срок: {date}",
+  "@dueDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "edit": "Изменить",
+  "editProfile": "Редактировать профиль",
+  "emailLabel": "Email",
+  "emergencyWarning": "⚠️ Возможна аварийная ситуация. Если есть опасность — обратитесь в аварийную службу.",
+  "equipment": "Техника",
+  "equipmentAndWarranty": "Техника и гарантии",
+  "equipmentCount": "{count, plural, one{{count} техника} other{{count} техники}}",
+  "@equipmentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "equipmentNameHint": "Название (напр. Кондиционер)",
+  "errorConnection": "Нет связи с сервером. Проверьте подключение к интернету.",
+  "errorGeneric": "Не удалось выполнить запрос. Попробуйте ещё раз.",
+  "errorGoogleFailed": "Не удалось войти через Google. Попробуйте ещё раз.",
+  "errorGoogleNoToken": "Google не вернул токен входа.",
+  "errorGoogleNotConfigured": "Вход через Google не настроен в этой сборке.",
+  "errorNoTokens": "Сервер не вернул токены авторизации.",
+  "errorPrefixed": "Ошибка: {error}",
+  "@errorPrefixed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorServer": "Ошибка сервера. Попробуйте чуть позже.",
+  "errorSessionExpired": "Сессия завершена. Войдите снова.",
+  "errorTimeout": "Сервер отвечает слишком долго. Проверьте интернет и попробуйте ещё раз.",
+  "errorUnauthorized": "Неверный email или пароль.",
+  "estimateDisclaimer": "Это предварительная оценка, не оферта и не финальная цена.",
+  "experienceYearsLabel": "Опыт (лет)",
+  "extraCosts": "Доп. расходы",
+  "factors": "Факторы:",
+  "filterAccepted": "Подтверждены",
+  "filterAll": "Все",
+  "filterCancelled": "Отменены",
+  "filterCompleted": "Завершены",
+  "filterInProgress": "В работе",
+  "filterPending": "Ожидают",
+  "findOtherPros": "Найти специалиста",
+  "findService": "Найти услугу",
+  "findServiceInCategory": "Найти услугу этой категории",
+  "firstName": "Имя",
+  "fromLabel": "от",
+  "gallery": "Галерея",
+  "greetDay": "Добрый день",
+  "greetEvening": "Добрый вечер",
+  "greetMorning": "Доброе утро",
+  "guestBecomeProvider": "Я специалист: предложить услуги",
+  "guestChatsMessage": "Чат со специалистом открывается, когда вы оформляете заказ.",
+  "guestChatsTitle": "Переписка доступна после входа",
+  "guestOrdersMessage": "Чтобы оформить заказ и следить за его статусом, нужен аккаунт. Смотреть специалистов можно и без него.",
+  "guestOrdersTitle": "Заказы появятся после входа",
+  "guestProfileMessage": "Войдите, чтобы заказывать услуги, переписываться со специалистами и оставлять отзывы.",
+  "guestProfileTitle": "Вы смотрите как гость",
+  "haveAccount": "Уже есть аккаунт? ",
+  "helloFallback": "специалист",
+  "helloName": "Здравствуйте, {name}",
+  "@helloName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "heroTitle": "Что нужно сделать дома?",
+  "homeHeadline": "Домашние услуги\nв одном месте",
+  "homeSearchHint": "Найти услугу или специалиста",
+  "homeServicesPro": "Специалист по дому",
+  "homeSubheadline": "Сравните специалистов по цене, отзывам и опыту.",
+  "hoursOptional": "Оценка часов (необязательно)",
+  "howItWorks": "Как это работает",
+  "kmFromYou": "{km} км от вас",
+  "@kmFromYou": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "labor": "Работа",
+  "lastName": "Фамилия",
+  "leaveReview": "Оставить отзыв",
+  "locationDetect": "Определить моё местоположение",
+  "locationDetecting": "Определяем...",
+  "locationErrorDenied": "Доступ к геолокации не предоставлен. Можно искать по городу.",
+  "locationErrorDeniedForever": "Доступ к геолокации запрещён в настройках телефона. Разрешите его там или ищите по городу.",
+  "locationErrorFailed": "Не удалось определить местоположение. Попробуйте ещё раз или ищите по городу.",
+  "locationErrorServiceDisabled": "Геолокация выключена на устройстве. Включите её или выберите город.",
+  "locationFound": "Местоположение определено",
+  "locationMine": "Моё местоположение",
+  "locationPickedPoint": "Выбранная точка",
+  "locationPreciseHint": "Определите местоположение, чтобы видеть специалистов по расстоянию. Без этого покажем всех специалистов выбранного города.",
+  "locationPreciseTitle": "Искать рядом со мной",
+  "locationReset": "Сбросить",
+  "locationScreenTitle": "Город и адрес",
+  "loginSubtitle": "Войдите, чтобы оформлять заказы и переписываться со специалистами.",
+  "loginSubtitleForAction": "Чтобы продолжить, войдите или создайте аккаунт. После входа вернём вас обратно.",
+  "loginTitle": "Вход в аккаунт",
+  "logout": "Выйти",
+  "logoutConfirm": "Выйти из аккаунта?",
+  "maintenance": "Обслуживание",
+  "maintenanceHistory": "История обслуживания",
+  "maintenanceRecord": "Запись обслуживания",
+  "maintenanceWorkHint": "Работа (напр. Чистка кондиционера)",
+  "mapHint": "Выберите специалиста в списке ниже, чтобы открыть профиль.",
+  "mapLoadError": "Не удалось загрузить карту: {error}",
+  "@mapLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mapLoading": "Загружаем карту...",
+  "mapSdkMissing": "Карта 2GIS не настроена в этой сборке. Список специалистов работает.",
+  "mapSearchHint": "Поиск специалиста...",
+  "mapTitle": "Карта специалистов",
+  "mapUnavailable": "Карта временно недоступна",
+  "markAllRead": "Прочитать все",
+  "matchingPros": "Подходящие специалисты",
+  "matchingProsColon": "Подходящие специалисты:",
+  "materials": "Материалы",
+  "messageHint": "Сообщение...",
+  "messages": "Сообщения",
+  "myOrders": "Мои заказы",
+  "navChats": "Чаты",
+  "navHome": "Главная",
+  "navOrders": "Заказы",
+  "navProfile": "Профиль",
+  "navSearch": "Поиск",
+  "navWorkspace": "Кабинет",
+  "needsInspection": "Нужен осмотр",
+  "newPro": "Новый специалист",
+  "newProperty": "Новый объект",
+  "no": "Нет",
+  "noAccount": "Нет аккаунта? ",
+  "noProperties": "Нет объектов",
+  "noPropertiesHint": "Добавьте квартиру или дом, чтобы вести паспорт жилья, технику и напоминания.",
+  "noRatingYet": "—",
+  "noReviews": "Нет отзывов",
+  "notSpecifiedF": "Не указана",
+  "notSpecifiedM": "Не указан",
+  "notifications": "Уведомления",
+  "notificationsEmpty": "Уведомлений пока нет",
+  "notificationsEmptySubtitle": "Здесь будут новости по заказам и сообщениям.",
+  "offerDescription": "Описание предложения",
+  "onboardText1": "Уборка, сантехника, электрика, ремонт техники и другое.",
+  "onboardTitle1": "Мастера для дома в вашем городе",
+  "open": "Открыть",
+  "orContinue": "или",
+  "orderAddressHint": "Город, улица, дом, квартира",
+  "orderAddressRequired": "Укажите адрес",
+  "orderAfterConfirm": "После подтверждения заказ появится в разделе «Мои заказы».",
+  "orderCheckout": "Оформление заказа",
+  "orderComment": "Комментарий к заказу",
+  "orderCommentHint": "Опишите задачу: что нужно сделать и когда удобно",
+  "orderCreated": "Заказ создан",
+  "orderNumber": "Заказ №{id}",
+  "@orderNumber": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "orderService": "Заказать услугу",
+  "orderStatusUpdated": "Статус заказа обновлён",
+  "ordersDone": "{count, plural, =0{нет заказов} one{{count} заказ} few{{count} заказа} many{{count} заказов} other{{count} заказа}}",
+  "@ordersDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersEmpty": "Заказов пока нет",
+  "ordersEmptyCustomer": "Выберите услугу и оформите первый заказ.",
+  "ordersEmptyProvider": "Когда клиент оформит заказ, он появится здесь.",
+  "password": "Пароль",
+  "passwordRepeat": "Повторите пароль",
+  "payment": "Оплата",
+  "paymentAwaiting": "Ожидает оплаты",
+  "paymentCash": "Наличными специалисту",
+  "paymentCashHint": "Оплата при выполнении",
+  "paymentMethod": "Способ оплаты",
+  "paymentMethodSaved": "Способ оплаты сохранён",
+  "paymentPaidTest": "Оплачено (тест)",
+  "paymentPayTest": "Оплатить тестово",
+  "paymentSaveMethod": "Сохранить способ оплаты",
+  "paymentTestCard": "Тестовая карта",
+  "paymentTestCardHint": "Симуляция успешной оплаты",
+  "paymentTestDone": "Тестовая оплата выполнена",
+  "paymentTestNotice": "Это тестовый платёжный модуль. Реальные банковские карты не принимаются и средства не списываются.",
+  "perHour": "за час",
+  "perHourTitle": "За час",
+  "perService": "за услугу",
+  "perServiceTitle": "За услугу",
+  "perSquareMeter": "за м²",
+  "perSquareMeterTitle": "За м²",
+  "phone": "Телефон",
+  "photo": "Фото",
+  "photoAnalysis": "Фото-анализ",
+  "photoProblemAnalysis": "Фото-анализ проблемы",
+  "photosOptional": "Фото (необязательно)",
+  "popularServices": "Популярные услуги",
+  "portfolio": "Портфолио",
+  "portfolioEmpty": "Фотографий пока нет.",
+  "portfolioHint": "Добавьте фотографии выполненных работ.",
+  "portfolioLimit": "В портфолио можно добавить до 12 фотографий.",
+  "possibleCauses": "Возможные причины:",
+  "possibleProblem": "Возможная проблема",
+  "preferences": "Настройки",
+  "preliminaryEstimate": "Предварительная оценка",
+  "price": "Стоимость",
+  "priceByAgreement": "По договорённости",
+  "priceEstimate": "Оценка стоимости",
+  "priceEstimateIntro": "Предварительная оценка на основе данных маркетплейса и параметров задачи. Не является публичной офертой.",
+  "priceFixed": "Фиксированная цена",
+  "priceFrom": "от {price}",
+  "@priceFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "priceNegotiable": "Цена договорная",
+  "priceOnRequest": "Цена по запросу",
+  "priceTenge": "Цена (₸)",
+  "priceUnit": "Единица",
+  "proBannerAction": "Стать специалистом",
+  "proBannerSubtitle": "Получайте заказы от клиентов в своём городе.",
+  "proBannerTitle": "Вы мастер?",
+  "profileAndServices": "Профиль и услуги",
+  "profileAndServicesHint": "Обновите описание, цены и доступность.",
+  "profileAppMode": "Режим приложения",
+  "profileBecomeProvider": "Стать специалистом",
+  "profileMyHome": "Мой дом",
+  "profilePersonalData": "Личные данные",
+  "profileProviderProfile": "Профиль специалиста",
+  "profileSaved": "Профиль сохранён",
+  "profileSwitchToCustomer": "Перейти в режим клиента",
+  "promoBadge": "Для дома",
+  "promoTitle": "Чистота и комфорт\nбез лишних забот",
+  "property": "Объект",
+  "propertyNameHint": "Название (напр. Моя квартира)",
+  "prosCount": "{count, plural, =0{нет специалистов} one{{count} специалист} few{{count} специалиста} many{{count} специалистов} other{{count} специалиста}}",
+  "@prosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prosEmptyCategory": "В вашем городе пока нет специалистов в этой категории.",
+  "prosEmptyCityHint": "В этом городе пока мало специалистов. Попробуйте другой город или зайдите позже.",
+  "prosEmptyNearbyHint": "Попробуйте увеличить радиус или изменить адрес.",
+  "prosEmptyService": "В вашем городе пока нет специалистов, которые оказывают эту услугу.",
+  "prosEmptyTitle": "Специалисты не найдены",
+  "prosForService": "Специалисты для этой услуги",
+  "prosInCategory": "Специалисты в этой категории",
+  "prosInCity": "Специалисты в вашем городе",
+  "prosNearby": "Специалисты рядом",
+  "providerLabel": "Специалист: {name}",
+  "@providerLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "providerNoServices": "Специалист пока не добавил услуги.",
+  "providerServicesEmpty": "Услуг пока нет. Добавьте первую услугу — это главный шаг, чтобы получать заказы.",
+  "qolqanatPro": "Специалист Qolqanat",
+  "quantity": "Кол-во",
+  "radiusKm": "{km} км",
+  "@radiusKm": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingOutOf5": "{rating} из 5",
+  "@ratingOutOf5": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "reasonOptional": "Причина (необязательно)",
+  "record": "Запись",
+  "recordsCount": "{count, plural, one{{count} запись} few{{count} записи} many{{count} записей} other{{count} записи}}",
+  "@recordsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "register": "Зарегистрироваться",
+  "registerIWant": "Я хочу:",
+  "registerRoleCustomer": "Заказывать услуги",
+  "registerRoleProvider": "Предлагать услуги",
+  "registerSubtitle": "Выберите роль: заказывать услуги или принимать заказы.",
+  "registerTitle": "Создайте аккаунт Qolqanat",
+  "registration": "Регистрация",
+  "reminder": "Напоминание",
+  "remindersCount": "{count, plural, one{{count} напоминание} few{{count} напоминания} many{{count} напоминаний} other{{count} напоминания}}",
+  "@remindersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "retry": "Повторить",
+  "reviewCommentHint": "Что понравилось или что можно улучшить?",
+  "reviewHelpsOthers": "Ваша оценка поможет другим клиентам выбрать специалиста.",
+  "reviewHowWasIt": "Как прошёл заказ?",
+  "reviewSubmit": "Отправить отзыв",
+  "reviewThanks": "Спасибо за отзыв!",
+  "reviews": "Отзывы",
+  "reviewsCount": "{count, plural, =0{нет отзывов} one{{count} отзыв} few{{count} отзыва} many{{count} отзывов} other{{count} отзыва}}",
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsEmpty": "Пока нет отзывов.",
+  "reviewsLoadError": "Не удалось загрузить отзывы.",
+  "roleCustomer": "Клиент",
+  "roleProvider": "Специалист",
+  "roomsValue": "{rooms} комн.",
+  "@roomsValue": {
+    "placeholders": {
+      "rooms": {
+        "type": "String"
+      }
+    }
+  },
+  "safeActions": "Безопасные действия:",
+  "safeFirstActions": "Безопасные первые действия:",
+  "save": "Сохранить",
+  "searchRadius": "Радиус поиска",
+  "searchTitle": "Поиск",
+  "seeAll": "Все",
+  "selectService": "Выберите услугу",
+  "send": "Отправить",
+  "service": "Услуга",
+  "serviceArea": "Район выезда / адрес",
+  "serviceExperience": "{years, plural, one{Опыт по услуге: {years} год} few{Опыт по услуге: {years} года} many{Опыт по услуге: {years} лет} other{Опыт по услуге: {years} года}}",
+  "@serviceExperience": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "serviceExperienceOptional": "Опыт этой услуги (лет, необязательно)",
+  "serviceNoDescription": "Подробности уточните у специалиста.",
+  "serviceOptional": "Услуга (необязательно)",
+  "servicePriceDisclaimer": "Цены указывают сами специалисты. Итоговую стоимость и способ оплаты вы согласуете со специалистом перед началом работы.",
+  "services": "Услуги",
+  "servicesAndPrices": "Услуги и цены",
+  "servicesAndPricesHint": "Добавьте услуги, чтобы клиенты могли оформить заказ.",
+  "servicesCount": "{count, plural, =0{нет услуг} one{{count} услуга} few{{count} услуги} many{{count} услуг} other{{count} услуги}}",
+  "@servicesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesEmptyCategory": "В этой категории пока нет активных услуг.",
+  "servicesEmptyTitle": "Услуг пока нет",
+  "servicesNotFound": "Услуги не найдены",
+  "settingsCity": "Город",
+  "settingsLanguage": "Язык",
+  "signIn": "Войти",
+  "signInToOrder": "Войти и заказать",
+  "skillsLabel": "Навыки: {skills}",
+  "@skillsLabel": {
+    "placeholders": {
+      "skills": {
+        "type": "String"
+      }
+    }
+  },
+  "smartPriceEstimate": "Умная оценка цены",
+  "sortDefault": "По умолчанию",
+  "sortRating": "По рейтингу",
+  "sorting": "Сортировка",
+  "startWork": "Начать работу",
+  "statExperience": "Опыт",
+  "statOrders": "Заказы",
+  "statRating": "Рейтинг",
+  "statReviews": "Отзывы",
+  "statusAccepted": "Подтверждён",
+  "statusCancelled": "Отменён",
+  "statusCompleted": "Завершён",
+  "statusHistory": "История статусов",
+  "statusHistoryEmpty": "История появится после изменений по заказу.",
+  "statusInProgress": "В работе",
+  "statusPaid": "Оплачен",
+  "statusPaymentFailed": "Ошибка оплаты",
+  "statusPending": "Ожидает подтверждения",
+  "statusRefunded": "Возврат",
+  "step1": "Выберите услугу и специалиста",
+  "step2": "Опишите задачу и адрес",
+  "step3": "Специалист подтвердит заказ, детали обсудите в чате",
+  "subcategories": "Подкатегории",
+  "subcategoriesError": "Не удалось загрузить подкатегории: {error}",
+  "@subcategoriesError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "taskDescription": "Описание задачи",
+  "temporarilyUnavailable": "Временно недоступен",
+  "time": "Время",
+  "tools": "Инструменты",
+  "trustChat": "Чат с мастером",
+  "trustPrice": "Цена известна заранее",
+  "trustVerified": "Проверенные профили",
+  "upcomingReminders": "Ближайшие напоминания",
+  "uploadProblemPhoto": "Загрузите фото проблемы",
+  "urgency": "Срочность",
+  "validationEmail": "Введите корректный email",
+  "validationFirstName": "Введите имя",
+  "validationLastName": "Введите фамилию",
+  "validationPasswordMin6": "Пароль должен быть не короче 6 символов",
+  "validationPasswordMin8": "Минимум 8 символов",
+  "validationPasswordsMismatch": "Пароли не совпадают",
+  "validationPhone": "Введите корректный номер телефона",
+  "validationPrice": "Укажите корректную цену",
+  "verifiedLabel": "Проверен",
+  "viewList": "Список",
+  "viewMap": "Карта",
+  "visionDescriptionHint": "Например: течёт труба под раковиной",
+  "visionIntro": "AI определит возможную проблему и предложит специалиста. Результат предварительный.",
+  "warrantyNotSpecified": "Гарантия не указана",
+  "warrantyUntil": "Гарантия до {date}",
+  "@warrantyUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeChooseCity": "Выберите город",
+  "welcomeCity": "Ваш город",
+  "welcomeCityHint": "Город можно сменить в любой момент на главном экране.",
+  "welcomeHaveAccount": "У меня уже есть аккаунт",
+  "welcomeLanguage": "Язык",
+  "welcomeStart": "Начать",
+  "welcomeSubtitle": "Смотрите специалистов, цены и отзывы без регистрации. Аккаунт понадобится, только когда решите оформить заказ.",
+  "welcomeTitle": "Мастера для дома рядом с вами",
+  "whatToDo": "Что сделать",
+  "writeMessage": "Написать",
+  "yearsExperience": "{years, plural, one{{years} год опыта} few{{years} года опыта} many{{years} лет опыта} other{{years} года опыта}}",
+  "@yearsExperience": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsShort": "{years} г.",
+  "@yearsShort": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "yes": "Да"
+}

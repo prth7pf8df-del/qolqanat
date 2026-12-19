@@ -9,6 +9,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../../l10n/l10n.dart';
 import 'notifications_repository.dart';
 
 const _channelId = 'qolqanat_updates';
@@ -18,7 +19,7 @@ String notificationRouteFor(Map<String, dynamic> data) {
   final conversationId = int.tryParse('${data['conversation_id'] ?? ''}');
   if (conversationId != null) {
     final query = Uri(
-      queryParameters: {'title': data['title']?.toString() ?? 'Чат'},
+      queryParameters: {'title': data['title']?.toString() ?? AppL10n.current.chat},
     ).query;
     return '/chat/$conversationId?$query';
   }

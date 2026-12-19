@@ -1,13 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/common_widgets.dart';
+import '../../../core/network/api_client.dart';
+import '../../../ds/components.dart';
+import '../../../ds/marketplace.dart';
+import '../../../ds/tokens.dart';
+import '../../catalog/data/catalog_repository.dart';
 import '../../../main.dart' show dgisContext;
 import '../../auth/data/auth_models.dart';
 import '../../providers/data/providers_repository.dart';
 import '../../location/data/location_controller.dart';
+import '../../../l10n/l10n.dart';
 
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
@@ -17,16 +23,17 @@ class MapScreen extends ConsumerStatefulWidget {
 }
 
 class _MapScreenState extends ConsumerState<MapScreen> {
-  static const double _defaultLat = 44.8488;
-  static const double _defaultLng = 65.4823;
-
   final _searchController = TextEditingController();
   String _query = '';
   String? _ordering;
+  bool _showMap = false;
+  Timer? _debounce;
 
   sdk.MapWidgetController? _controller;
   sdk.MapObjectManager? _objectManager;
   sdk.Image? _markerIcon;
+  /// Set when the map can't be shown: `sdk` when the 2GIS SDK did not
+  /// initialise (usually a missing key), otherwise the load error text.
   String? _mapError;
   bool _mapReady = false;
   List<ProviderProfile> _lastProviders = const [];
@@ -49,21 +56,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   Future<void> _initMap() async {
     final ctx = dgisContext;
     if (ctx == null) {
-      setState(() => _mapError = '2GIS SDK не инициализирован. Проверьте dgissdk.key и конфигурацию SDK.');
+      setState(() => _mapError = 'sdk');
       return;
     }
     try {
+      final start = ref.read(locationControllerProvider);
       _controller = sdk.MapWidgetController(
         ctx,
         controllerOptions: sdk.MapControllerOptions(
-          position: const sdk.CameraPosition(
+          position: sdk.CameraPosition(
             point: sdk.GeoPoint(
-              latitude: sdk.Latitude(_defaultLat),
-              longitude: sdk.Longitude(_defaultLng),
+              latitude: sdk.Latitude(start.lat ?? start.city.latitude),
+              longitude: sdk.Longitude(start.lng ?? start.city.longitude),
             ),
-            zoom: sdk.Zoom(12),
-            tilt: sdk.Tilt(0),
-            bearing: sdk.Bearing(0),
+            zoom: const sdk.Zoom(12),
+            tilt: const sdk.Tilt(0),
+            bearing: const sdk.Bearing(0),
           ),
         ),
       );
@@ -79,7 +87,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       _renderMarkers(_lastProviders);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _mapError = 'Не удалось загрузить карту 2GIS: $e');
+      setState(() => _mapError = '$e');
     }
   }
 
@@ -119,14 +127,18 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   void _moveToProvider(ProviderProfile p) {
     if (p.latitude == null || p.longitude == null) return;
+    _moveTo(p.latitude!, p.longitude!, 15);
+  }
+
+  void _moveTo(double lat, double lng, double zoom) {
     final map = _controller?.map;
     try {
       map?.camera.moveToCameraPosition(
         sdk.CameraPosition(
-          point: sdk.GeoPoint(latitude: sdk.Latitude(p.latitude!), longitude: sdk.Longitude(p.longitude!)),
-          zoom: sdk.Zoom(15),
-          tilt: sdk.Tilt(0),
-          bearing: sdk.Bearing(0),
+          point: sdk.GeoPoint(latitude: sdk.Latitude(lat), longitude: sdk.Longitude(lng)),
+          zoom: sdk.Zoom(zoom),
+          tilt: const sdk.Tilt(0),
+          bearing: const sdk.Bearing(0),
         ),
       );
     } catch (_) {}
@@ -134,29 +146,41 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchController.dispose();
     _controller?.dispose();
     super.dispose();
   }
 
+  void _onQuery(String v) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) setState(() => _query = v.trim());
+    });
+  }
+
   Future<void> _filters() async {
+    final c = QColors.light;
     final selected = await showModalBottomSheet<String?>(
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Сортировка', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+              Text(context.l10n.sorting, style: QType.titleL),
               const SizedBox(height: 12),
-              for (final option in [(null, 'По умолчанию'), ('-rating_avg', 'По рейтингу')])
+              for (final option in [(null, context.l10n.sortDefault), ('-rating_avg', context.l10n.sortRating)])
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(option.$2),
-                  trailing: Icon(_ordering == option.$1 ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, color: _ordering == option.$1 ? AppColors.primary : AppColors.muted),
+                  title: Text(option.$2, style: QType.bodyL),
+                  trailing: Icon(
+                    _ordering == option.$1 ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded,
+                    color: _ordering == option.$1 ? c.brand : c.inkSubtle,
+                  ),
                   onTap: () => Navigator.pop(context, option.$1 ?? '__default__'),
                 ),
             ],
@@ -170,147 +194,248 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
-        final loc = ref.watch(locationControllerProvider);
+    const c = QColors.light;
+    final l10n = context.l10n;
+    final lang = Localizations.localeOf(context).languageCode;
+    final loc = ref.watch(locationControllerProvider);
+    ref.listen<LocationState>(locationControllerProvider, (prev, next) {
+      if (prev?.city != next.city || prev?.lat != next.lat || prev?.lng != next.lng) {
+        _moveTo(next.lat ?? next.city.latitude, next.lng ?? next.city.longitude, next.hasCoordinates ? 13 : 12);
+      }
+    });
     final params = _params(ref);
     final providersAsync = ref.watch(providersListProvider(params));
+    final services = ref.watch(servicesProvider(null)).valueOrNull ?? const <ServiceModel>[];
+    final terms = searchTerms(_query);
+    final matchingServices = terms.isEmpty
+        ? const <ServiceModel>[]
+        : services.where((s) {
+            final hay = [
+              s.localizedName(lang),
+              s.name,
+              s.localizedName('en'),
+              s.localizedName('kk'),
+              s.categoryName,
+              s.localizedDescription(lang),
+            ].join(' ').toLowerCase();
+            return terms.any(hay.contains);
+          }).take(8).toList();
 
-    // render markers when providers update
     providersAsync.whenData((items) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _renderMarkers(items);
       });
     });
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Карта специалистов')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: InkWell(
-              onTap: () => context.push('/address-select'),
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(color: AppColors.surfaceMuted, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
-                child: Row(children: [
-                  const Icon(Icons.location_on_outlined, size: 18, color: AppColors.primary),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(loc.address.isNotEmpty ? loc.address : loc.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13))),
-                  Text('${loc.radiusKm.toInt()} ??', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
-                  const SizedBox(width: 4),
-                  const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.muted),
-                ]),
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+
+    final list = CustomScrollView(
+      slivers: [
+        if (matchingServices.isNotEmpty) ...[
+          SliverToBoxAdapter(child: QSectionHeader(title: l10n.services)),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
+            sliver: SliverList.separated(
+              itemCount: matchingServices.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemBuilder: (context, i) => ServiceRow(
+                service: matchingServices[i],
+                onTap: () => context.push('/service/${matchingServices[i].id}'),
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _searchController,
-                    decoration: InputDecoration(
-                      hintText: 'Поиск специалиста...',
-                      prefixIcon: const Icon(Icons.search),
-                      suffixIcon: _query.isNotEmpty
-                          ? IconButton(icon: const Icon(Icons.close), onPressed: () { _searchController.clear(); setState(() => _query = ''); })
-                          : null,
-                    ),
-                    onSubmitted: (v) => setState(() => _query = v.trim()),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filledTonal(onPressed: _filters, icon: const Icon(Icons.tune)),
-              ],
+        ],
+        SliverToBoxAdapter(
+          child: QSectionHeader(
+            title: loc.hasCoordinates ? l10n.prosNearby : l10n.prosInCity,
+            subtitle: providersAsync.valueOrNull == null ? null : l10n.prosCount(providersAsync.valueOrNull!.length),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
+          sliver: providersAsync.when(
+            loading: () => SliverList.separated(
+              itemCount: 3,
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemBuilder: (_, _) => const ProCardSkeleton(),
             ),
+            error: (e, _) => SliverToBoxAdapter(
+              child: InlineRetry(message: friendlyApiError(e), onRetry: () => ref.invalidate(providersListProvider(params))),
+            ),
+            data: (items) => items.isEmpty
+                ? SliverToBoxAdapter(
+                    child: QMessage(
+                      compact: true,
+                      icon: Icons.person_search_outlined,
+                      title: l10n.prosEmptyTitle,
+                      message: loc.hasCoordinates ? l10n.prosEmptyNearbyHint : l10n.prosEmptyCityHint,
+                      action: l10n.changeLocation,
+                      onAction: () => context.push('/address-select'),
+                    ),
+                  )
+                : SliverList.separated(
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (context, i) => ProCard(
+                      provider: items[i],
+                      onTap: () => context.push('/provider/${items[i].id}'),
+                    ),
+                  ),
           ),
-          Expanded(
-            flex: 3,
-            child: _mapError != null
-                ? _mapFallback(_mapError!)
-                : (_controller == null || !_mapReady || dgisContext == null)
-                    ? const LoadingView(message: 'Загружаем карту 2GIS...')
-                    : Stack(
-                        children: [
-                          sdk.MapWidget(sdkContext: dgisContext!, controller: _controller!),
-                          Positioned(
-                            left: 12, right: 12, bottom: 12,
-                            child: Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(12)),
-                              child: const Text('Интерактивная карта 2GIS. Выберите специалиста из списка ниже, чтобы открыть профиль.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        ),
+        SliverToBoxAdapter(child: SizedBox(height: 24 + bottomInset)),
+      ],
+    );
+
+    final map = _mapError != null
+        ? _mapFallback(_mapError!)
+        : (_controller == null || !_mapReady || dgisContext == null)
+            ? const Center(child: CircularProgressIndicator())
+            : Stack(
+                children: [
+                  sdk.MapWidget(sdkContext: dgisContext!, controller: _controller!),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 12 + bottomInset,
+                    height: 112,
+                    child: providersAsync.maybeWhen(
+                      data: (items) => items.isEmpty
+                          ? const SizedBox.shrink()
+                          : ListView.separated(
+                              padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
+                              scrollDirection: Axis.horizontal,
+                              itemCount: items.length,
+                              separatorBuilder: (_, _) => const SizedBox(width: 10),
+                              itemBuilder: (context, i) => SizedBox(
+                                width: 300,
+                                child: ProCard(
+                                  provider: items[i],
+                                  onTap: () {
+                                    _moveToProvider(items[i]);
+                                    context.push('/provider/${items[i].id}');
+                                  },
+                                ),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-          ),
-          Expanded(
-            flex: 2,
-            child: providersAsync.when(
-              loading: () => const LoadingView(),
-              error: (e, _) => ErrorView(message: e.toString(), onRetry: () => ref.invalidate(providersListProvider(params))),
-              data: (items) {
-                if (items.isEmpty) return const EmptyView(icon: Icons.person_search_outlined, title: 'Специалисты не найдены');
-                return ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                  itemCount: items.length,
-                  itemBuilder: (context, i) {
-                    final p = items[i];
-                    final hasGeo = p.latitude != null && p.longitude != null;
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                          child: Icon(hasGeo ? Icons.location_on : Icons.person_outline, color: AppColors.primary),
-                        ),
-                        title: Text(p.displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: Text([
-                          if (p.address.isNotEmpty)
-                            p.address
-                          else if (p.city.isNotEmpty)
-                            p.city
-                          else
-                            'Кызылорда',
-                          if (p.reviewsCount > 0)
-                            '⭐ ${p.ratingAvg.toStringAsFixed(1)} (${p.reviewsCount})'
-                          else
-                            'Нет отзывов',
-                        ].join(' • ')),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () {
-                          _moveToProvider(p);
-                          context.push('/provider/${p.id}');
+                      orElse: () => const SizedBox.shrink(),
+                    ),
+                  ),
+                ],
+              );
+
+    return Scaffold(
+      backgroundColor: c.surface50,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(QSpace.page, 12, QSpace.page, 0),
+              child: Row(
+                children: [
+                  Expanded(child: Text(l10n.searchTitle, style: QType.display)),
+                  SegmentedButton<bool>(
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(value: false, icon: const Icon(Icons.view_agenda_outlined, size: 18), tooltip: l10n.viewList),
+                      ButtonSegment(value: true, icon: const Icon(Icons.map_outlined, size: 18), tooltip: l10n.viewMap),
+                    ],
+                    selected: {_showMap},
+                    onSelectionChanged: (v) => setState(() => _showMap = v.first),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(QSpace.page, 14, QSpace.page, 10),
+              child: QSearchField(
+                hint: l10n.homeSearchHint,
+                controller: _searchController,
+                onChanged: _onQuery,
+                onSubmitted: (v) => setState(() => _query = v.trim()),
+                trailing: _searchController.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
                         },
                       ),
-                    );
-                  },
-                );
-              },
+              ),
             ),
-          ),
-        ],
+            SizedBox(
+              height: 40,
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
+                scrollDirection: Axis.horizontal,
+                children: [
+                  ActionChip(
+                    avatar: Icon(Icons.place_outlined, size: 18, color: c.brand),
+                    label: Text(loc.hasCoordinates ? '${loc.label(l10n)} · ${l10n.radiusKm(loc.radiusKm.toInt())}' : loc.label(l10n)),
+                    onPressed: () => context.push('/address-select'),
+                  ),
+                  const SizedBox(width: 8),
+                  ActionChip(
+                    avatar: Icon(Icons.swap_vert_rounded, size: 18, color: c.brand),
+                    label: Text(_ordering == null ? l10n.sortDefault : l10n.sortRating),
+                    onPressed: _filters,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Expanded(
+              child: IndexedStack(
+                index: _showMap ? 1 : 0,
+                children: [list, map],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _mapFallback(String error) {
-    return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.map_outlined, size: 42, color: AppColors.accent),
-          const SizedBox(height: 10),
-          const Text('Карта 2GIS временно недоступна', style: TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          Text(error, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
-        ],
-      ),
+    return QMessage(
+      icon: Icons.map_outlined,
+      title: context.l10n.mapUnavailable,
+      message: error == 'sdk' ? context.l10n.mapSdkMissing : context.l10n.mapLoadError(error),
     );
   }
+}
+
+/// Words people type for a job, mapped to words the catalogue uses, so
+/// "кран" finds "Установка смесителя" and "течёт" finds "Устранение протечки".
+const _synonyms = <String, List<String>>{
+  'кран': ['смесител', 'протеч', 'кран'],
+  'теч': ['протеч', 'сифон'],
+  'засор': ['слив', 'засор'],
+  'унитаз': ['унитаз', 'бачк'],
+  'свет': ['светильник', 'освещ'],
+  'лампа': ['светильник', 'освещ'],
+  'люстр': ['светильник'],
+  'кондей': ['кондиционер'],
+  'клининг': ['уборк'],
+  'убор': ['уборк', 'чистка'],
+  'стирал': ['стиральной'],
+  'мебел': ['мебел'],
+  'замок': ['замка', 'замок'],
+  'дверь': ['двер'],
+  'плитк': ['плитк', 'затирк'],
+  'краск': ['покраск'],
+};
+
+/// Lower-case search terms for [query], with catalogue synonyms added.
+List<String> searchTerms(String query) {
+  final q = query.trim().toLowerCase();
+  if (q.isEmpty) return const [];
+  final out = <String>{q};
+  for (final e in _synonyms.entries) {
+    if (q.contains(e.key)) out.addAll(e.value);
+  }
+  return out.toList();
 }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/ai_repository.dart';
+import '../../../l10n/l10n.dart';
 
 class AssistantScreen extends ConsumerStatefulWidget {
   const AssistantScreen({super.key});
@@ -45,7 +46,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       });
     } catch (e) {
       setState(() {
-        _messages.add({'role': 'assistant', 'content': 'Ошибка: ${friendlyApiError(e)}', 'isError': true});
+        _messages.add({'role': 'assistant', 'content': context.l10n.errorPrefixed(friendlyApiError(e)), 'isError': true});
       });
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -63,8 +64,8 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('AI помощник'),
-        actions: [IconButton(onPressed: () => context.push('/vision'), icon: const Icon(Icons.photo_camera_outlined), tooltip: 'Фото-анализ')],
+        title: Text(context.l10n.aiAssistant),
+        actions: [IconButton(onPressed: () => context.push('/vision'), icon: const Icon(Icons.photo_camera_outlined), tooltip: context.l10n.photoAnalysis)],
       ),
       body: Column(
         children: [
@@ -86,7 +87,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                     padding: const EdgeInsets.all(14),
                     constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.86),
                     decoration: BoxDecoration(
-                      color: isUser ? AppColors.primary : Colors.white,
+                      color: isUser ? AppColors.forest : Colors.white,
                       borderRadius: BorderRadius.circular(16),
                       border: isUser ? null : Border.all(color: AppColors.border),
                     ),
@@ -95,22 +96,22 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       if (analysis != null) ...[
                         const SizedBox(height: 10),
                         if ((analysis['urgency'] ?? '') == 'emergency')
-                          Container(padding: const EdgeInsets.all(8), margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: AppColors.danger.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)), child: const Text('⚠️ Возможна аварийная ситуация. Если есть опасность — обратитесь в аварийную службу.', style: TextStyle(color: AppColors.danger, fontSize: 12))),
+                          Container(padding: const EdgeInsets.all(8), margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: AppColors.danger.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)), child: Text(context.l10n.emergencyWarning, style: const TextStyle(color: AppColors.danger, fontSize: 12))),
                         if ((analysis['category_name'] ?? '').toString().isNotEmpty)
-                          Text('Категория: ${analysis['category_name']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                          Text(context.l10n.categoryLabel('${analysis['category_name']}'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                         if ((analysis['category_slug'] ?? '').toString().isNotEmpty)
                           TextButton.icon(
                             onPressed: () => context.push(
                               '/category/${analysis['category_slug']}?name=${Uri.encodeComponent(analysis['category_name']?.toString() ?? '')}',
                             ),
                             icon: const Icon(Icons.search_rounded),
-                            label: const Text('Найти услугу этой категории'),
+                            label: Text(context.l10n.findServiceInCategory),
                           ),
                         if ((analysis['required_skills'] as List?)?.isNotEmpty == true)
-                          Text('Навыки: ${(analysis['required_skills'] as List).join(', ')}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                          Text(context.l10n.skillsLabel((analysis['required_skills'] as List).join(', ')), style: const TextStyle(color: AppColors.muted, fontSize: 12)),
                         if ((analysis['safe_actions'] as List?)?.isNotEmpty == true) ...[
                           const SizedBox(height: 6),
-                          const Text('Безопасные действия:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                          Text(context.l10n.safeActions, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                           ...((analysis['safe_actions'] as List).map((e) => Text('• $e', style: const TextStyle(fontSize: 12, color: AppColors.muted)))),
                         ],
                         if ((analysis['disclaimer'] ?? '').toString().isNotEmpty)
@@ -118,13 +119,13 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       ],
                       if (providers.isNotEmpty) ...[
                         const SizedBox(height: 10),
-                        const Text('Подходящие специалисты:', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                        Text(context.l10n.matchingProsColon, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                         const SizedBox(height: 6),
                         ...providers.take(3).map((p) {
                           final m = (p as Map).cast<String, dynamic>();
                           return Card(margin: const EdgeInsets.only(bottom: 6), child: ListTile(
                             dense: true,
-                            title: Text(m['display_name'] ?? 'Специалист'),
+                            title: Text(m['display_name'] ?? context.l10n.roleProvider),
                             subtitle: Text('⭐ ${m['rating_avg'] ?? 0} • ${m['city'] ?? ''}'),
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () => context.push('/provider/${m['id']}'),
@@ -140,7 +141,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
           SafeArea(top: false, child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
             child: Row(children: [
-              Expanded(child: TextField(controller: _ctrl, decoration: const InputDecoration(hintText: 'Опишите проблему...'), minLines: 1, maxLines: 4)),
+              Expanded(child: TextField(controller: _ctrl, decoration: InputDecoration(hintText: context.l10n.describeProblemHint), minLines: 1, maxLines: 4)),
               const SizedBox(width: 8),
               IconButton.filled(onPressed: _loading ? null : _send, icon: const Icon(Icons.send_rounded)),
             ]),

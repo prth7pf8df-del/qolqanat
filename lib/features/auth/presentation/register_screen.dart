@@ -2,11 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../ds/tokens.dart';
 import '../../../core/network/api_client.dart';
 import '../data/auth_controller.dart';
+import '../../location/data/location_controller.dart';
+import '../../../l10n/l10n.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
-  const RegisterScreen({super.key});
+  const RegisterScreen({super.key, this.from, this.initialRole});
+
+  final String? from;
+
+  /// `provider` when opened from "I'm a pro".
+  final String? initialRole;
   @override
   ConsumerState<RegisterScreen> createState() => _RegisterScreenState();
 }
@@ -19,7 +27,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _phone = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
-  String _role = 'customer';
+  late String _role =
+      widget.initialRole == 'provider' ? 'provider' : 'customer';
   bool _obscure = true;
   String? _error;
 
@@ -52,6 +61,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             passwordConfirm: _confirm.text,
             role: _role,
           );
+      // The city chosen while browsing becomes the profile city.
+      final city = ref.read(locationControllerProvider).city;
+      try {
+        await ref
+            .read(authControllerProvider.notifier)
+            .updateProfile(city: city.apiName);
+      } catch (_) {}
     } catch (e) {
       if (mounted) setState(() => _error = friendlyApiError(e));
     }
@@ -70,7 +86,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget build(BuildContext context) {
     final loading = ref.watch(authControllerProvider).isLoading;
     return Scaffold(
-      appBar: AppBar(title: const Text('Регистрация')),
+      appBar: AppBar(title: Text(context.l10n.registration)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -79,14 +95,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Создайте аккаунт Qolqanat',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.4),
+                Text(
+                  context.l10n.registerTitle,
+                  style: QType.display.copyWith(color: AppColors.text),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Выберите роль: заказывать услуги или принимать заказы.',
-                  style: TextStyle(color: AppColors.muted, height: 1.4),
+                Text(
+                  context.l10n.registerSubtitle,
+                  style: QType.bodyL.copyWith(color: AppColors.muted),
                 ),
                 const SizedBox(height: 20),
                 if (_error != null)
@@ -103,16 +119,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       style: const TextStyle(color: AppColors.danger),
                     ),
                   ),
-                const Text(
-                  'Я хочу:',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                Text(
+                  context.l10n.registerIWant,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
                       child: _RoleCard(
-                        title: 'Заказывать услуги',
+                        title: context.l10n.registerRoleCustomer,
                         icon: Icons.search_rounded,
                         selected: _role == 'customer',
                         onTap: () => setState(() => _role = 'customer'),
@@ -121,7 +137,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _RoleCard(
-                        title: 'Предлагать услуги',
+                        title: context.l10n.registerRoleProvider,
                         icon: Icons.handyman_outlined,
                         selected: _role == 'provider',
                         onTap: () => setState(() => _role = 'provider'),
@@ -135,9 +151,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     Expanded(
                       child: TextFormField(
                         controller: _firstName,
-                        decoration: const InputDecoration(labelText: 'Имя'),
+                        decoration: InputDecoration(labelText: context.l10n.firstName),
                         validator: (v) => v == null || v.trim().isEmpty
-                            ? 'Введите имя'
+                            ? context.l10n.validationFirstName
                             : null,
                       ),
                     ),
@@ -145,9 +161,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     Expanded(
                       child: TextFormField(
                         controller: _lastName,
-                        decoration: const InputDecoration(labelText: 'Фамилия'),
+                        decoration: InputDecoration(labelText: context.l10n.lastName),
                         validator: (v) => v == null || v.trim().isEmpty
-                            ? 'Введите фамилию'
+                            ? context.l10n.validationLastName
                             : null,
                       ),
                     ),
@@ -166,22 +182,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           !RegExp(
                             r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
                           ).hasMatch(v.trim()))
-                      ? 'Введите корректный email'
+                      ? context.l10n.validationEmail
                       : null,
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _phone,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(
-                    labelText: 'Телефон',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.phone,
                     hintText: '+7 ...',
-                    prefixIcon: Icon(Icons.phone_outlined),
+                    prefixIcon: const Icon(Icons.phone_outlined),
                   ),
                   validator: (v) {
                     final digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
                     if (digits.length < 10 || digits.length > 15) {
-                      return 'Введите корректный номер телефона';
+                      return context.l10n.validationPhone;
                     }
                     return null;
                   },
@@ -191,7 +207,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   controller: _password,
                   obscureText: _obscure,
                   decoration: InputDecoration(
-                    labelText: 'Пароль',
+                    labelText: context.l10n.password,
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -203,18 +219,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                   ),
                   validator: (v) =>
-                      (v == null || v.length < 8) ? 'Минимум 8 символов' : null,
+                      (v == null || v.length < 8) ? context.l10n.validationPasswordMin8 : null,
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _confirm,
                   obscureText: _obscure,
-                  decoration: const InputDecoration(
-                    labelText: 'Повторите пароль',
-                    prefixIcon: Icon(Icons.lock_outline),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.passwordRepeat,
+                    prefixIcon: const Icon(Icons.lock_outline),
                   ),
                   validator: (v) =>
-                      v != _password.text ? 'Пароли не совпадают' : null,
+                      v != _password.text ? context.l10n.validationPasswordsMismatch : null,
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton(
@@ -228,27 +244,32 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text('Создать аккаунт'),
+                      : Text(context.l10n.createAccount),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   onPressed: loading ? null : _googleSignIn,
                   icon: const Icon(Icons.g_mobiledata_rounded, size: 24),
-                  label: Text(_googleLabel(Localizations.localeOf(context).languageCode)),
+                  label: Text(context.l10n.continueWithGoogle),
                 ),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      'Уже есть аккаунт? ',
-                      style: TextStyle(color: AppColors.muted),
+                    Text(
+                      context.l10n.haveAccount,
+                      style: const TextStyle(color: AppColors.muted),
                     ),
                     GestureDetector(
-                      onTap: () => context.go('/login'),
-                      child: const Text(
-                        'Войти',
-                        style: TextStyle(
+                      onTap: () => context.pushReplacement(
+                        Uri(
+                          path: '/login',
+                          queryParameters: {'from': ?widget.from},
+                        ).toString(),
+                      ),
+                      child: Text(
+                        context.l10n.signIn,
+                        style: const TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w700,
                         ),
@@ -264,12 +285,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     );
   }
 }
-
-String _googleLabel(String languageCode) => switch (languageCode) {
-  'kk' => 'Google арқылы кіру',
-  'en' => 'Continue with Google',
-  _ => 'Войти через Google',
-};
 
 class _RoleCard extends StatelessWidget {
   final String title;

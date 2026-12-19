@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/location/cities.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/choice_tile.dart';
+import '../../../l10n/l10n.dart';
 import '../data/location_controller.dart';
 
+/// City, precise location and search radius in one place. The city is
+/// always set; a device location or address narrows the search to a
+/// radius around that point.
 class AddressSelectScreen extends ConsumerStatefulWidget {
   const AddressSelectScreen({super.key});
 
   @override
-  ConsumerState<AddressSelectScreen> createState() => _AddressSelectScreenState();
+  ConsumerState<AddressSelectScreen> createState() =>
+      _AddressSelectScreenState();
 }
 
 class _AddressSelectScreenState extends ConsumerState<AddressSelectScreen> {
@@ -17,8 +25,9 @@ class _AddressSelectScreenState extends ConsumerState<AddressSelectScreen> {
   @override
   void initState() {
     super.initState();
-    final loc = ref.read(locationControllerProvider);
-    _addressCtrl = TextEditingController(text: loc.address);
+    _addressCtrl = TextEditingController(
+      text: ref.read(locationControllerProvider).address,
+    );
   }
 
   @override
@@ -27,97 +36,167 @@ class _AddressSelectScreenState extends ConsumerState<AddressSelectScreen> {
     super.dispose();
   }
 
+  Future<void> _useDeviceLocation() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    await ref.read(locationControllerProvider.notifier).useCurrentLocation();
+    final next = ref.read(locationControllerProvider);
+    if (!mounted) return;
+    if (next.issue == null && next.hasCoordinates) {
+      _addressCtrl.clear();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.locationFound)));
+    }
+  }
+
+  Future<void> _selectCity(City city) async {
+    _addressCtrl.clear();
+    await ref.read(locationControllerProvider.notifier).selectCity(city);
+  }
+
+  Future<void> _save() async {
+    final navigator = Navigator.of(context);
+    final loc = ref.read(locationControllerProvider);
+    await ref
+        .read(locationControllerProvider.notifier)
+        .setManualAddress(
+          address: _addressCtrl.text,
+          lat: loc.lat,
+          lng: loc.lng,
+        );
+    if (mounted) navigator.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final loc = ref.watch(locationControllerProvider);
     final ctrl = ref.read(locationControllerProvider.notifier);
+    final issue = loc.issueMessage(l10n);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Адрес и поиск рядом')),
+      appBar: AppBar(title: Text(l10n.locationScreenTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
-          const Text('Укажите адрес или определите местоположение, чтобы видеть подходящих специалистов рядом.', style: TextStyle(color: AppColors.muted, height: 1.45)),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _addressCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Адрес / ориентир',
-              hintText: 'Например: Кызылорда, Абай 10',
-              prefixIcon: Icon(Icons.place_outlined),
+          _Heading(l10n.settingsCity),
+          const SizedBox(height: 10),
+          for (final city in supportedCities) ...[
+            ChoiceTile(
+              title: city.localizedName(l10n),
+              leading: const Icon(
+                Icons.location_city_rounded,
+                color: AppColors.primary,
+              ),
+              selected: loc.city == city,
+              onTap: () => _selectCity(city),
             ),
+            const SizedBox(height: 8),
+          ],
+          const SizedBox(height: 16),
+          _Heading(l10n.locationPreciseTitle),
+          const SizedBox(height: 6),
+          Text(
+            l10n.locationPreciseHint,
+            style: const TextStyle(color: AppColors.muted, height: 1.45),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
-            onPressed: loc.loading ? null : () async {
-              await ctrl.useCurrentLocation();
-              final next = ref.read(locationControllerProvider);
-              if (next.error == null && mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Местоположение определено')));
-              }
-            },
+            onPressed: loc.loading ? null : _useDeviceLocation,
             icon: loc.loading
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : const Icon(Icons.my_location_rounded),
-            label: Text(loc.loading ? 'Определяем...' : 'Определить моё местоположение'),
+            label: Text(
+              loc.loading ? l10n.locationDetecting : l10n.locationDetect,
+            ),
           ),
-          if (loc.error != null) ...[
+          if (issue != null) ...[
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: AppColors.surfaceMuted, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
-              child: Text(loc.error!, style: const TextStyle(color: AppColors.inkSoft, height: 1.4)),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceMuted,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Text(
+                issue,
+                style: const TextStyle(color: AppColors.inkSoft, height: 1.4),
+              ),
+            ),
+          ],
+          if (loc.hasCoordinates) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.softGreen,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.place_rounded, color: AppColors.primary),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      loc.label(l10n),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      _addressCtrl.clear();
+                      ctrl.clearCoordinates();
+                    },
+                    child: Text(l10n.locationReset),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            _Heading(l10n.searchRadius),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final r in _radii)
+                  ChoiceChip(
+                    label: Text(l10n.radiusKm(r.toInt())),
+                    selected: loc.radiusKm == r,
+                    onSelected: (_) => ctrl.setRadius(r),
+                  ),
+              ],
             ),
           ],
           const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: AppColors.surfaceMuted, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Текущая точка', style: TextStyle(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 6),
-              Text(loc.hasCoordinates
-                  ? '${loc.label}\nКоординаты: ${loc.lat!.toStringAsFixed(5)}, ${loc.lng!.toStringAsFixed(5)}'
-                  : 'Координаты не выбраны. Поиск будет работать по городу/фильтрам без расстояния.'),
-              if (loc.hasCoordinates) ...[
-                const SizedBox(height: 8),
-                TextButton(onPressed: () => ctrl.clearCoordinates(), child: const Text('Сбросить координаты')),
-              ]
-            ]),
-          ),
-          const SizedBox(height: 20),
-          const Text('Радиус поиска', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _radii.map((r) {
-              final selected = loc.radiusKm == r;
-              return ChoiceChip(
-                label: Text('${r.toInt()} км'),
-                selected: selected,
-                onSelected: (_) => ctrl.setRadius(r),
-              );
-            }).toList(),
+          TextField(
+            controller: _addressCtrl,
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+              labelText: l10n.addressLandmark,
+              hintText: l10n.addressLandmarkHint,
+              prefixIcon: const Icon(Icons.edit_location_alt_outlined),
+            ),
           ),
           const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: () async {
-              await ctrl.setManualAddress(address: _addressCtrl.text, lat: loc.lat, lng: loc.lng);
-              if (mounted) Navigator.pop(context);
-            },
-            child: const Text('Сохранить'),
-          ),
-          const SizedBox(height: 10),
-          TextButton(
-            onPressed: () async {
-              await ctrl.setManualAddress(address: _addressCtrl.text, lat: loc.lat, lng: loc.lng);
-              if (mounted) Navigator.pop(context);
-            },
-            child: const Text('Сохранить адрес без координат'),
-          ),
+          ElevatedButton(onPressed: _save, child: Text(l10n.save)),
         ],
       ),
     );
   }
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+  );
 }

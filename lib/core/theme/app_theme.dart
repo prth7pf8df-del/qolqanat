@@ -1,220 +1,331 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/services.dart';
 
 import '../../ds/tokens.dart';
 
-/// Legacy colour names used by existing screens, mapped onto the new
-/// design tokens (lib/ds/tokens.dart). New code should use QColors directly.
+/// Colour names used across screens, mapped onto the v2 tokens
+/// (lib/ds/tokens.dart). New code can use either.
 class AppColors {
   static const _t = QColors.light;
-  static const primary = Color(0xFF0E5A4E);
-  static const primaryDark = Color(0xFF0A4A40);
-  static const secondary = Color(0xFF0E5A4E);
-  static const softGreen = Color(0xFFDDEFE9);
-  static const mint = Color(0xFFDDEFE9);
+  static const forest = Color(0xFF123D2B);
+  static const primary = Color(0xFF176B45);
+  static const primaryDark = Color(0xFF0F5637);
+  static const secondary = Color(0xFF176B45);
+  static const accentGreen = Color(0xFF43A879);
+  static const softGreen = Color(0xFFEAF3ED);
+  static const mint = Color(0xFFEAF3ED);
 
-  static const bg = Color(0xFFFAF8F4);
+  static const bg = Color(0xFFF7F8F5);
   static const surface = Color(0xFFFFFFFF);
-  static const surfaceMuted = Color(0xFFF2EFE8);
-  static const canvas = Color(0xFFFAF8F4);
+  static const surfaceMuted = Color(0xFFEFF2EE);
+  static const canvas = Color(0xFFF7F8F5);
 
-  static const text = Color(0xFF14201D);
-  static const muted = Color(0xFF56625E);
-  static const inkSoft = Color(0xFF56625E);
+  static const text = Color(0xFF202923);
+  static const muted = Color(0xFF5F6B64);
+  static const inkSoft = Color(0xFF4A564F);
+  static const subtle = Color(0xFF97A29B);
 
-  static const border = Color(0xFFE3DED4);
-  static const danger = Color(0xFFB3261E);
-  static const success = Color(0xFF1E7A46);
-  // Legacy screens use accent for icons and text, so it maps to brand teal.
-  // Saffron (QColors.accent) is reserved for the one primary action.
-  static const accent = Color(0xFF0E5A4E);
-  static const warning = Color(0xFFA15C00);
+  static const border = Color(0xFFE2E7E1);
+  static const danger = Color(0xFFC2412D);
+  static const success = Color(0xFF1F8A55);
+  static const star = Color(0xFFF2A93B);
+
+  /// Icons and links in older screens; kept on brand green.
+  static const accent = Color(0xFF176B45);
+  static const warning = Color(0xFFA86A12);
 
   static Color get brandTint => _t.brandTint;
 }
 
 class AppTheme {
+  static const _f = QType.family;
+
   static ThemeData get light {
+    const c = QColors.light;
     final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
+      seedColor: c.brand,
       brightness: Brightness.light,
-      primary: AppColors.primary,
-      secondary: AppColors.secondary,
-      surface: AppColors.surface,
-      error: AppColors.danger,
+    ).copyWith(
+      primary: c.brand,
+      onPrimary: c.onBrand,
+      primaryContainer: c.brandTint,
+      onPrimaryContainer: c.forest,
+      secondary: c.accent,
+      secondaryContainer: c.brandTint,
+      onSecondaryContainer: c.forest,
+      surface: c.surface0,
+      onSurface: c.ink,
+      onSurfaceVariant: c.inkMuted,
+      surfaceContainerLowest: c.surface0,
+      surfaceContainerLow: c.surface50,
+      surfaceContainer: c.surface100,
+      surfaceContainerHigh: c.surface100,
+      surfaceContainerHighest: c.surface100,
+      outline: c.line,
+      outlineVariant: c.line,
+      error: c.danger,
     );
-    final outline = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: AppColors.border),
+    final field = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(QRadius.md),
+      borderSide: BorderSide(color: c.line),
     );
+    const buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(QRadius.md)),
+    );
+    const buttonText = TextStyle(
+      fontFamily: _f,
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.1,
+    );
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: AppColors.bg,
-      textTheme: const TextTheme(
-        headlineLarge: TextStyle(
-          fontSize: 30,
-          height: 1.15,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.8,
-          color: AppColors.text,
-        ),
-        headlineMedium: TextStyle(
-          fontSize: 24,
-          height: 1.2,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.4,
-          color: AppColors.text,
-        ),
-        titleLarge: TextStyle(
-          fontSize: 20,
-          height: 1.25,
-          fontWeight: FontWeight.w700,
-          color: AppColors.text,
-        ),
-        titleMedium: TextStyle(
-          fontSize: 16,
-          height: 1.3,
-          fontWeight: FontWeight.w600,
-          color: AppColors.text,
-        ),
-        bodyLarge: TextStyle(fontSize: 16, height: 1.45, color: AppColors.text),
-        bodyMedium: TextStyle(fontSize: 14, height: 1.45, color: AppColors.text),
-        bodySmall: TextStyle(
-          fontSize: 12,
-          height: 1.35,
-          color: AppColors.muted,
-        ),
-      ),
-      fontFamily: QType.family,
+      fontFamily: _f,
+      scaffoldBackgroundColor: c.surface50,
+      splashFactory: InkSparkle.splashFactory,
       visualDensity: VisualDensity.standard,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.bg,
-        foregroundColor: AppColors.text,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      textTheme: TextTheme(
+        displaySmall: QType.hero.copyWith(color: c.ink),
+        headlineLarge: QType.display.copyWith(color: c.ink),
+        headlineMedium: QType.titleL.copyWith(color: c.ink),
+        headlineSmall: QType.titleL.copyWith(color: c.ink),
+        titleLarge: QType.titleM.copyWith(color: c.ink),
+        titleMedium: QType.titleS.copyWith(color: c.ink),
+        titleSmall: QType.label.copyWith(color: c.ink),
+        bodyLarge: QType.bodyL.copyWith(color: c.ink),
+        bodyMedium: QType.body.copyWith(color: c.ink),
+        bodySmall: QType.caption.copyWith(color: c.inkMuted),
+        labelLarge: QType.label.copyWith(color: c.ink),
+        labelMedium: QType.caption.copyWith(color: c.ink),
+        labelSmall: QType.overline.copyWith(color: c.inkMuted),
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: c.surface50,
+        foregroundColor: c.ink,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        scrolledUnderElevation: 0,
+        scrolledUnderElevation: 0.6,
+        shadowColor: c.line,
         centerTitle: false,
-        titleTextStyle: TextStyle(
-          color: AppColors.text,
-          fontSize: 20,
+        titleSpacing: QSpace.page,
+        systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(
+          statusBarColor: Colors.transparent,
+        ),
+        titleTextStyle: QType.titleM.copyWith(
+          color: c.ink,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.3,
         ),
       ),
+      iconTheme: IconThemeData(color: c.ink, size: 22),
+      dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
       cardTheme: CardThemeData(
-        color: AppColors.surface,
+        color: c.surface0,
         elevation: 0,
         margin: EdgeInsets.zero,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.border),
+          borderRadius: BorderRadius.circular(QRadius.lg),
+          side: BorderSide(color: c.line),
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: c.inkMuted,
+        titleTextStyle: QType.titleS.copyWith(color: c.ink),
+        subtitleTextStyle: QType.body.copyWith(color: c.inkMuted),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(QRadius.md),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surfaceMuted,
+        fillColor: c.surface0,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 16,
         ),
-        border: outline,
-        enabledBorder: outline.copyWith(borderSide: const BorderSide(color: AppColors.border)),
-        focusedBorder: outline.copyWith(
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+        border: field,
+        enabledBorder: field,
+        focusedBorder: field.copyWith(
+          borderSide: BorderSide(color: c.brand, width: 1.6),
         ),
-        errorBorder: outline.copyWith(
-          borderSide: const BorderSide(color: AppColors.danger),
+        errorBorder: field.copyWith(borderSide: BorderSide(color: c.danger)),
+        focusedErrorBorder: field.copyWith(
+          borderSide: BorderSide(color: c.danger, width: 1.6),
         ),
-        focusedErrorBorder: outline.copyWith(
-          borderSide: const BorderSide(color: AppColors.danger, width: 1.4),
-        ),
-        labelStyle: const TextStyle(color: AppColors.muted),
-        hintStyle: const TextStyle(color: AppColors.muted, fontSize: 14),
+        labelStyle: QType.body.copyWith(color: c.inkMuted),
+        floatingLabelStyle: QType.caption.copyWith(color: c.brand),
+        hintStyle: QType.body.copyWith(color: c.inkSubtle),
+        prefixIconColor: c.inkMuted,
+        suffixIconColor: c.inkMuted,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(52),
+          backgroundColor: c.brand,
+          foregroundColor: c.onBrand,
+          disabledBackgroundColor: c.surface100,
+          disabledForegroundColor: c.inkSubtle,
           elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          shadowColor: Colors.transparent,
+          minimumSize: const Size.fromHeight(54),
+          shape: buttonShape,
+          textStyle: buttonText,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          backgroundColor: c.brand,
+          foregroundColor: c.onBrand,
+          disabledBackgroundColor: c.surface100,
+          disabledForegroundColor: c.inkSubtle,
+          minimumSize: const Size(64, 52),
+          shape: buttonShape,
+          textStyle: buttonText,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
-          minimumSize: const Size.fromHeight(52),
-          side: const BorderSide(color: AppColors.border),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          foregroundColor: c.ink,
+          backgroundColor: c.surface0,
+          side: BorderSide(color: c.line),
+          minimumSize: const Size(64, 52),
+          shape: buttonShape,
+          textStyle: buttonText,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary,
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          foregroundColor: c.brand,
+          minimumSize: const Size(48, 44),
+          textStyle: buttonText.copyWith(fontSize: 14),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          foregroundColor: c.ink,
+          minimumSize: const Size(44, 44),
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: AppColors.surface,
-        selectedColor: AppColors.softGreen,
-        side: const BorderSide(color: AppColors.border),
-        labelStyle: const TextStyle(color: AppColors.text, fontSize: 13),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        backgroundColor: c.surface0,
+        selectedColor: c.forest,
+        disabledColor: c.surface100,
+        side: BorderSide(color: c.line),
+        labelStyle: QType.label.copyWith(color: c.ink),
+        secondaryLabelStyle: QType.label.copyWith(color: c.onBrand),
+        checkmarkColor: c.onBrand,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        shape: const StadiumBorder(),
+        showCheckmark: false,
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          selectedBackgroundColor: c.forest,
+          selectedForegroundColor: c.onBrand,
+          side: BorderSide(color: c.line),
+          textStyle: QType.label,
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.onBrand : c.surface0,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.brand : c.line,
+        ),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.brand : c.inkSubtle,
+        ),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.brand : null,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: c.brand,
+        linearTrackColor: c.brandTint,
+        circularTrackColor: Colors.transparent,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: AppColors.surface,
+        backgroundColor: c.surface0,
+        indicatorColor: c.brandTint,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: AppColors.softGreen,
-        height: 68,
-        elevation: 0,
-        iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
-          color: states.contains(WidgetState.selected) ? AppColors.primary : AppColors.muted,
-          size: 24,
-        )),
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => TextStyle(
-            fontSize: 11,
-            fontWeight: states.contains(WidgetState.selected)
+          (s) => QType.caption.copyWith(
+            color: s.contains(WidgetState.selected) ? c.brand : c.inkMuted,
+            fontWeight: s.contains(WidgetState.selected)
                 ? FontWeight.w700
                 : FontWeight.w500,
-            color: states.contains(WidgetState.selected)
-                ? AppColors.primary
-                : AppColors.muted,
           ),
         ),
       ),
-      tabBarTheme: const TabBarThemeData(
-        labelColor: AppColors.primary,
-        unselectedLabelColor: AppColors.muted,
-        indicatorColor: AppColors.primary,
-        dividerColor: AppColors.border,
+      tabBarTheme: TabBarThemeData(
+        labelColor: c.onBrand,
+        unselectedLabelColor: c.inkMuted,
+        labelStyle: QType.label,
+        unselectedLabelStyle: QType.label,
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: Colors.transparent,
+        tabAlignment: TabAlignment.start,
+        labelPadding: const EdgeInsets.symmetric(horizontal: 16),
+        indicator: BoxDecoration(
+          color: c.forest,
+          borderRadius: BorderRadius.circular(QRadius.pill),
+        ),
+        overlayColor: WidgetStateProperty.all(Colors.transparent),
       ),
-      dividerColor: AppColors.border,
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: c.forest,
+        contentTextStyle: QType.body.copyWith(color: c.onBrand),
+        actionTextColor: c.accent,
+        insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(QRadius.md),
+        ),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppColors.surface,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.surface50,
         surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        dragHandleColor: c.line,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(QRadius.xl)),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: c.surface0,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(QRadius.lg),
+        ),
+        titleTextStyle: QType.titleM.copyWith(color: c.ink),
+        contentTextStyle: QType.body.copyWith(color: c.inkMuted),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: c.surface0,
+        surfaceTintColor: Colors.transparent,
+        headerBackgroundColor: c.forest,
+        headerForegroundColor: c.onBrand,
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
       ),
     );
   }
 
+  /// Dark mode is not designed yet; the app stays light.
   static ThemeData get dark => light;
 }

@@ -4,6 +4,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../data/home_repository.dart';
+import '../../../l10n/l10n.dart';
 
 class MyHomeScreen extends ConsumerWidget {
   const MyHomeScreen({super.key});
@@ -12,18 +13,18 @@ class MyHomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final propsAsync = ref.watch(propertiesProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Мой дом')),
+      appBar: AppBar(title: Text(context.l10n.profileMyHome)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _createProperty(context, ref),
         icon: const Icon(Icons.add),
-        label: const Text('Объект'),
+        label: Text(context.l10n.property),
       ),
       body: propsAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(message: friendlyApiError(e), onRetry: () => ref.invalidate(propertiesProvider)),
         data: (items) {
           if (items.isEmpty) {
-            return const EmptyView(icon: Icons.home_work_outlined, title: 'Нет объектов', subtitle: 'Добавьте квартиру или дом, чтобы вести паспорт жилья, технику и напоминания.');
+            return EmptyView(icon: Icons.home_work_outlined, title: context.l10n.noProperties, subtitle: context.l10n.noPropertiesHint);
           }
           return RefreshIndicator(
             onRefresh: () async { ref.invalidate(propertiesProvider); },
@@ -42,21 +43,22 @@ class MyHomeScreen extends ConsumerWidget {
     final name = TextEditingController();
     final address = TextEditingController();
     final area = TextEditingController();
+    final defaultName = context.l10n.profileMyHome;
     final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text('Новый объект'),
+      title: Text(context.l10n.newProperty),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextField(controller: name, decoration: const InputDecoration(labelText: 'Название (напр. Моя квартира)')),
+        TextField(controller: name, decoration: InputDecoration(labelText: context.l10n.propertyNameHint)),
         const SizedBox(height: 10),
-        TextField(controller: address, decoration: const InputDecoration(labelText: 'Адрес')),
+        TextField(controller: address, decoration: InputDecoration(labelText: context.l10n.address)),
         const SizedBox(height: 10),
-        TextField(controller: area, decoration: const InputDecoration(labelText: 'Площадь, м²'), keyboardType: TextInputType.number),
+        TextField(controller: area, decoration: InputDecoration(labelText: context.l10n.areaSqmComma), keyboardType: TextInputType.number),
       ]),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx,false), child: const Text('Отмена')), ElevatedButton(onPressed: () => Navigator.pop(ctx,true), child: const Text('Сохранить'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx,false), child: Text(context.l10n.cancel)), ElevatedButton(onPressed: () => Navigator.pop(ctx,true), child: Text(context.l10n.save))],
     ));
     if (ok != true) return;
     try {
       await ref.read(homeRepositoryProvider).createProperty({
-        'name': name.text.trim().isEmpty ? 'Мой дом' : name.text.trim(),
+        'name': name.text.trim().isEmpty ? defaultName : name.text.trim(),
         'address': address.text.trim(),
         'property_type': 'apartment',
         if (area.text.trim().isNotEmpty) 'area_sqm': double.tryParse(area.text.trim()),
@@ -86,7 +88,7 @@ class _PropertyCard extends ConsumerWidget {
           Row(children: [
             const Icon(Icons.home_rounded, color: AppColors.primary),
             const SizedBox(width: 8),
-            Expanded(child: Text(p['name'] ?? 'Объект', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
+            Expanded(child: Text(p['name'] ?? context.l10n.property, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
           ]),
           if (propertyPhoto.isNotEmpty) ...[
             const SizedBox(height: 10),
@@ -106,28 +108,28 @@ class _PropertyCard extends ConsumerWidget {
             const SizedBox(height: 8),
             Text(
               [
-                if (p['area_sqm'] != null) '${p['area_sqm']} м²',
-                if (p['rooms'] != null) '${p['rooms']} комн.',
-                if (p['construction_year'] != null) 'Год постройки: ${p['construction_year']}',
+                if (p['area_sqm'] != null) context.l10n.areaValue('${p['area_sqm']}'),
+                if (p['rooms'] != null) context.l10n.roomsValue('${p['rooms']}'),
+                if (p['construction_year'] != null) context.l10n.builtYear('${p['construction_year']}'),
               ].join(' · '),
               style: const TextStyle(color: AppColors.muted),
             ),
           ],
           const SizedBox(height: 10),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            _pill('${equipment.length} техники'),
-            _pill('${records.length} записей'),
-            _pill('${reminders.length} напоминаний'),
+            _pill(context.l10n.equipmentCount(equipment.length)),
+            _pill(context.l10n.recordsCount(records.length)),
+            _pill(context.l10n.remindersCount(reminders.length)),
           ]),
           const SizedBox(height: 10),
           Wrap(spacing: 8, children: [
-            OutlinedButton.icon(onPressed: () => _addEquipment(context, ref, p['id'] as int), icon: const Icon(Icons.add), label: const Text('Техника')),
-            OutlinedButton.icon(onPressed: () => _addReminder(context, ref, p['id'] as int), icon: const Icon(Icons.alarm_add), label: const Text('Напоминание')),
-            OutlinedButton.icon(onPressed: () => _addRecord(context, ref, p['id'] as int), icon: const Icon(Icons.build_outlined), label: const Text('Запись')),
+            OutlinedButton.icon(onPressed: () => _addEquipment(context, ref, p['id'] as int), icon: const Icon(Icons.add), label: Text(context.l10n.equipment)),
+            OutlinedButton.icon(onPressed: () => _addReminder(context, ref, p['id'] as int), icon: const Icon(Icons.alarm_add), label: Text(context.l10n.reminder)),
+            OutlinedButton.icon(onPressed: () => _addRecord(context, ref, p['id'] as int), icon: const Icon(Icons.build_outlined), label: Text(context.l10n.record)),
           ]),
           if (equipment.isNotEmpty) ...[
             const SizedBox(height: 14),
-            const Text('Техника и гарантии', style: TextStyle(fontWeight: FontWeight.w700)),
+            Text(context.l10n.equipmentAndWarranty, style: const TextStyle(fontWeight: FontWeight.w700)),
             ...equipment.map((item) {
               final m = (item as Map).cast<String, dynamic>();
               final brand = [m['brand'], m['model']]
@@ -137,7 +139,7 @@ class _PropertyCard extends ConsumerWidget {
               final photo = (m['photo'] ?? '').toString();
               final subtitleParts = [
                 if (brand.isNotEmpty) brand,
-                if (warranty.isNotEmpty) 'Гарантия до $warranty',
+                if (warranty.isNotEmpty) context.l10n.warrantyUntil(warranty),
               ];
               return ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -148,16 +150,16 @@ class _PropertyCard extends ConsumerWidget {
                         child: Image.network(photo, width: 48, height: 48, fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => const Icon(Icons.kitchen_outlined, color: AppColors.primary)),
                       ),
-                title: Text(m['name']?.toString() ?? 'Техника'),
+                title: Text(m['name']?.toString() ?? context.l10n.equipment),
                 subtitle: Text(subtitleParts.isEmpty
-                    ? 'Гарантия не указана'
+                    ? context.l10n.warrantyNotSpecified
                     : subtitleParts.join(' · ')),
               );
             }),
           ],
           if (records.isNotEmpty) ...[
             const SizedBox(height: 14),
-            const Text('История обслуживания', style: TextStyle(fontWeight: FontWeight.w700)),
+            Text(context.l10n.maintenanceHistory, style: const TextStyle(fontWeight: FontWeight.w700)),
             ...records.map((record) {
               final m = (record as Map).cast<String, dynamic>();
               final cost = m['cost'] == null ? '' : formatPrice(m['cost']);
@@ -165,7 +167,7 @@ class _PropertyCard extends ConsumerWidget {
               return ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.build_outlined, color: AppColors.primary),
-                title: Text(m['title']?.toString() ?? 'Обслуживание'),
+                title: Text(m['title']?.toString() ?? context.l10n.maintenance),
                 subtitle: Text([date, cost].where((value) => value.isNotEmpty).join(' · ')),
                 isThreeLine: (m['description'] ?? '').toString().isNotEmpty,
                 dense: true,
@@ -174,10 +176,10 @@ class _PropertyCard extends ConsumerWidget {
           ],
           if (reminders.isNotEmpty) ...[
             const SizedBox(height: 10),
-            const Text('Ближайшие напоминания', style: TextStyle(fontWeight: FontWeight.w600)),
+            Text(context.l10n.upcomingReminders, style: const TextStyle(fontWeight: FontWeight.w600)),
             ...reminders.take(3).map((r) {
               final m = (r as Map).cast<String, dynamic>();
-              return ListTile(contentPadding: EdgeInsets.zero, dense: true, leading: Icon(Icons.notifications_active_outlined, color: m['status'] == 'done' ? AppColors.muted : AppColors.accent), title: Text(m['title'] ?? ''), subtitle: Text('Срок: ${m['due_date'] ?? ''}'));
+              return ListTile(contentPadding: EdgeInsets.zero, dense: true, leading: Icon(Icons.notifications_active_outlined, color: m['status'] == 'done' ? AppColors.muted : AppColors.accent), title: Text(m['title'] ?? ''), subtitle: Text(context.l10n.dueDate('${m['due_date'] ?? ''}')));
             }),
           ],
         ]),
@@ -190,13 +192,13 @@ class _PropertyCard extends ConsumerWidget {
   Future<void> _addEquipment(BuildContext context, WidgetRef ref, int propertyId) async {
     final name = TextEditingController(); final brand = TextEditingController();
     final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text('Добавить технику'),
+      title: Text(context.l10n.addEquipment),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextField(controller: name, decoration: const InputDecoration(labelText: 'Название (напр. Кондиционер)')),
+        TextField(controller: name, decoration: InputDecoration(labelText: context.l10n.equipmentNameHint)),
         const SizedBox(height: 10),
-        TextField(controller: brand, decoration: const InputDecoration(labelText: 'Бренд/модель')),
+        TextField(controller: brand, decoration: InputDecoration(labelText: context.l10n.brandModel)),
       ]),
-      actions: [TextButton(onPressed: ()=>Navigator.pop(ctx,false), child: const Text('Отмена')), ElevatedButton(onPressed: ()=>Navigator.pop(ctx,true), child: const Text('Сохранить'))],
+      actions: [TextButton(onPressed: ()=>Navigator.pop(ctx,false), child: Text(context.l10n.cancel)), ElevatedButton(onPressed: ()=>Navigator.pop(ctx,true), child: Text(context.l10n.save))],
     ));
     if (ok != true) return;
     try { await ref.read(homeRepositoryProvider).createEquipment({'property': propertyId, 'name': name.text.trim(), 'brand': brand.text.trim()}); ref.invalidate(propertiesProvider); } catch (e) { if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyApiError(e)))); }
@@ -206,13 +208,13 @@ class _PropertyCard extends ConsumerWidget {
     final title = TextEditingController();
     DateTime date = DateTime.now().add(const Duration(days: 30));
     final ok = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, setS) => AlertDialog(
-      title: const Text('Напоминание'),
+      title: Text(context.l10n.reminder),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextField(controller: title, decoration: const InputDecoration(labelText: 'Что сделать')),
+        TextField(controller: title, decoration: InputDecoration(labelText: context.l10n.whatToDo)),
         const SizedBox(height: 10),
-        OutlinedButton(onPressed: () async { final picked = await showDatePicker(context: ctx, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 3650)), initialDate: date); if (picked!=null) setS(()=>date=picked); }, child: Text('Срок: ${date.year}-${date.month.toString().padLeft(2,'0')}-${date.day.toString().padLeft(2,'0')}')),
+        OutlinedButton(onPressed: () async { final picked = await showDatePicker(context: ctx, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 3650)), initialDate: date); if (picked!=null) setS(()=>date=picked); }, child: Text(context.l10n.dueDate('${date.year}-${date.month.toString().padLeft(2,'0')}-${date.day.toString().padLeft(2,'0')}'))),
       ]),
-      actions: [TextButton(onPressed: ()=>Navigator.pop(ctx,false), child: const Text('Отмена')), ElevatedButton(onPressed: ()=>Navigator.pop(ctx,true), child: const Text('Сохранить'))],
+      actions: [TextButton(onPressed: ()=>Navigator.pop(ctx,false), child: Text(context.l10n.cancel)), ElevatedButton(onPressed: ()=>Navigator.pop(ctx,true), child: Text(context.l10n.save))],
     )));
     if (ok != true) return;
     try { await ref.read(homeRepositoryProvider).createReminder({'property': propertyId, 'title': title.text.trim(), 'due_date': '${date.year}-${date.month.toString().padLeft(2,'0')}-${date.day.toString().padLeft(2,'0')}'}); ref.invalidate(propertiesProvider); } catch (e) { if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyApiError(e)))); }
@@ -221,13 +223,13 @@ class _PropertyCard extends ConsumerWidget {
   Future<void> _addRecord(BuildContext context, WidgetRef ref, int propertyId) async {
     final title = TextEditingController(); final desc = TextEditingController();
     final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text('Запись обслуживания'),
+      title: Text(context.l10n.maintenanceRecord),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextField(controller: title, decoration: const InputDecoration(labelText: 'Работа (напр. Чистка кондиционера)')),
+        TextField(controller: title, decoration: InputDecoration(labelText: context.l10n.maintenanceWorkHint)),
         const SizedBox(height: 10),
-        TextField(controller: desc, decoration: const InputDecoration(labelText: 'Описание')),
+        TextField(controller: desc, decoration: InputDecoration(labelText: context.l10n.description)),
       ]),
-      actions: [TextButton(onPressed: ()=>Navigator.pop(ctx,false), child: const Text('Отмена')), ElevatedButton(onPressed: ()=>Navigator.pop(ctx,true), child: const Text('Сохранить'))],
+      actions: [TextButton(onPressed: ()=>Navigator.pop(ctx,false), child: Text(context.l10n.cancel)), ElevatedButton(onPressed: ()=>Navigator.pop(ctx,true), child: Text(context.l10n.save))],
     ));
     if (ok != true) return;
     try { await ref.read(homeRepositoryProvider).createMaintenanceRecord({'property': propertyId, 'title': title.text.trim(), 'description': desc.text.trim(), 'service_category': 'home'}); ref.invalidate(propertiesProvider); } catch (e) { if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyApiError(e)))); }

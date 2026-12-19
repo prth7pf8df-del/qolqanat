@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
 import '../../auth/data/auth_controller.dart';
+import '../../location/data/location_controller.dart';
+import '../../../l10n/l10n.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -26,7 +28,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _last = TextEditingController(text: u?.lastName ?? '');
     _phone = TextEditingController(text: u?.phone ?? '');
     _city = TextEditingController(
-      text: u?.customerProfile?.city ?? 'Кызылорда',
+      text: u?.customerProfile?.city ?? ref.read(locationControllerProvider).city.apiName,
     );
     _address = TextEditingController(
       text: u?.customerProfile?.defaultAddress ?? '',
@@ -58,7 +60,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Профиль сохранён')));
+        ).showSnackBar(SnackBar(content: Text(context.l10n.profileSaved)));
         context.pop();
       }
     } catch (e) {
@@ -74,34 +76,34 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Редактировать профиль')),
+      appBar: AppBar(title: Text(context.l10n.editProfile)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           TextField(
             controller: _first,
-            decoration: const InputDecoration(labelText: 'Имя'),
+            decoration: InputDecoration(labelText: context.l10n.firstName),
           ),
           const SizedBox(height: 14),
           TextField(
             controller: _last,
-            decoration: const InputDecoration(labelText: 'Фамилия'),
+            decoration: InputDecoration(labelText: context.l10n.lastName),
           ),
           const SizedBox(height: 14),
           TextField(
             controller: _phone,
-            decoration: const InputDecoration(labelText: 'Телефон'),
+            decoration: InputDecoration(labelText: context.l10n.phone),
             keyboardType: TextInputType.phone,
           ),
           const SizedBox(height: 14),
           TextField(
             controller: _city,
-            decoration: const InputDecoration(labelText: 'Город'),
+            decoration: InputDecoration(labelText: context.l10n.settingsCity),
           ),
           const SizedBox(height: 14),
           TextField(
             controller: _address,
-            decoration: const InputDecoration(labelText: 'Адрес по умолчанию'),
+            decoration: InputDecoration(labelText: context.l10n.defaultAddress),
           ),
           const SizedBox(height: 24),
           ElevatedButton(
@@ -115,7 +117,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       color: Colors.white,
                     ),
                   )
-                : const Text('Сохранить'),
+                : Text(context.l10n.save),
           ),
         ],
       ),
