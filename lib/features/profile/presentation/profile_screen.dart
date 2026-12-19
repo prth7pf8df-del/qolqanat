@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -134,6 +135,25 @@ class ProfileScreen extends ConsumerWidget {
           QCard(
             padding: EdgeInsets.zero,
             child: _Row(icon: LucideIcons.logOut, title: l10n.logout, danger: true, onTap: logout),
+          ),
+          const SizedBox(height: 8),
+          Center(
+            child: TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: _c.danger),
+              icon: const Icon(LucideIcons.trash2, size: 18),
+              label: Text(l10n.deleteAccount),
+              onPressed: () async {
+                final deleted = await showDialog<bool>(
+                  context: context,
+                  builder: (_) => _DeleteAccountDialog(hasPassword: user.hasPassword),
+                );
+                if (deleted == true && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.deleteAccountDone)));
+                  ref.read(shellTabProvider.notifier).state = 0;
+                  context.go('/home');
+                }
+              },
+            ),
           ),
         ],
       ),
@@ -305,6 +325,105 @@ class _Row extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Asks for the password (or an explicit tick for Google-only accounts)
+/// and deletes the account. Pops true once the server has deleted it.
+class _DeleteAccountDialog extends ConsumerStatefulWidget {
+  const _DeleteAccountDialog({required this.hasPassword});
+  final bool hasPassword;
+
+  @override
+  ConsumerState<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
+  final _password = TextEditingController();
+  bool _confirmed = false;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  bool get _canDelete =>
+      !_busy && (widget.hasPassword ? _password.text.isNotEmpty : _confirmed);
+
+  Future<void> _delete() async {
+    final l10n = context.l10n;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(authControllerProvider.notifier)
+          .deleteAccount(password: widget.hasPassword ? _password.text : null);
+      if (mounted) Navigator.pop(context, true);
+    } on DioException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = e.response?.statusCode == 400 ? l10n.deleteAccountWrongPassword : l10n.errorGeneric;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = l10n.errorGeneric;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.deleteAccountTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.deleteAccountBody),
+            const SizedBox(height: 16),
+            if (widget.hasPassword)
+              TextField(
+                controller: _password,
+                obscureText: true,
+                autofocus: true,
+                enabled: !_busy,
+                onChanged: (_) => setState(() => _error = null),
+                decoration: InputDecoration(labelText: l10n.deleteAccountPassword, errorText: _error),
+              )
+            else ...[
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: _confirmed,
+                onChanged: _busy ? null : (v) => setState(() => _confirmed = v ?? false),
+                title: Text(l10n.deleteAccountConfirm),
+              ),
+              if (_error != null) Text(_error!, style: TextStyle(color: _c.danger)),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: _busy ? null : () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: _c.danger),
+          onPressed: _canDelete ? _delete : null,
+          child: _busy
+              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : Text(l10n.deleteAccount),
+        ),
+      ],
     );
   }
 }

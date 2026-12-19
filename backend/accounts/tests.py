@@ -329,3 +329,50 @@ class PublicProviderPrivacyTests(APITestCase):
         next_link = res.data.get('next')
         if next_link:
             self.assertTrue(next_link.startswith('https://'))
+
+
+class DeleteAccountTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email='del@example.com', username='del', password='StrongPass123!',
+            first_name='Del', last_name='User', phone='+77000000009',
+        )
+        self.client.force_authenticate(self.user)
+
+    def test_wrong_password_keeps_account(self):
+        response = self.client.delete('/api/auth/me/', {'password': 'nope'}, format='json')
+        self.assertEqual(response.status_code, 400)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.is_active)
+        self.assertEqual(self.user.email, 'del@example.com')
+
+    def test_delete_anonymises_and_hides_provider(self):
+        profile = ProviderProfile.objects.create(
+            user=self.user, display_name='Del Pro', address='ул. 1', latitude=44.8, longitude=65.5,
+        )
+        self.user.is_provider = True
+        self.user.save()
+        response = self.client.delete('/api/auth/me/', {'password': 'StrongPass123!'}, format='json')
+        self.assertEqual(response.status_code, 204)
+        self.user.refresh_from_db()
+        profile.refresh_from_db()
+        self.assertFalse(self.user.is_active)
+        self.assertFalse(self.user.is_provider)
+        self.assertFalse(self.user.has_usable_password())
+        self.assertNotIn('del@example.com', self.user.email)
+        self.assertEqual(self.user.phone, '')
+        self.assertFalse(profile.is_available)
+        self.assertIsNone(profile.latitude)
+        self.assertEqual(profile.address, '')
+        self.client.force_authenticate(None)
+        login = self.client.post('/api/auth/login/', {'email': 'del@example.com', 'password': 'StrongPass123!'}, format='json')
+        self.assertNotEqual(login.status_code, 200)
+
+    def test_google_only_account_needs_confirm(self):
+        self.user.set_unusable_password()
+        self.user.google_sub = 'g-123'
+        self.user.save()
+        self.assertEqual(self.client.delete('/api/auth/me/', {}, format='json').status_code, 400)
+        self.assertEqual(self.client.delete('/api/auth/me/', {'confirm': True}, format='json').status_code, 204)
+        self.user.refresh_from_db()
+        self.assertIsNone(self.user.google_sub)

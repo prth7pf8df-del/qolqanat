@@ -369,6 +369,29 @@ class AppLocalizationsRu extends AppLocalizations {
   String get delete => 'Удалить';
 
   @override
+  String get deleteAccount => 'Удалить аккаунт';
+
+  @override
+  String get deleteAccountBody =>
+      'Профиль, адреса, история AI и уведомления будут удалены, профиль специалиста скрыт. Заказы и переписка останутся у второй стороны без вашего имени и телефона. Отменить это нельзя.';
+
+  @override
+  String get deleteAccountConfirm =>
+      'Я понимаю, что аккаунт нельзя будет восстановить';
+
+  @override
+  String get deleteAccountDone => 'Аккаунт удалён';
+
+  @override
+  String get deleteAccountPassword => 'Введите пароль для подтверждения';
+
+  @override
+  String get deleteAccountTitle => 'Удалить аккаунт навсегда?';
+
+  @override
+  String get deleteAccountWrongPassword => 'Неверный пароль';
+
+  @override
   String get deleteOfferConfirm => 'Удалить предложение?';
 
   @override

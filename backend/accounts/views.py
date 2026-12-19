@@ -211,6 +211,23 @@ class MeView(APIView):
             cp.save()
         return Response(UserSerializer(user, context={'request': request}).data)
 
+    def delete(self, request):
+        """Delete the account.
+
+        Personal data only the user owns is deleted. Orders, chats and
+        reviews stay for the other party, but the account behind them is
+        anonymised and can no longer sign in. Users with a password confirm
+        with it; Google-only users send {"confirm": true}.
+        """
+        user = request.user
+        if user.has_usable_password():
+            if not user.check_password(str(request.data.get('password') or '')):
+                raise serializers.ValidationError({'password': 'Неверный пароль.'})
+        elif request.data.get('confirm') is not True:
+            raise serializers.ValidationError({'confirm': 'Подтвердите удаление аккаунта.'})
+        delete_account(user)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 class SwitchRoleView(APIView):
     def post(self, request):
@@ -305,3 +322,54 @@ class MyProviderPortfolioItemView(generics.RetrieveUpdateDestroyAPIView):
         if not self.request.user.is_provider:
             return ProviderPortfolioItem.objects.none()
         return ProviderPortfolioItem.objects.filter(provider__user=self.request.user)
+
+
+@transaction.atomic
+def delete_account(user):
+    from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+    from catalog.models import ProviderService
+
+    # Data that belongs only to this user.
+    for rel in ('addresses', 'device_tokens', 'notifications', 'properties',
+                'assistant_conversations', 'problem_analyses', 'price_estimates'):
+        manager = getattr(user, rel, None)
+        if manager is not None:
+            manager.all().delete()
+    profile = getattr(user, 'provider_profile', None)
+    if profile is not None:
+        ProviderService.objects.filter(provider=profile).update(is_active=False)
+        for item in profile.portfolio_items.all():
+            if getattr(item, 'image', None):
+                item.image.delete(save=False)
+            item.delete()
+        profile.display_name = 'Удалённый специалист'
+        profile.description = ''
+        profile.address = ''
+        profile.latitude = None
+        profile.longitude = None
+        profile.is_available = False
+        profile.save()
+    customer = getattr(user, 'customer_profile', None)
+    if customer is not None:
+        customer.default_address = ''
+        customer.notes = ''
+        customer.save()
+
+    # Sign out everywhere.
+    for token in OutstandingToken.objects.filter(user=user):
+        BlacklistedToken.objects.get_or_create(token=token)
+
+    # Keep the row for orders and chats, but nothing that identifies the person.
+    if user.avatar:
+        user.avatar.delete(save=False)
+    user.email = f'deleted-{user.pk}@deleted.qolqanat.invalid'
+    user.username = f'deleted-{user.pk}'
+    user.first_name = 'Удалённый'
+    user.last_name = 'пользователь'
+    user.phone = ''
+    user.avatar = None
+    user.google_sub = None  # signing in with Google again starts a new account
+    user.is_provider = False
+    user.is_active = False
+    user.set_unusable_password()
+    user.save()
