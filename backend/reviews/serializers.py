@@ -14,8 +14,12 @@ class ReviewSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'customer', 'provider', 'created_at']
 
     def get_customer_name(self, obj):
-        name = f"{obj.customer.first_name} {obj.customer.last_name}".strip()
-        return name or obj.customer.email
+        # Reviews are public: never fall back to the email address.
+        first = (obj.customer.first_name or '').strip()
+        last = (obj.customer.last_name or '').strip()
+        if first and last:
+            return f"{first} {last[0]}."
+        return first or last or None
 
     def validate(self, attrs):
         request = self.context['request']

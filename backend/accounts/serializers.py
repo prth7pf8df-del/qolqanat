@@ -18,7 +18,6 @@ class CustomerProfileSerializer(serializers.ModelSerializer):
 
 
 class ProviderProfileSerializer(serializers.ModelSerializer):
-    email = serializers.EmailField(source='user.email', read_only=True)
     phone = serializers.CharField(source='user.phone', read_only=True)
     avatar = serializers.ImageField(source='user.avatar', read_only=True)
     services = serializers.SerializerMethodField()
@@ -30,7 +29,7 @@ class ProviderProfileSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'display_name', 'description', 'experience_years', 'city', 'address',
             'latitude', 'longitude', 'distance_km', 'is_available', 'is_verified', 'rating_avg',
-            'reviews_count', 'completed_orders_count', 'email', 'phone', 'avatar', 'services', 'portfolio'
+            'reviews_count', 'completed_orders_count', 'phone', 'avatar', 'services', 'portfolio'
         ]
         read_only_fields = ['rating_avg', 'reviews_count', 'completed_orders_count', 'is_verified', 'distance_km']
 

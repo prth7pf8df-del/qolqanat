@@ -35,3 +35,11 @@ class ReviewTests(APITestCase):
         self.provider.refresh_from_db()
         self.assertEqual(float(self.provider.rating_avg), 5.0)
         self.assertEqual(self.provider.reviews_count, 1)
+
+    def test_public_review_never_shows_email(self):
+        self.auth(self.customer)
+        self.client.post('/api/reviews/', {'order': self.order.id, 'rating': 4, 'text': 'ok'}, format='json')
+        self.client.credentials()
+        res = self.client.get(f'/api/reviews/?provider={self.provider.id}')
+        self.assertEqual(res.status_code, 200)
+        self.assertNotIn('cust2@test.com', str(res.content))

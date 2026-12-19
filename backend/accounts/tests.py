@@ -300,3 +300,32 @@ class ProviderPortfolioTests(APITestCase):
         self.customer.refresh_from_db()
         self.assertFalse(self.customer.is_provider)
         self.assertFalse(ProviderPortfolioItem.objects.exists())
+
+
+class PublicProviderPrivacyTests(APITestCase):
+    def test_public_provider_profile_hides_email(self):
+        user = User.objects.create_user(
+            username='privacy_pro', email='privacy_pro@test.com',
+            password='StrongPass123', is_provider=True,
+        )
+        profile = ProviderProfile.objects.create(user=user, display_name='Privacy Pro')
+        res = self.client.get(f'/api/auth/providers/{profile.id}/')
+        self.assertEqual(res.status_code, 200)
+        self.assertNotIn('email', res.data)
+        self.assertNotIn('privacy_pro@test.com', str(res.content))
+
+    def test_public_provider_detail_requires_provider_account(self):
+        user = User.objects.create_user(
+            username='former_pro', email='former_pro@test.com',
+            password='StrongPass123', is_provider=False,
+        )
+        profile = ProviderProfile.objects.create(user=user, display_name='Former')
+        res = self.client.get(f'/api/auth/providers/{profile.id}/')
+        self.assertEqual(res.status_code, 404)
+
+    def test_pagination_links_use_https_behind_proxy(self):
+        res = self.client.get('/api/categories/', HTTP_X_FORWARDED_PROTO='https')
+        self.assertEqual(res.status_code, 200)
+        next_link = res.data.get('next')
+        if next_link:
+            self.assertTrue(next_link.startswith('https://'))

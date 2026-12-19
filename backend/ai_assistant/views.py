@@ -2,6 +2,7 @@
 import mimetypes
 from django.utils import timezone
 from django.db.models import Avg, Count, Q
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -44,6 +45,8 @@ class AssistantConversationDetailView(generics.RetrieveAPIView):
 
 class QuickAskView(APIView):
     permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'ai'
 
     def post(self, request):
         ser = QuickAskSerializer(data=request.data)
@@ -121,6 +124,8 @@ class QuickAskView(APIView):
 
 class VisionAnalyzeView(APIView):
     permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'ai'
     parser_classes = [MultiPartParser, FormParser]
 
     def post(self, request):
@@ -201,6 +206,8 @@ class ProblemAnalysisListView(generics.ListAPIView):
 
 class PriceEstimateView(APIView):
     permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'ai'
 
     def post(self, request):
         ser = PriceEstimateRequestSerializer(data=request.data)

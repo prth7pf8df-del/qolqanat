@@ -110,6 +110,9 @@ class OrderCreateSerializer(serializers.ModelSerializer):
         prop = attrs.get('property')
         equip = attrs.get('equipment')
         user = self.context['request'].user
+        address = attrs.get('address')
+        if address and address.user_id != user.id:
+            raise serializers.ValidationError({'address': 'Вы можете выбрать только свой адрес.'})
         if prop and prop.user_id != user.id:
             raise serializers.ValidationError({'property': 'Вы можете связать заказ только со своим объектом.'})
         if equip and equip.property.user_id != user.id:
