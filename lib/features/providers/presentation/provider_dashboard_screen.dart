@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
@@ -54,13 +55,13 @@ class ProviderDashboardScreen extends ConsumerWidget {
                         QBadge(
                           label: context.l10n.navWorkspace,
                           kind: QBadgeKind.neutral,
-                          icon: Icons.space_dashboard_outlined,
+                          icon: LucideIcons.layoutDashboard,
                           onDark: true,
                         ),
                         const Spacer(),
                         QGlassButton(
                           dark: true,
-                          icon: Icons.notifications_none_rounded,
+                          icon: LucideIcons.bell,
                           tooltip: context.l10n.notifications,
                           onPressed: () => context.push('/notifications'),
                         ),
@@ -124,7 +125,7 @@ class ProviderDashboardScreen extends ConsumerWidget {
                   error: (e, _) => _InlineError(message: friendlyApiError(e), onRetry: () => ref.invalidate(myOrdersProvider('provider:pending'))),
                   data: (orders) {
                     if (orders.isEmpty) {
-                      return QMessage(compact: true, icon: Icons.inbox_outlined, title: context.l10n.dashboardNoRequests);
+                      return QMessage(compact: true, icon: LucideIcons.inbox, title: context.l10n.dashboardNoRequests);
                     }
                     return Column(
                       children: orders.take(5).map((order) => _RequestCard(
@@ -193,7 +194,7 @@ class _StatusCard extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(color: isAvailable ? _c.brandTint : _c.warningTint, shape: BoxShape.circle),
-            child: Icon(isAvailable ? Icons.toggle_on_rounded : Icons.toggle_off_rounded, color: color, size: 24),
+            child: Icon(isAvailable ? LucideIcons.toggleRight : LucideIcons.toggleLeft, color: color, size: 24),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -263,7 +264,7 @@ class _RequestCard extends StatelessWidget {
           if (order.addressText.isNotEmpty) ...[
             const SizedBox(height: 10),
             Row(children: [
-              Icon(Icons.place_outlined, size: 16, color: _c.inkSubtle),
+              Icon(LucideIcons.mapPin, size: 16, color: _c.inkSubtle),
               const SizedBox(width: 6),
               Expanded(child: Text(order.addressText, maxLines: 1, overflow: TextOverflow.ellipsis, style: QType.body.copyWith(color: _c.inkMuted))),
             ]),
@@ -299,7 +300,7 @@ class _ProfileHint extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          Icon(Icons.storefront_outlined, color: _c.forest),
+          Icon(LucideIcons.store, color: _c.forest),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -308,7 +309,7 @@ class _ProfileHint extends StatelessWidget {
               Text(context.l10n.profileAndServicesHint, style: QType.caption.copyWith(color: _c.inkMuted, fontSize: 12.5)),
             ]),
           ),
-          Icon(Icons.chevron_right_rounded, color: _c.forest),
+          Icon(LucideIcons.chevronRight, color: _c.forest),
         ],
       ),
     );

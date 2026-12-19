@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n/l10n.dart';
@@ -113,7 +114,7 @@ class QPhoto extends StatelessWidget {
     this.radius = 0,
     this.fit = BoxFit.cover,
     this.overlay = false,
-    this.placeholderIcon = Icons.image_outlined,
+    this.placeholderIcon = LucideIcons.image,
   });
 
   final String? source;
@@ -280,7 +281,7 @@ class QSectionHeader extends StatelessWidget {
                 children: [
                   Text(action!),
                   const SizedBox(width: 2),
-                  const Icon(Icons.arrow_forward_rounded, size: 16),
+                  const Icon(LucideIcons.arrowRight, size: 16),
                 ],
               ),
             ),
@@ -311,9 +312,9 @@ class QBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg, defaultIcon) = switch (kind) {
-      QBadgeKind.verified => (_c.verifiedTint, _c.verified, Icons.verified_rounded),
-      QBadgeKind.sponsored => (_c.sponsoredTint, _c.sponsored, Icons.campaign_outlined),
-      QBadgeKind.demo => (_c.surface100, _c.inkMuted, Icons.science_outlined),
+      QBadgeKind.verified => (_c.verifiedTint, _c.verified, LucideIcons.badgeCheck),
+      QBadgeKind.sponsored => (_c.sponsoredTint, _c.sponsored, LucideIcons.megaphone),
+      QBadgeKind.demo => (_c.surface100, _c.inkMuted, LucideIcons.flaskConical),
       QBadgeKind.success => (_c.brandTint, _c.success, null),
       QBadgeKind.warning => (_c.warningTint, _c.warning, null),
       QBadgeKind.danger => (_c.dangerTint, _c.danger, null),
@@ -365,7 +366,7 @@ class QRating extends StatelessWidget {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.auto_awesome_rounded, size: 14, color: _c.accent),
+          Icon(LucideIcons.sparkles, size: 14, color: _c.accent),
           const SizedBox(width: 4),
           Text(l10n.newPro, style: QType.caption.copyWith(color: muted, fontWeight: FontWeight.w600)),
         ],
@@ -430,7 +431,7 @@ class QSearchField extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
-                  Icon(Icons.search_rounded, color: _c.brand),
+                  Icon(LucideIcons.search, color: _c.brand),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -465,7 +466,7 @@ class QSearchField extends StatelessWidget {
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(vertical: 17),
-          prefixIcon: Icon(Icons.search_rounded, color: _c.brand),
+          prefixIcon: Icon(LucideIcons.search, color: _c.brand),
           suffixIcon: trailing,
         ),
       ),

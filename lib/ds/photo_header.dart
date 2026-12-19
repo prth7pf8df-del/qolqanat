@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 
 import 'components.dart';
@@ -38,7 +39,7 @@ class PhotoSliverHeader extends StatelessWidget {
               padding: const EdgeInsets.only(left: 8),
               child: Center(
                 child: QGlassButton(
-                  icon: Icons.arrow_back_rounded,
+                  icon: LucideIcons.arrowLeft,
                   tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),

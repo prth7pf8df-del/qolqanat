@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:intl/intl.dart';
 
 import '../../ds/components.dart';
@@ -45,7 +46,7 @@ class ErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => QMessage(
     tone: QBadgeKind.danger,
-    icon: Icons.cloud_off_rounded,
+    icon: LucideIcons.cloudOff,
     title: message,
     action: onRetry == null ? null : context.l10n.retry,
     onAction: onRetry,

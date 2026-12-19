@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
@@ -20,7 +21,7 @@ class ConversationsScreen extends ConsumerWidget {
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(message: friendlyApiError(e), onRetry: () => ref.invalidate(conversationsProvider)),
         data: (items) {
-          if (items.isEmpty) return EmptyView(icon: Icons.chat_bubble_outline, title: context.l10n.conversationsEmpty, subtitle: context.l10n.guestChatsMessage);
+          if (items.isEmpty) return EmptyView(icon: LucideIcons.messageCircle, title: context.l10n.conversationsEmpty, subtitle: context.l10n.guestChatsMessage);
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(conversationsProvider),
             child: ListView.separated(
@@ -64,7 +65,7 @@ class ConversationsScreen extends ConsumerWidget {
                           child: Text('${c.unreadCount}', style: QType.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
                         )
                       else
-                        Icon(Icons.chevron_right_rounded, color: q.inkSubtle),
+                        Icon(LucideIcons.chevronRight, color: q.inkSubtle),
                     ],
                   ),
                 );

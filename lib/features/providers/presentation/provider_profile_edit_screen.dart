@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:dio/dio.dart';
@@ -346,7 +347,7 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
                 Row(
                   children: [
                     Expanded(child: _Section(title: context.l10n.servicesAndPrices, subtitle: context.l10n.servicesAndPricesHint)),
-                    TextButton.icon(onPressed: _addService, icon: const Icon(Icons.add), label: Text(context.l10n.add)),
+                    TextButton.icon(onPressed: _addService, icon: const Icon(LucideIcons.plus), label: Text(context.l10n.add)),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -374,8 +375,8 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
                               ]),
                             ),
                             Switch(value: s['is_active'] == true, onChanged: (value) => _toggleService(s, value)),
-                            IconButton(tooltip: context.l10n.edit, onPressed: () => _editService(s), icon: const Icon(Icons.edit_outlined, size: 20)),
-                            IconButton(tooltip: context.l10n.delete, onPressed: () => _deleteService(s['id'] as int), icon: const Icon(Icons.delete_outline, size: 20, color: AppColors.danger)),
+                            IconButton(tooltip: context.l10n.edit, onPressed: () => _editService(s), icon: const Icon(LucideIcons.pencil, size: 20)),
+                            IconButton(tooltip: context.l10n.delete, onPressed: () => _deleteService(s['id'] as int), icon: const Icon(LucideIcons.trash2, size: 20, color: AppColors.danger)),
                           ],
                         ),
                       )),
@@ -383,7 +384,7 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
                 const SizedBox(height: 28),
                 Row(children: [
                   Expanded(child: _Section(title: context.l10n.portfolio, subtitle: context.l10n.portfolioHint)),
-                  TextButton.icon(onPressed: _addPortfolioPhotos, icon: const Icon(Icons.add_photo_alternate_outlined), label: Text(context.l10n.photo)),
+                  TextButton.icon(onPressed: _addPortfolioPhotos, icon: const Icon(LucideIcons.imagePlus), label: Text(context.l10n.photo)),
                 ]),
                 if (_portfolio.isEmpty)
                   Padding(
@@ -403,11 +404,11 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
                           ClipRRect(
                             borderRadius: BorderRadius.circular(12),
                             child: Image.network(item['image']?.toString() ?? '', width: 150, height: 116, fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => Container(width: 150, height: 116, color: AppColors.surface, child: const Icon(Icons.broken_image_outlined))),
+                              errorBuilder: (_, _, _) => Container(width: 150, height: 116, color: AppColors.surface, child: const Icon(LucideIcons.imageOff))),
                           ),
                           Positioned(right: 5, top: 5, child: IconButton.filledTonal(
                             onPressed: () => _deletePortfolioItem(item['id'] as int),
-                            icon: const Icon(Icons.delete_outline, size: 18),
+                            icon: const Icon(LucideIcons.trash2, size: 18),
                             tooltip: context.l10n.deletePhoto,
                           )),
                         ]);

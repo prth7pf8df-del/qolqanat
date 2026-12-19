@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
@@ -65,7 +66,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.aiAssistant),
-        actions: [IconButton(onPressed: () => context.push('/vision'), icon: const Icon(Icons.photo_camera_outlined), tooltip: context.l10n.photoAnalysis)],
+        actions: [IconButton(onPressed: () => context.push('/vision'), icon: const Icon(LucideIcons.camera), tooltip: context.l10n.photoAnalysis)],
       ),
       body: Column(
         children: [
@@ -104,7 +105,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                             onPressed: () => context.push(
                               '/category/${analysis['category_slug']}?name=${Uri.encodeComponent(analysis['category_name']?.toString() ?? '')}',
                             ),
-                            icon: const Icon(Icons.search_rounded),
+                            icon: const Icon(LucideIcons.search),
                             label: Text(context.l10n.findServiceInCategory),
                           ),
                         if ((analysis['required_skills'] as List?)?.isNotEmpty == true)
@@ -127,7 +128,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                             dense: true,
                             title: Text(m['display_name'] ?? context.l10n.roleProvider),
                             subtitle: Text('⭐ ${m['rating_avg'] ?? 0} • ${m['city'] ?? ''}'),
-                            trailing: const Icon(Icons.chevron_right),
+                            trailing: const Icon(LucideIcons.chevronRight),
                             onTap: () => context.push('/provider/${m['id']}'),
                           ));
                         }),
@@ -143,7 +144,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
             child: Row(children: [
               Expanded(child: TextField(controller: _ctrl, decoration: InputDecoration(hintText: context.l10n.describeProblemHint), minLines: 1, maxLines: 4)),
               const SizedBox(width: 8),
-              IconButton.filled(onPressed: _loading ? null : _send, icon: const Icon(Icons.send_rounded)),
+              IconButton.filled(onPressed: _loading ? null : _send, icon: const Icon(LucideIcons.send)),
             ]),
           )),
         ],

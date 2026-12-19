@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
@@ -70,7 +71,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> with SingleTickerPr
             data: (orders) {
               if (orders.isEmpty) {
                 return EmptyView(
-                  icon: Icons.receipt_long_outlined,
+                  icon: LucideIcons.clipboardList,
                   title: context.l10n.ordersEmpty,
                   subtitle: isProvider
                       ? context.l10n.ordersEmptyProvider
@@ -126,7 +127,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> with SingleTickerPr
                                   children: [
                                     Text(formatPrice(o.price), style: QType.label.copyWith(color: c.forest)),
                                     const Spacer(),
-                                    Icon(Icons.schedule_rounded, size: 14, color: c.inkSubtle),
+                                    Icon(LucideIcons.clock, size: 14, color: c.inkSubtle),
                                     const SizedBox(width: 4),
                                     Text(formatDate(o.createdAt), style: QType.caption.copyWith(color: c.inkSubtle)),
                                   ],

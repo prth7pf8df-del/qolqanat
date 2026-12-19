@@ -144,6 +144,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get calculate => 'Есептеу';
 
   @override
+  String get call => 'Қоңырау шалу';
+
+  @override
+  String get callFailed => 'Қоңырауды ашу мүмкін болмады';
+
+  @override
   String get camera => 'Камера';
 
   @override
@@ -1078,6 +1084,16 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
+  String get requestHint =>
+      'Тапсырманы сипаттаңыз. Маман чатта жауап беріп, егжей-тегжейін нақтылап, тапсырысты растайды.';
+
+  @override
+  String get requestSent => 'Өтінім жіберілді';
+
+  @override
+  String get requestTitle => 'Маманға өтінім';
+
+  @override
   String get retry => 'Қайталау';
 
   @override
@@ -1150,6 +1166,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get send => 'Жіберу';
+
+  @override
+  String get sendRequest => 'Өтінім жіберу';
 
   @override
   String get service => 'Қызмет';
@@ -1401,10 +1420,19 @@ class AppLocalizationsKk extends AppLocalizations {
   String get welcomeTitle => 'Үйге қажетті шеберлер қасыңызда';
 
   @override
+  String get whatNeedsDoing => 'Не істеу керек?';
+
+  @override
   String get whatToDo => 'Не істеу керек';
 
   @override
+  String get whenConvenient => 'Қашан ыңғайлы';
+
+  @override
   String get writeMessage => 'Жазу';
+
+  @override
+  String get writeToPro => 'Жазу';
 
   @override
   String yearsExperience(int years) {

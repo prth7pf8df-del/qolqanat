@@ -145,6 +145,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get calculate => 'Рассчитать';
 
   @override
+  String get call => 'Позвонить';
+
+  @override
+  String get callFailed => 'Не удалось открыть звонок';
+
+  @override
   String get camera => 'Камера';
 
   @override
@@ -1117,6 +1123,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get requestHint =>
+      'Опишите задачу. Специалист ответит в чате, уточнит детали и подтвердит заказ.';
+
+  @override
+  String get requestSent => 'Заявка отправлена';
+
+  @override
+  String get requestTitle => 'Заявка специалисту';
+
+  @override
   String get retry => 'Повторить';
 
   @override
@@ -1192,6 +1208,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get send => 'Отправить';
+
+  @override
+  String get sendRequest => 'Отправить заявку';
 
   @override
   String get service => 'Услуга';
@@ -1458,10 +1477,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get welcomeTitle => 'Мастера для дома рядом с вами';
 
   @override
+  String get whatNeedsDoing => 'Что нужно сделать?';
+
+  @override
   String get whatToDo => 'Что сделать';
 
   @override
+  String get whenConvenient => 'Когда удобно';
+
+  @override
   String get writeMessage => 'Написать';
+
+  @override
+  String get writeToPro => 'Написать';
 
   @override
   String yearsExperience(int years) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
@@ -65,7 +66,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(color: AppColors.softGreen, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(Icons.info_outline, color: AppColors.primary),
+                const Icon(LucideIcons.info, color: AppColors.primary),
                 const SizedBox(width: 10),
                 Expanded(child: Text(context.l10n.paymentTestNotice, style: const TextStyle(color: Color(0xFF6A5200), height: 1.35))),
               ]),
@@ -77,7 +78,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
             const SizedBox(height: 12),
             if (_payment != null) ...[
               Card(child: ListTile(
-                leading: Icon(_payment!.status == 'paid' ? Icons.check_circle : Icons.schedule, color: _payment!.status == 'paid' ? AppColors.success : AppColors.accent),
+                leading: Icon(_payment!.status == 'paid' ? LucideIcons.circleCheck : LucideIcons.clock, color: _payment!.status == 'paid' ? AppColors.success : AppColors.accent),
                 title: Text(_payment!.status == 'paid' ? context.l10n.paymentPaidTest : context.l10n.paymentAwaiting),
                 subtitle: Text(_payment!.note),
               )),

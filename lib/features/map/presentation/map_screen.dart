@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -266,7 +267,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 ? SliverToBoxAdapter(
                     child: QMessage(
                       compact: true,
-                      icon: Icons.person_search_outlined,
+                      icon: LucideIcons.userSearch,
                       title: l10n.prosEmptyTitle,
                       message: loc.hasCoordinates ? l10n.prosEmptyNearbyHint : l10n.prosEmptyCityHint,
                       action: l10n.changeLocation,
@@ -338,8 +339,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   SegmentedButton<bool>(
                     showSelectedIcon: false,
                     segments: [
-                      ButtonSegment(value: false, icon: const Icon(Icons.view_agenda_outlined, size: 18), tooltip: l10n.viewList),
-                      ButtonSegment(value: true, icon: const Icon(Icons.map_outlined, size: 18), tooltip: l10n.viewMap),
+                      ButtonSegment(value: false, icon: const Icon(LucideIcons.list, size: 18), tooltip: l10n.viewList),
+                      ButtonSegment(value: true, icon: const Icon(LucideIcons.map, size: 18), tooltip: l10n.viewMap),
                     ],
                     selected: {_showMap},
                     onSelectionChanged: (v) => setState(() => _showMap = v.first),
@@ -358,7 +359,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     ? null
                     : IconButton(
                         tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
-                        icon: const Icon(Icons.close_rounded),
+                        icon: const Icon(LucideIcons.x),
                         onPressed: () {
                           _searchController.clear();
                           setState(() => _query = '');
@@ -373,13 +374,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 scrollDirection: Axis.horizontal,
                 children: [
                   ActionChip(
-                    avatar: Icon(Icons.place_outlined, size: 18, color: c.brand),
+                    avatar: Icon(LucideIcons.mapPin, size: 18, color: c.brand),
                     label: Text(loc.hasCoordinates ? '${loc.label(l10n)} · ${l10n.radiusKm(loc.radiusKm.toInt())}' : loc.label(l10n)),
                     onPressed: () => context.push('/address-select'),
                   ),
                   const SizedBox(width: 8),
                   ActionChip(
-                    avatar: Icon(Icons.swap_vert_rounded, size: 18, color: c.brand),
+                    avatar: Icon(LucideIcons.arrowUpDown, size: 18, color: c.brand),
                     label: Text(_ordering == null ? l10n.sortDefault : l10n.sortRating),
                     onPressed: _filters,
                   ),
@@ -401,7 +402,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   Widget _mapFallback(String error) {
     return QMessage(
-      icon: Icons.map_outlined,
+      icon: LucideIcons.map,
       title: context.l10n.mapUnavailable,
       message: error == 'sdk' ? context.l10n.mapSdkMissing : context.l10n.mapLoadError(error),
     );

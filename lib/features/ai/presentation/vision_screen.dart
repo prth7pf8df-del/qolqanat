@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -65,9 +66,9 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
             ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.file(File(_image!.path), height: 220, fit: BoxFit.cover)),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: OutlinedButton.icon(onPressed: () => _pick(ImageSource.camera), icon: const Icon(Icons.photo_camera_outlined), label: Text(context.l10n.camera))),
+            Expanded(child: OutlinedButton.icon(onPressed: () => _pick(ImageSource.camera), icon: const Icon(LucideIcons.camera), label: Text(context.l10n.camera))),
             const SizedBox(width: 10),
-            Expanded(child: OutlinedButton.icon(onPressed: () => _pick(ImageSource.gallery), icon: const Icon(Icons.photo_library_outlined), label: Text(context.l10n.gallery))),
+            Expanded(child: OutlinedButton.icon(onPressed: () => _pick(ImageSource.gallery), icon: const Icon(LucideIcons.images), label: Text(context.l10n.gallery))),
           ]),
           const SizedBox(height: 14),
           TextField(controller: _text, maxLines: 3, decoration: InputDecoration(labelText: context.l10n.descriptionOptional, hintText: context.l10n.visionDescriptionHint)),
@@ -88,7 +89,7 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
                     onPressed: () => context.push(
                       '/category/${r['recommended_category_slug']}?name=${Uri.encodeComponent(r['recommended_category']?.toString() ?? '')}',
                     ),
-                    icon: const Icon(Icons.search_rounded),
+                    icon: const Icon(LucideIcons.search),
                     label: Text(context.l10n.findServiceInCategory),
                   ),
                 ),
@@ -113,7 +114,7 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
                 return Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
                   title: Text(m['display_name'] ?? ''),
                   subtitle: Text('⭐ ${m['rating_avg'] ?? 0} • ${m['city'] ?? ''}'),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(LucideIcons.chevronRight),
                   onTap: () => context.push('/provider/${m['id']}'),
                 ));
               }),

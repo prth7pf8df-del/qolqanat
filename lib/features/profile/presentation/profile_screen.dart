@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -89,7 +90,7 @@ class ProfileScreen extends ConsumerWidget {
                     QBadge(
                       label: isProviderMode ? l10n.roleProvider : l10n.roleCustomer,
                       kind: QBadgeKind.neutral,
-                      icon: isProviderMode ? Icons.handyman_outlined : Icons.person_outline_rounded,
+                      icon: isProviderMode ? LucideIcons.wrench : LucideIcons.userRound,
                       onDark: true,
                     ),
                     const Spacer(),
@@ -101,7 +102,7 @@ class ProfileScreen extends ConsumerWidget {
                         shape: const StadiumBorder(),
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                       ),
-                      icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                      icon: const Icon(LucideIcons.repeat, size: 18),
                       label: Text(isProviderMode ? l10n.profileSwitchToCustomer : l10n.profileBecomeProvider),
                     ),
                   ],
@@ -112,24 +113,24 @@ class ProfileScreen extends ConsumerWidget {
           _Group(
             title: l10n.account,
             children: [
-              _Row(icon: Icons.person_outline_rounded, title: l10n.profilePersonalData, onTap: () => context.push('/edit-profile')),
+              _Row(icon: LucideIcons.userRound, title: l10n.profilePersonalData, onTap: () => context.push('/edit-profile')),
               if (isProviderMode || user.isProvider)
-                _Row(icon: Icons.badge_outlined, title: l10n.profileProviderProfile, onTap: () => context.push('/edit-provider-profile')),
-              _Row(icon: Icons.notifications_none_rounded, title: l10n.notifications, onTap: () => context.push('/notifications')),
+                _Row(icon: LucideIcons.idCard, title: l10n.profileProviderProfile, onTap: () => context.push('/edit-provider-profile')),
+              _Row(icon: LucideIcons.bell, title: l10n.notifications, onTap: () => context.push('/notifications')),
             ],
           ),
           _Group(
             title: l10n.tools,
             children: [
-              _Row(icon: Icons.home_work_outlined, title: l10n.profileMyHome, onTap: () => context.push('/my-home')),
-              _Row(icon: Icons.auto_awesome_outlined, title: l10n.aiAssistant, onTap: () => context.push('/assistant')),
+              _Row(icon: LucideIcons.house, title: l10n.profileMyHome, onTap: () => context.push('/my-home')),
+              _Row(icon: LucideIcons.sparkles, title: l10n.aiAssistant, onTap: () => context.push('/assistant')),
             ],
           ),
           const _PreferencesGroup(),
           const SizedBox(height: 16),
           QCard(
             padding: EdgeInsets.zero,
-            child: _Row(icon: Icons.logout_rounded, title: l10n.logout, danger: true, onTap: logout),
+            child: _Row(icon: LucideIcons.logOut, title: l10n.logout, danger: true, onTap: logout),
           ),
         ],
       ),
@@ -149,10 +150,10 @@ class _PreferencesGroup extends ConsumerWidget {
     return _Group(
       title: l10n.preferences,
       children: [
-        _Row(icon: Icons.translate_rounded, title: l10n.settingsLanguage, value: languageNativeName(locale), onTap: () => showLanguageSheet(context, ref)),
-        _Row(icon: Icons.place_outlined, title: l10n.settingsCity, value: city.localizedName(l10n), onTap: () => showCitySheet(context, ref)),
+        _Row(icon: LucideIcons.languages, title: l10n.settingsLanguage, value: languageNativeName(locale), onTap: () => showLanguageSheet(context, ref)),
+        _Row(icon: LucideIcons.mapPin, title: l10n.settingsCity, value: city.localizedName(l10n), onTap: () => showCitySheet(context, ref)),
         _Row(
-          icon: Icons.info_outline_rounded,
+          icon: LucideIcons.info,
           title: l10n.aboutApp,
           onTap: () => showAboutDialog(
             context: context,
@@ -220,7 +221,7 @@ class _GuestProfile extends StatelessWidget {
           QCard(
             padding: EdgeInsets.zero,
             child: _Row(
-              icon: Icons.handyman_outlined,
+              icon: LucideIcons.wrench,
               title: l10n.guestBecomeProvider,
               onTap: () => context.push(Uri(path: '/register', queryParameters: {'role': 'provider'}).toString()),
             ),
@@ -296,7 +297,7 @@ class _Row extends StatelessWidget {
                 Text(value!, style: QType.body.copyWith(color: _c.inkMuted)),
                 const SizedBox(width: 4),
               ],
-              if (!danger) Icon(Icons.chevron_right_rounded, color: _c.inkSubtle),
+              if (!danger) Icon(LucideIcons.chevronRight, color: _c.inkSubtle),
             ],
           ),
         ),

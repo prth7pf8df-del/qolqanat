@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
@@ -16,7 +17,7 @@ class MyHomeScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(context.l10n.profileMyHome)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _createProperty(context, ref),
-        icon: const Icon(Icons.add),
+        icon: const Icon(LucideIcons.plus),
         label: Text(context.l10n.property),
       ),
       body: propsAsync.when(
@@ -24,7 +25,7 @@ class MyHomeScreen extends ConsumerWidget {
         error: (e, _) => ErrorView(message: friendlyApiError(e), onRetry: () => ref.invalidate(propertiesProvider)),
         data: (items) {
           if (items.isEmpty) {
-            return EmptyView(icon: Icons.home_work_outlined, title: context.l10n.noProperties, subtitle: context.l10n.noPropertiesHint);
+            return EmptyView(icon: LucideIcons.house, title: context.l10n.noProperties, subtitle: context.l10n.noPropertiesHint);
           }
           return RefreshIndicator(
             onRefresh: () async { ref.invalidate(propertiesProvider); },
@@ -86,7 +87,7 @@ class _PropertyCard extends ConsumerWidget {
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const Icon(Icons.home_rounded, color: AppColors.primary),
+            const Icon(LucideIcons.house, color: AppColors.primary),
             const SizedBox(width: 8),
             Expanded(child: Text(p['name'] ?? context.l10n.property, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
           ]),
@@ -123,9 +124,9 @@ class _PropertyCard extends ConsumerWidget {
           ]),
           const SizedBox(height: 10),
           Wrap(spacing: 8, children: [
-            OutlinedButton.icon(onPressed: () => _addEquipment(context, ref, p['id'] as int), icon: const Icon(Icons.add), label: Text(context.l10n.equipment)),
-            OutlinedButton.icon(onPressed: () => _addReminder(context, ref, p['id'] as int), icon: const Icon(Icons.alarm_add), label: Text(context.l10n.reminder)),
-            OutlinedButton.icon(onPressed: () => _addRecord(context, ref, p['id'] as int), icon: const Icon(Icons.build_outlined), label: Text(context.l10n.record)),
+            OutlinedButton.icon(onPressed: () => _addEquipment(context, ref, p['id'] as int), icon: const Icon(LucideIcons.plus), label: Text(context.l10n.equipment)),
+            OutlinedButton.icon(onPressed: () => _addReminder(context, ref, p['id'] as int), icon: const Icon(LucideIcons.alarmClockPlus), label: Text(context.l10n.reminder)),
+            OutlinedButton.icon(onPressed: () => _addRecord(context, ref, p['id'] as int), icon: const Icon(LucideIcons.wrench), label: Text(context.l10n.record)),
           ]),
           if (equipment.isNotEmpty) ...[
             const SizedBox(height: 14),
@@ -144,11 +145,11 @@ class _PropertyCard extends ConsumerWidget {
               return ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: photo.isEmpty
-                    ? const Icon(Icons.kitchen_outlined, color: AppColors.primary)
+                    ? const Icon(LucideIcons.refrigerator, color: AppColors.primary)
                     : ClipRRect(
                         borderRadius: BorderRadius.circular(8),
                         child: Image.network(photo, width: 48, height: 48, fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const Icon(Icons.kitchen_outlined, color: AppColors.primary)),
+                          errorBuilder: (_, _, _) => const Icon(LucideIcons.refrigerator, color: AppColors.primary)),
                       ),
                 title: Text(m['name']?.toString() ?? context.l10n.equipment),
                 subtitle: Text(subtitleParts.isEmpty
@@ -166,7 +167,7 @@ class _PropertyCard extends ConsumerWidget {
               final date = (m['performed_at'] ?? '').toString();
               return ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.build_outlined, color: AppColors.primary),
+                leading: const Icon(LucideIcons.wrench, color: AppColors.primary),
                 title: Text(m['title']?.toString() ?? context.l10n.maintenance),
                 subtitle: Text([date, cost].where((value) => value.isNotEmpty).join(' · ')),
                 isThreeLine: (m['description'] ?? '').toString().isNotEmpty,
@@ -179,7 +180,7 @@ class _PropertyCard extends ConsumerWidget {
             Text(context.l10n.upcomingReminders, style: const TextStyle(fontWeight: FontWeight.w600)),
             ...reminders.take(3).map((r) {
               final m = (r as Map).cast<String, dynamic>();
-              return ListTile(contentPadding: EdgeInsets.zero, dense: true, leading: Icon(Icons.notifications_active_outlined, color: m['status'] == 'done' ? AppColors.muted : AppColors.accent), title: Text(m['title'] ?? ''), subtitle: Text(context.l10n.dueDate('${m['due_date'] ?? ''}')));
+              return ListTile(contentPadding: EdgeInsets.zero, dense: true, leading: Icon(LucideIcons.bellRing, color: m['status'] == 'done' ? AppColors.muted : AppColors.accent), title: Text(m['title'] ?? ''), subtitle: Text(context.l10n.dueDate('${m['due_date'] ?? ''}')));
             }),
           ],
         ]),

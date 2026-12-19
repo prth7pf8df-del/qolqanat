@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -94,7 +95,7 @@ class CategoryServicesScreen extends ConsumerWidget {
                     ? SliverToBoxAdapter(
                         child: QMessage(
                           compact: true,
-                          icon: Icons.home_repair_service_outlined,
+                          icon: LucideIcons.hammer,
                           title: l10n.servicesEmptyTitle,
                           message: l10n.servicesEmptyCategory,
                         ),
@@ -128,7 +129,7 @@ class CategoryServicesScreen extends ConsumerWidget {
                     ? SliverToBoxAdapter(
                         child: QMessage(
                           compact: true,
-                          icon: Icons.person_search_outlined,
+                          icon: LucideIcons.userSearch,
                           title: l10n.prosEmptyTitle,
                           message: l10n.prosEmptyCategory,
                           action: l10n.changeLocation,

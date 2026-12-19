@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../ds/tokens.dart';
@@ -50,7 +51,7 @@ Future<void> showCitySheet(BuildContext context, WidgetRef ref) {
               ChoiceTile(
                 title: city.localizedName(l10n),
                 leading: Icon(
-                  Icons.location_city_rounded,
+                  LucideIcons.building2,
                   color: QColors.light.brand,
                 ),
                 selected: current == city,

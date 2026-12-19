@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -98,7 +99,7 @@ class HomeScreen extends ConsumerWidget {
                           return SliverToBoxAdapter(
                             child: QMessage(
                               compact: true,
-                              icon: Icons.category_outlined,
+                              icon: LucideIcons.layoutGrid,
                               title: l10n.categoriesNotFound,
                             ),
                           );
@@ -175,7 +176,7 @@ class HomeScreen extends ConsumerWidget {
                             ),
                             child: QMessage(
                               compact: true,
-                              icon: Icons.handyman_outlined,
+                              icon: LucideIcons.wrench,
                               title: l10n.servicesNotFound,
                             ),
                           );
@@ -241,7 +242,7 @@ class HomeScreen extends ConsumerWidget {
                           return SliverToBoxAdapter(
                             child: QMessage(
                               compact: true,
-                              icon: Icons.person_search_outlined,
+                              icon: LucideIcons.userSearch,
                               title: l10n.prosEmptyTitle,
                               message: location.hasCoordinates
                                   ? l10n.prosEmptyNearbyHint
@@ -399,7 +400,7 @@ class _Header extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   const Icon(
-                                    Icons.place_rounded,
+                                    LucideIcons.mapPin,
                                     size: 17,
                                     color: Color(0xFF9BD8B6),
                                   ),
@@ -416,7 +417,7 @@ class _Header extends StatelessWidget {
                                     ),
                                   ),
                                   const Icon(
-                                    Icons.keyboard_arrow_down_rounded,
+                                    LucideIcons.chevronDown,
                                     size: 18,
                                     color: Colors.white,
                                   ),
@@ -431,7 +432,7 @@ class _Header extends StatelessWidget {
                     if (signedIn)
                       QGlassButton(
                         dark: true,
-                        icon: Icons.notifications_none_rounded,
+                        icon: LucideIcons.bell,
                         tooltip: l10n.notifications,
                         onPressed: () => context.push('/notifications'),
                       )
@@ -503,11 +504,11 @@ class _TrustStrip extends StatelessWidget {
     );
     return Row(
       children: [
-        item(Icons.verified_user_outlined, l10n.trustVerified),
+        item(LucideIcons.shieldCheck, l10n.trustVerified),
         const SizedBox(width: 8),
-        item(Icons.payments_outlined, l10n.trustPrice),
+        item(LucideIcons.banknote, l10n.trustPrice),
         const SizedBox(width: 8),
-        item(Icons.forum_outlined, l10n.trustChat),
+        item(LucideIcons.messagesSquare, l10n.trustChat),
       ],
     );
   }
@@ -535,7 +536,7 @@ class _AiCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(QRadius.md),
             ),
             child: const Icon(
-              Icons.auto_awesome_rounded,
+              LucideIcons.sparkles,
               color: Color(0xFF9BD8B6),
               size: 26,
             ),
@@ -559,7 +560,7 @@ class _AiCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Icon(Icons.arrow_forward_rounded, color: _c.forest),
+          Icon(LucideIcons.arrowRight, color: _c.forest),
         ],
       ),
     );

@@ -144,6 +144,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calculate => 'Calculate';
 
   @override
+  String get call => 'Call';
+
+  @override
+  String get callFailed => 'Couldn\'t start the call';
+
+  @override
   String get camera => 'Camera';
 
   @override
@@ -1104,6 +1110,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get requestHint =>
+      'Describe the job. The pro replies in chat, clarifies details and confirms the order.';
+
+  @override
+  String get requestSent => 'Request sent';
+
+  @override
+  String get requestTitle => 'Request to a pro';
+
+  @override
   String get retry => 'Retry';
 
   @override
@@ -1177,6 +1193,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get send => 'Send';
+
+  @override
+  String get sendRequest => 'Send request';
 
   @override
   String get service => 'Service';
@@ -1437,10 +1456,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeTitle => 'Home pros near you';
 
   @override
+  String get whatNeedsDoing => 'What needs doing?';
+
+  @override
   String get whatToDo => 'What to do';
 
   @override
+  String get whenConvenient => 'When suits you';
+
+  @override
   String get writeMessage => 'Message';
+
+  @override
+  String get writeToPro => 'Message';
 
   @override
   String yearsExperience(int years) {

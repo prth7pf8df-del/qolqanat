@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/location/cities.dart';
@@ -84,7 +85,7 @@ class _AddressSelectScreenState extends ConsumerState<AddressSelectScreen> {
             ChoiceTile(
               title: city.localizedName(l10n),
               leading: const Icon(
-                Icons.location_city_rounded,
+                LucideIcons.building2,
                 color: AppColors.primary,
               ),
               selected: loc.city == city,
@@ -108,7 +109,7 @@ class _AddressSelectScreenState extends ConsumerState<AddressSelectScreen> {
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.my_location_rounded),
+                : const Icon(LucideIcons.locateFixed),
             label: Text(
               loc.loading ? l10n.locationDetecting : l10n.locationDetect,
             ),
@@ -138,7 +139,7 @@ class _AddressSelectScreenState extends ConsumerState<AddressSelectScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.place_rounded, color: AppColors.primary),
+                  const Icon(LucideIcons.mapPin, color: AppColors.primary),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -179,7 +180,7 @@ class _AddressSelectScreenState extends ConsumerState<AddressSelectScreen> {
             decoration: InputDecoration(
               labelText: l10n.addressLandmark,
               hintText: l10n.addressLandmarkHint,
-              prefixIcon: const Icon(Icons.edit_location_alt_outlined),
+              prefixIcon: const Icon(LucideIcons.mapPinPen),
             ),
           ),
           const SizedBox(height: 24),
