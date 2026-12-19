@@ -374,6 +374,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your profile, addresses, AI history and notifications are deleted and your pro profile is hidden. Orders and chats stay with the other side without your name or phone. This can\'t be undone.';
 
   @override
+  String get deleteAccountBodyCustomer =>
+      'Your profile, addresses, AI history and notifications are deleted. Orders and chats stay with the pros without your name or phone. This can\'t be undone.';
+
+  @override
   String get deleteAccountConfirm =>
       'I understand the account can\'t be restored';
 
