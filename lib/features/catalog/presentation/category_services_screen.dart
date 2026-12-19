@@ -1,191 +1,153 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../../core/media/photos.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/common_widgets.dart';
-import '../../../core/widgets/service_artwork.dart';
-import '../data/catalog_repository.dart';
-import '../../providers/data/providers_repository.dart';
-import '../../location/data/location_controller.dart';
+import '../../../ds/components.dart';
+import '../../../ds/marketplace.dart';
+import '../../../ds/photo_header.dart';
+import '../../../ds/tokens.dart';
 import '../../../l10n/l10n.dart';
+import '../../location/data/location_controller.dart';
+import '../../providers/data/providers_repository.dart';
+import '../data/catalog_repository.dart';
+
+const _c = QColors.light;
 
 class CategoryServicesScreen extends ConsumerWidget {
   final String slug;
   final String name;
-  const CategoryServicesScreen({
-    super.key,
-    required this.slug,
-    required this.name,
-  });
+  const CategoryServicesScreen({super.key, required this.slug, required this.name});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final locale = Localizations.localeOf(context).languageCode;
+    final lang = Localizations.localeOf(context).languageCode;
+    final l10n = context.l10n;
     final servicesAsync = ref.watch(servicesProvider(slug));
     final categoriesAsync = ref.watch(categoriesProvider);
-    final l10n = context.l10n;
     final location = ref.watch(locationControllerProvider);
-    final providerQuery = ProviderQuery({
-      'category': slug,
-      ...location.toProviderParams(),
-    });
+    final providerQuery = ProviderQuery({'category': slug, ...location.toProviderParams()});
     final providersAsync = ref.watch(providersListProvider(providerQuery));
-    final currentCategory = categoriesAsync.valueOrNull
-        ?.where((category) => category.slug == slug)
-        .toList();
-    final categoryPhoto = currentCategory?.isNotEmpty == true
-        ? currentCategory!.first.imageAsset
-        : '';
+
+    final categories = categoriesAsync.valueOrNull ?? const <CategoryModel>[];
+    final current = categories.where((c) => c.slug == slug).firstOrNull;
+    final children = current == null
+        ? const <CategoryModel>[]
+        : categories.where((c) => c.parentId == current.id).toList();
+    final title = current?.localizedName(lang) ?? name;
+    final photo = current != null ? categoryPhoto(current) : Photos.forText([slug, name]);
+    final description = current?.localizedDescription(lang) ?? '';
+
     return Scaffold(
-      appBar: AppBar(title: Text(name)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: SizedBox(
-              height: 170,
-              child: ServiceArtwork(
-                assetPath: categoryPhoto.isNotEmpty
-                    ? categoryPhoto
-                    : categoryArtwork(name: name, slug: slug, icon: ''),
-                fit: (categoryPhoto.isNotEmpty ? categoryPhoto : categoryArtwork(name: name, slug: slug, icon: ''))
-                        ?.toLowerCase()
-                        .endsWith('.png') ==
-                    true
-                    ? BoxFit.contain
-                    : BoxFit.cover,
-                borderRadius: 16,
+      backgroundColor: _c.surface50,
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(servicesProvider(slug));
+          ref.invalidate(providersListProvider(providerQuery));
+        },
+        child: CustomScrollView(
+          slivers: [
+            PhotoSliverHeader(title: title, photo: photo, subtitle: location.label(l10n)),
+            if (description.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(QSpace.page, 18, QSpace.page, 0),
+                sliver: SliverToBoxAdapter(
+                  child: Text(description, style: QType.body.copyWith(color: _c.inkMuted)),
+                ),
+              ),
+            if (children.isNotEmpty) ...[
+              SliverToBoxAdapter(child: QSectionHeader(title: l10n.subcategories)),
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 44,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
+                    scrollDirection: Axis.horizontal,
+                    itemCount: children.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    itemBuilder: (context, i) {
+                      final child = children[i];
+                      return ActionChip(
+                        avatar: CircleAvatar(backgroundImage: AssetImage(categoryPhoto(child))),
+                        label: Text(child.localizedName(lang)),
+                        onPressed: () => context.push('/category/${child.slug}', extra: child.localizedName(lang)),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
+            SliverToBoxAdapter(child: QSectionHeader(title: l10n.services)),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
+              sliver: servicesAsync.when(
+                loading: () => SliverList.separated(
+                  itemCount: 3,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (_, _) => const QSkeleton(height: 108, radius: QRadius.md),
+                ),
+                error: (e, _) => SliverToBoxAdapter(
+                  child: InlineRetry(message: friendlyApiError(e), onRetry: () => ref.invalidate(servicesProvider(slug))),
+                ),
+                data: (services) => services.isEmpty
+                    ? SliverToBoxAdapter(
+                        child: QMessage(
+                          compact: true,
+                          icon: Icons.home_repair_service_outlined,
+                          title: l10n.servicesEmptyTitle,
+                          message: l10n.servicesEmptyCategory,
+                        ),
+                      )
+                    : SliverList.separated(
+                        itemCount: services.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, i) => ServiceRow(
+                          service: services[i],
+                          onTap: () => context.push('/service/${services[i].id}'),
+                        ),
+                      ),
               ),
             ),
-          ),
-          const SizedBox(height: 18),
-          categoriesAsync.when(
-            data: (categories) {
-              final currentCategories = categories.where((category) => category.slug == slug).toList();
-              final current = currentCategories.isEmpty ? null : currentCategories.first;
-              if (current == null) return const SizedBox.shrink();
-              final children = categories.where((category) => category.parentId == current.id).toList();
-              if (children.isEmpty) return const SizedBox.shrink();
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SectionTitle(title: l10n.subcategories),
-                  const SizedBox(height: 9),
-                  SizedBox(
-                    height: 120,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: children.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 10),
-                      itemBuilder: (context, index) {
-                        final child = children[index];
-                        return CategoryCard(
-                          title: child.localizedName(locale),
-                          icon: Icons.home_repair_service_outlined,
-                          imageAsset: child.imageAsset.isNotEmpty ? child.imageAsset : categoryArtwork(name: child.name, slug: child.slug, icon: child.icon),
-                          iconAsset: child.iconAsset,
-                          onTap: () => context.push('/category/${child.slug}?name=${Uri.encodeComponent(child.localizedName(locale))}'),
-                        );
-                      },
-                    ),
+            SliverToBoxAdapter(child: QSectionHeader(title: l10n.prosInCategory)),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
+              sliver: providersAsync.when(
+                loading: () => SliverList.separated(
+                  itemCount: 2,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (_, _) => const ProCardSkeleton(),
+                ),
+                error: (e, _) => SliverToBoxAdapter(
+                  child: InlineRetry(
+                    message: friendlyApiError(e),
+                    onRetry: () => ref.invalidate(providersListProvider(providerQuery)),
                   ),
-                  const SizedBox(height: 18),
-                ],
-              );
-            },
-            loading: () => const SizedBox.shrink(),
-            error: (error, _) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(l10n.subcategoriesError(friendlyApiError(error)), style: const TextStyle(color: AppColors.muted)),
+                ),
+                data: (providers) => providers.isEmpty
+                    ? SliverToBoxAdapter(
+                        child: QMessage(
+                          compact: true,
+                          icon: Icons.person_search_outlined,
+                          title: l10n.prosEmptyTitle,
+                          message: l10n.prosEmptyCategory,
+                          action: l10n.changeLocation,
+                          onAction: () => context.push('/address-select'),
+                        ),
+                      )
+                    : SliverList.separated(
+                        itemCount: providers.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, i) => ProCard(
+                          provider: providers[i],
+                          onTap: () => context.push('/provider/${providers[i].id}'),
+                        ),
+                      ),
+              ),
             ),
-          ),
-          SectionTitle(title: l10n.services),
-          const SizedBox(height: 8),
-          servicesAsync.when(
-            data: (services) => services.isEmpty
-                ? EmptyView(
-                    icon: Icons.home_repair_service_outlined,
-                    title: l10n.servicesEmptyTitle,
-                    subtitle: l10n.servicesEmptyCategory,
-                  )
-                : Column(
-                    children: services
-                        .map(
-                          (s) => Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: ServiceCard(
-                              title: s.localizedName(locale),
-                              detail: s.localizedDescription(locale).isEmpty
-                                  ? s.categoryName
-                                  : s.localizedDescription(locale),
-                              price: s.pricingType == 'fixed' && s.basePrice > 0
-                                  ? l10n.priceFrom(formatPrice(s.basePrice))
-                                  : l10n.priceOnRequest,
-                              imageAsset: s.imageAsset.isNotEmpty
-                                  ? s.imageAsset
-                                  : (serviceArtwork(name: s.name, slug: s.slug) ?? s.iconAsset),
-                              imageFit: (s.imageAsset.isNotEmpty
-                                          ? s.imageAsset
-                                          : (serviceArtwork(name: s.name, slug: s.slug) ?? s.iconAsset))
-                                      .toLowerCase()
-                                      .endsWith('.png')
-                                  ? BoxFit.contain
-                                  : BoxFit.cover,
-                              onTap: () => context.push('/service/${s.id}'),
-                            ),
-                          ),
-                        )
-                        .toList(),
-                  ),
-            loading: () => const LoadingView(),
-            error: (e, _) => ErrorView(
-              message: friendlyApiError(e),
-              onRetry: () => ref.invalidate(servicesProvider(slug)),
-            ),
-          ),
-          const SizedBox(height: 16),
-          SectionTitle(title: l10n.prosInCategory),
-          const SizedBox(height: 8),
-          providersAsync.when(
-            data: (providers) => providers.isEmpty
-                ? EmptyView(
-                    icon: Icons.person_search_outlined,
-                    title: l10n.prosEmptyTitle,
-                    subtitle: l10n.prosEmptyCategory,
-                  )
-                : Column(
-                    children: providers
-                        .map(
-                          (p) => Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: SpecialistCard(
-                              name: p.displayName,
-                              specialty: p.description.isEmpty
-                                  ? l10n.homeServicesPro
-                                  : p.description,
-                              rating: p.reviewsCount > 0
-                                  ? p.ratingAvg.toStringAsFixed(1)
-                                  : l10n.noReviews,
-                              location: p.city.isNotEmpty
-                                  ? p.city
-                                  : location.city.localizedName(l10n),
-                              imageUrl: p.avatar,
-                              onTap: () => context.push('/provider/${p.id}'),
-                            ),
-                          ),
-                        )
-                        .toList(),
-                  ),
-            loading: () => const LoadingView(),
-            error: (e, _) => ErrorView(
-              message: friendlyApiError(e),
-              onRetry: () =>
-                  ref.invalidate(providersListProvider(providerQuery)),
-            ),
-          ),
-        ],
+            SliverToBoxAdapter(child: SizedBox(height: 32 + MediaQuery.paddingOf(context).bottom)),
+          ],
+        ),
       ),
     );
   }

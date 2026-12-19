@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../ds/components.dart';
 import '../../../l10n/l10n.dart';
 import '../../auth/data/auth_controller.dart';
 import '../../auth/presentation/guest_gate.dart';
@@ -35,7 +36,7 @@ class AppShell extends ConsumerWidget {
     final index = ref.watch(shellTabProvider);
 
     final List<Widget> pages;
-    final List<NavigationDestination> items;
+    final List<QNavItem> items;
     if (isProviderMode) {
       pages = const [
         ProviderDashboardScreen(),
@@ -44,26 +45,10 @@ class AppShell extends ConsumerWidget {
         ProfileScreen(),
       ];
       items = [
-        NavigationDestination(
-          icon: const Icon(Icons.space_dashboard_outlined),
-          selectedIcon: const Icon(Icons.space_dashboard_rounded),
-          label: l10n.navWorkspace,
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.receipt_long_outlined),
-          selectedIcon: const Icon(Icons.receipt_long_rounded),
-          label: l10n.navOrders,
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.chat_bubble_outline),
-          selectedIcon: const Icon(Icons.chat_bubble_rounded),
-          label: l10n.navChats,
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.person_outline),
-          selectedIcon: const Icon(Icons.person_rounded),
-          label: l10n.navProfile,
-        ),
+        QNavItem(icon: Icons.space_dashboard_outlined, activeIcon: Icons.space_dashboard_rounded, label: l10n.navWorkspace),
+        QNavItem(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long_rounded, label: l10n.navOrders),
+        QNavItem(icon: Icons.chat_bubble_outline, activeIcon: Icons.chat_bubble_rounded, label: l10n.navChats),
+        QNavItem(icon: Icons.person_outline, activeIcon: Icons.person_rounded, label: l10n.navProfile),
       ];
     } else {
       pages = [
@@ -88,37 +73,19 @@ class AppShell extends ConsumerWidget {
         const ProfileScreen(),
       ];
       items = [
-        NavigationDestination(
-          icon: const Icon(Icons.home_outlined),
-          selectedIcon: const Icon(Icons.home_rounded),
-          label: l10n.navHome,
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.search_rounded),
-          selectedIcon: const Icon(Icons.search_rounded),
-          label: l10n.navSearch,
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.receipt_long_outlined),
-          selectedIcon: const Icon(Icons.receipt_long_rounded),
-          label: l10n.navOrders,
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.chat_bubble_outline),
-          selectedIcon: const Icon(Icons.chat_bubble_rounded),
-          label: l10n.navChats,
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.person_outline),
-          selectedIcon: const Icon(Icons.person_rounded),
-          label: l10n.navProfile,
-        ),
+        QNavItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: l10n.navHome),
+        QNavItem(icon: Icons.search_rounded, activeIcon: Icons.manage_search_rounded, label: l10n.navSearch),
+        QNavItem(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long_rounded, label: l10n.navOrders),
+        QNavItem(icon: Icons.chat_bubble_outline, activeIcon: Icons.chat_bubble_rounded, label: l10n.navChats),
+        QNavItem(icon: Icons.person_outline, activeIcon: Icons.person_rounded, label: l10n.navProfile),
       ];
     }
 
     final safeIndex = index >= pages.length ? 0 : index;
 
     return Scaffold(
+      extendBody: true,
+      backgroundColor: Colors.transparent,
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 220),
         switchInCurve: Curves.easeOutCubic,
@@ -128,11 +95,10 @@ class AppShell extends ConsumerWidget {
           children: pages,
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: safeIndex,
-        onDestinationSelected: (i) =>
-            ref.read(shellTabProvider.notifier).state = i,
-        destinations: items,
+      bottomNavigationBar: QNavBar(
+        items: items,
+        index: safeIndex,
+        onTap: (i) => ref.read(shellTabProvider.notifier).state = i,
       ),
     );
   }

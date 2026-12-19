@@ -163,6 +163,12 @@ abstract class AppLocalizations {
   /// **'Принимаю заказы'**
   String get acceptingOrdersToggle;
 
+  /// No description provided for @account.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт'**
+  String get account;
+
   /// No description provided for @add.
   ///
   /// In ru, this message translates to:
@@ -205,11 +211,35 @@ abstract class AppLocalizations {
   /// **'Адрес не указан'**
   String get addressNotSpecified;
 
+  /// No description provided for @aiAsk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спросить AI'**
+  String get aiAsk;
+
   /// No description provided for @aiAssistant.
   ///
   /// In ru, this message translates to:
   /// **'AI-помощник'**
   String get aiAssistant;
+
+  /// No description provided for @aiEntrySubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опишите проблему или пришлите фото. AI подскажет услугу и примерную цену.'**
+  String get aiEntrySubtitle;
+
+  /// No description provided for @aiEntryTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не знаете, кого позвать?'**
+  String get aiEntryTitle;
+
+  /// No description provided for @allCategories.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все категории'**
+  String get allCategories;
 
   /// No description provided for @allOrders.
   ///
@@ -265,6 +295,12 @@ abstract class AppLocalizations {
   /// **'{area} м²'**
   String areaValue(String area);
 
+  /// No description provided for @available.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободен'**
+  String get available;
+
   /// No description provided for @back.
   ///
   /// In ru, this message translates to:
@@ -294,6 +330,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Это увидят клиенты в вашем профиле.'**
   String get basicsHint;
+
+  /// No description provided for @bookNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заказать'**
+  String get bookNow;
 
   /// No description provided for @brandModel.
   ///
@@ -637,6 +679,12 @@ abstract class AppLocalizations {
   /// **'Удалить фото'**
   String get deletePhoto;
 
+  /// No description provided for @demoLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демо'**
+  String get demoLabel;
+
   /// No description provided for @describeProblemHint.
   ///
   /// In ru, this message translates to:
@@ -684,6 +732,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Редактировать профиль'**
   String get editProfile;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
 
   /// No description provided for @emergencyWarning.
   ///
@@ -859,11 +913,35 @@ abstract class AppLocalizations {
   /// **'Имя'**
   String get firstName;
 
+  /// No description provided for @fromLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'от'**
+  String get fromLabel;
+
   /// No description provided for @gallery.
   ///
   /// In ru, this message translates to:
   /// **'Галерея'**
   String get gallery;
+
+  /// No description provided for @greetDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добрый день'**
+  String get greetDay;
+
+  /// No description provided for @greetEvening.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добрый вечер'**
+  String get greetEvening;
+
+  /// No description provided for @greetMorning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доброе утро'**
+  String get greetMorning;
 
   /// No description provided for @guestBecomeProvider.
   ///
@@ -925,6 +1003,12 @@ abstract class AppLocalizations {
   /// **'Здравствуйте, {name}'**
   String helloName(String name);
 
+  /// No description provided for @heroTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что нужно сделать дома?'**
+  String get heroTitle;
+
   /// No description provided for @homeHeadline.
   ///
   /// In ru, this message translates to:
@@ -954,6 +1038,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Оценка часов (необязательно)'**
   String get hoursOptional;
+
+  /// No description provided for @howItWorks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как это работает'**
+  String get howItWorks;
 
   /// No description provided for @kmFromYou.
   ///
@@ -1237,6 +1327,12 @@ abstract class AppLocalizations {
   /// **'Нужен осмотр'**
   String get needsInspection;
 
+  /// No description provided for @newPro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый специалист'**
+  String get newPro;
+
   /// No description provided for @newProperty.
   ///
   /// In ru, this message translates to:
@@ -1266,6 +1362,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Добавьте квартиру или дом, чтобы вести паспорт жилья, технику и напоминания.'**
   String get noPropertiesHint;
+
+  /// No description provided for @noRatingYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'—'**
+  String get noRatingYet;
 
   /// No description provided for @noReviews.
   ///
@@ -1309,11 +1411,29 @@ abstract class AppLocalizations {
   /// **'Описание предложения'**
   String get offerDescription;
 
+  /// No description provided for @onboardText1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уборка, сантехника, электрика, ремонт техники и другое.'**
+  String get onboardText1;
+
+  /// No description provided for @onboardTitle1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мастера для дома в вашем городе'**
+  String get onboardTitle1;
+
   /// No description provided for @open.
   ///
   /// In ru, this message translates to:
   /// **'Открыть'**
   String get open;
+
+  /// No description provided for @orContinue.
+  ///
+  /// In ru, this message translates to:
+  /// **'или'**
+  String get orContinue;
 
   /// No description provided for @orderAddressHint.
   ///
@@ -1374,6 +1494,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Статус заказа обновлён'**
   String get orderStatusUpdated;
+
+  /// No description provided for @ordersDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, =0{нет заказов} one{{count} заказ} few{{count} заказа} many{{count} заказов} other{{count} заказа}}'**
+  String ordersDone(int count);
 
   /// No description provided for @ordersEmpty.
   ///
@@ -1591,6 +1717,12 @@ abstract class AppLocalizations {
   /// **'Возможная проблема'**
   String get possibleProblem;
 
+  /// No description provided for @preferences.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки'**
+  String get preferences;
+
   /// No description provided for @preliminaryEstimate.
   ///
   /// In ru, this message translates to:
@@ -1656,6 +1788,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Единица'**
   String get priceUnit;
+
+  /// No description provided for @proBannerAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стать специалистом'**
+  String get proBannerAction;
+
+  /// No description provided for @proBannerSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получайте заказы от клиентов в своём городе.'**
+  String get proBannerSubtitle;
+
+  /// No description provided for @proBannerTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы мастер?'**
+  String get proBannerTitle;
 
   /// No description provided for @profileAndServices.
   ///
@@ -1734,6 +1884,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Название (напр. Моя квартира)'**
   String get propertyNameHint;
+
+  /// No description provided for @prosCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, =0{нет специалистов} one{{count} специалист} few{{count} специалиста} many{{count} специалистов} other{{count} специалиста}}'**
+  String prosCount(int count);
 
   /// No description provided for @prosEmptyCategory.
   ///
@@ -2005,6 +2161,12 @@ abstract class AppLocalizations {
   /// **'Радиус поиска'**
   String get searchRadius;
 
+  /// No description provided for @searchTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск'**
+  String get searchTitle;
+
   /// No description provided for @seeAll.
   ///
   /// In ru, this message translates to:
@@ -2076,6 +2238,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Добавьте услуги, чтобы клиенты могли оформить заказ.'**
   String get servicesAndPricesHint;
+
+  /// No description provided for @servicesCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, =0{нет услуг} one{{count} услуга} few{{count} услуги} many{{count} услуг} other{{count} услуги}}'**
+  String servicesCount(int count);
 
   /// No description provided for @servicesEmptyCategory.
   ///
@@ -2155,6 +2323,30 @@ abstract class AppLocalizations {
   /// **'Начать работу'**
   String get startWork;
 
+  /// No description provided for @statExperience.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опыт'**
+  String get statExperience;
+
+  /// No description provided for @statOrders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заказы'**
+  String get statOrders;
+
+  /// No description provided for @statRating.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рейтинг'**
+  String get statRating;
+
+  /// No description provided for @statReviews.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отзывы'**
+  String get statReviews;
+
   /// No description provided for @statusAccepted.
   ///
   /// In ru, this message translates to:
@@ -2215,6 +2407,24 @@ abstract class AppLocalizations {
   /// **'Возврат'**
   String get statusRefunded;
 
+  /// No description provided for @step1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите услугу и специалиста'**
+  String get step1;
+
+  /// No description provided for @step2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опишите задачу и адрес'**
+  String get step2;
+
+  /// No description provided for @step3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Специалист подтвердит заказ, детали обсудите в чате'**
+  String get step3;
+
   /// No description provided for @subcategories.
   ///
   /// In ru, this message translates to:
@@ -2244,6 +2454,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Время'**
   String get time;
+
+  /// No description provided for @tools.
+  ///
+  /// In ru, this message translates to:
+  /// **'Инструменты'**
+  String get tools;
+
+  /// No description provided for @trustChat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чат с мастером'**
+  String get trustChat;
+
+  /// No description provided for @trustPrice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена известна заранее'**
+  String get trustPrice;
+
+  /// No description provided for @trustVerified.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверенные профили'**
+  String get trustVerified;
 
   /// No description provided for @upcomingReminders.
   ///
@@ -2310,6 +2544,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Укажите корректную цену'**
   String get validationPrice;
+
+  /// No description provided for @verifiedLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверен'**
+  String get verifiedLabel;
+
+  /// No description provided for @viewList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список'**
+  String get viewList;
+
+  /// No description provided for @viewMap.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карта'**
+  String get viewMap;
 
   /// No description provided for @visionDescriptionHint.
   ///
@@ -2400,6 +2652,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{years, plural, one{{years} год опыта} few{{years} года опыта} many{{years} лет опыта} other{{years} года опыта}}'**
   String yearsExperience(int years);
+
+  /// No description provided for @yearsShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'{years} г.'**
+  String yearsShort(int years);
 
   /// No description provided for @yes.
   ///

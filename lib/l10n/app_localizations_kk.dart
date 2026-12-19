@@ -43,6 +43,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get acceptingOrdersToggle => 'Тапсырыс қабылдаймын';
 
   @override
+  String get account => 'Аккаунт';
+
+  @override
   String get add => 'Қосу';
 
   @override
@@ -64,7 +67,20 @@ class AppLocalizationsKk extends AppLocalizations {
   String get addressNotSpecified => 'Мекенжай көрсетілмеген';
 
   @override
+  String get aiAsk => 'AI-дан сұрау';
+
+  @override
   String get aiAssistant => 'AI-көмекші';
+
+  @override
+  String get aiEntrySubtitle =>
+      'Мәселені сипаттаңыз немесе фото жіберіңіз. AI қызметті және шамамен бағаны ұсынады.';
+
+  @override
+  String get aiEntryTitle => 'Кімді шақыруды білмейсіз бе?';
+
+  @override
+  String get allCategories => 'Барлық санаттар';
 
   @override
   String get allOrders => 'Барлық тапсырыстар';
@@ -96,6 +112,9 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
+  String get available => 'Бос';
+
+  @override
   String get back => 'Артқа';
 
   @override
@@ -109,6 +128,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get basicsHint => 'Мұны клиенттер профиліңізде көреді.';
+
+  @override
+  String get bookNow => 'Тапсырыс беру';
 
   @override
   String get brandModel => 'Бренд/үлгі';
@@ -294,6 +316,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get deletePhoto => 'Фотоны жою';
 
   @override
+  String get demoLabel => 'Демо';
+
+  @override
   String get describeProblemHint => 'Мәселені сипаттаңыз...';
 
   @override
@@ -318,6 +343,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get editProfile => 'Профильді өңдеу';
+
+  @override
+  String get emailLabel => 'Email';
 
   @override
   String get emergencyWarning =>
@@ -418,7 +446,19 @@ class AppLocalizationsKk extends AppLocalizations {
   String get firstName => 'Аты';
 
   @override
+  String get fromLabel => 'бастап';
+
+  @override
   String get gallery => 'Галерея';
+
+  @override
+  String get greetDay => 'Қайырлы күн';
+
+  @override
+  String get greetEvening => 'Қайырлы кеш';
+
+  @override
+  String get greetMorning => 'Қайырлы таң';
 
   @override
   String get guestBecomeProvider => 'Мен маманмын: қызмет ұсыну';
@@ -455,6 +495,9 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
+  String get heroTitle => 'Үйде не істеу керек?';
+
+  @override
   String get homeHeadline => 'Үй қызметтері\nбір жерде';
 
   @override
@@ -469,6 +512,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get hoursOptional => 'Сағат саны (міндетті емес)';
+
+  @override
+  String get howItWorks => 'Бұл қалай жұмыс істейді';
 
   @override
   String kmFromYou(String km) {
@@ -625,6 +671,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get needsInspection => 'Қарап шығу қажет';
 
   @override
+  String get newPro => 'Жаңа маман';
+
+  @override
   String get newProperty => 'Жаңа нысан';
 
   @override
@@ -639,6 +688,9 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get noPropertiesHint =>
       'Тұрғын үй паспортын, техниканы және еске салғыштарды жүргізу үшін пәтерді немесе үйді қосыңыз.';
+
+  @override
+  String get noRatingYet => '—';
 
   @override
   String get noReviews => 'Пікір жоқ';
@@ -663,7 +715,17 @@ class AppLocalizationsKk extends AppLocalizations {
   String get offerDescription => 'Ұсыныс сипаттамасы';
 
   @override
+  String get onboardText1 =>
+      'Тазалау, сантехника, электр, техника жөндеу және т.б.';
+
+  @override
+  String get onboardTitle1 => 'Қалаңыздағы үй шеберлері';
+
+  @override
   String get open => 'Ашу';
+
+  @override
+  String get orContinue => 'немесе';
 
   @override
   String get orderAddressHint => 'Қала, көше, үй, пәтер';
@@ -698,6 +760,11 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get orderStatusUpdated => 'Тапсырыс күйі жаңартылды';
+
+  @override
+  String ordersDone(int count) {
+    return '$count тапсырыс';
+  }
 
   @override
   String get ordersEmpty => 'Әзірге тапсырыс жоқ';
@@ -811,6 +878,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get possibleProblem => 'Ықтимал мәселе';
 
   @override
+  String get preferences => 'Баптаулар';
+
+  @override
   String get preliminaryEstimate => 'Алдын ала бағалау';
 
   @override
@@ -845,6 +915,16 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get priceUnit => 'Өлшем бірлігі';
+
+  @override
+  String get proBannerAction => 'Маман болу';
+
+  @override
+  String get proBannerSubtitle =>
+      'Өз қалаңыздағы клиенттерден тапсырыс алыңыз.';
+
+  @override
+  String get proBannerTitle => 'Сіз шеберсіз бе?';
 
   @override
   String get profileAndServices => 'Профиль және қызметтер';
@@ -885,6 +965,11 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get propertyNameHint => 'Атауы (мысалы, Менің пәтерім)';
+
+  @override
+  String prosCount(int count) {
+    return '$count маман';
+  }
 
   @override
   String get prosEmptyCategory =>
@@ -1049,6 +1134,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get searchRadius => 'Іздеу радиусы';
 
   @override
+  String get searchTitle => 'Іздеу';
+
+  @override
   String get seeAll => 'Барлығы';
 
   @override
@@ -1088,6 +1176,11 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get servicesAndPricesHint =>
       'Клиенттер тапсырыс бере алуы үшін қызметтер қосыңыз.';
+
+  @override
+  String servicesCount(int count) {
+    return '$count қызмет';
+  }
 
   @override
   String get servicesEmptyCategory =>
@@ -1132,6 +1225,18 @@ class AppLocalizationsKk extends AppLocalizations {
   String get startWork => 'Жұмысты бастау';
 
   @override
+  String get statExperience => 'Тәжірибе';
+
+  @override
+  String get statOrders => 'Тапсырыстар';
+
+  @override
+  String get statRating => 'Рейтинг';
+
+  @override
+  String get statReviews => 'Пікірлер';
+
+  @override
   String get statusAccepted => 'Расталды';
 
   @override
@@ -1163,6 +1268,16 @@ class AppLocalizationsKk extends AppLocalizations {
   String get statusRefunded => 'Қайтарылды';
 
   @override
+  String get step1 => 'Қызмет пен маманды таңдаңыз';
+
+  @override
+  String get step2 => 'Тапсырма мен мекенжайды жазыңыз';
+
+  @override
+  String get step3 =>
+      'Маман тапсырысты растайды, егжей-тегжейін чатта талқылайсыз';
+
+  @override
   String get subcategories => 'Ішкі санаттар';
 
   @override
@@ -1178,6 +1293,18 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get time => 'Уақыты';
+
+  @override
+  String get tools => 'Құралдар';
+
+  @override
+  String get trustChat => 'Шебермен чат';
+
+  @override
+  String get trustPrice => 'Баға алдын ала белгілі';
+
+  @override
+  String get trustVerified => 'Тексерілген профильдер';
 
   @override
   String get upcomingReminders => 'Жақын еске салғыштар';
@@ -1212,6 +1339,15 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get validationPrice => 'Дұрыс бағаны көрсетіңіз';
+
+  @override
+  String get verifiedLabel => 'Тексерілген';
+
+  @override
+  String get viewList => 'Тізім';
+
+  @override
+  String get viewMap => 'Карта';
 
   @override
   String get visionDescriptionHint =>
@@ -1264,6 +1400,11 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String yearsExperience(int years) {
     return '$years жыл тәжірибе';
+  }
+
+  @override
+  String yearsShort(int years) {
+    return '$years ж.';
   }
 
   @override

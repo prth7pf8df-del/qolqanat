@@ -44,6 +44,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get acceptingOrdersToggle => 'Принимаю заказы';
 
   @override
+  String get account => 'Аккаунт';
+
+  @override
   String get add => 'Добавить';
 
   @override
@@ -65,7 +68,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get addressNotSpecified => 'Адрес не указан';
 
   @override
+  String get aiAsk => 'Спросить AI';
+
+  @override
   String get aiAssistant => 'AI-помощник';
+
+  @override
+  String get aiEntrySubtitle =>
+      'Опишите проблему или пришлите фото. AI подскажет услугу и примерную цену.';
+
+  @override
+  String get aiEntryTitle => 'Не знаете, кого позвать?';
+
+  @override
+  String get allCategories => 'Все категории';
 
   @override
   String get allOrders => 'Все заказы';
@@ -97,6 +113,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get available => 'Свободен';
+
+  @override
   String get back => 'Назад';
 
   @override
@@ -110,6 +129,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get basicsHint => 'Это увидят клиенты в вашем профиле.';
+
+  @override
+  String get bookNow => 'Заказать';
 
   @override
   String get brandModel => 'Бренд/модель';
@@ -295,6 +317,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deletePhoto => 'Удалить фото';
 
   @override
+  String get demoLabel => 'Демо';
+
+  @override
   String get describeProblemHint => 'Опишите проблему...';
 
   @override
@@ -319,6 +344,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get editProfile => 'Редактировать профиль';
+
+  @override
+  String get emailLabel => 'Email';
 
   @override
   String get emergencyWarning =>
@@ -424,7 +452,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get firstName => 'Имя';
 
   @override
+  String get fromLabel => 'от';
+
+  @override
   String get gallery => 'Галерея';
+
+  @override
+  String get greetDay => 'Добрый день';
+
+  @override
+  String get greetEvening => 'Добрый вечер';
+
+  @override
+  String get greetMorning => 'Доброе утро';
 
   @override
   String get guestBecomeProvider => 'Я специалист: предложить услуги';
@@ -462,6 +502,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get heroTitle => 'Что нужно сделать дома?';
+
+  @override
   String get homeHeadline => 'Домашние услуги\nв одном месте';
 
   @override
@@ -476,6 +519,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get hoursOptional => 'Оценка часов (необязательно)';
+
+  @override
+  String get howItWorks => 'Как это работает';
 
   @override
   String kmFromYou(String km) {
@@ -632,6 +678,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get needsInspection => 'Нужен осмотр';
 
   @override
+  String get newPro => 'Новый специалист';
+
+  @override
   String get newProperty => 'Новый объект';
 
   @override
@@ -646,6 +695,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get noPropertiesHint =>
       'Добавьте квартиру или дом, чтобы вести паспорт жилья, технику и напоминания.';
+
+  @override
+  String get noRatingYet => '—';
 
   @override
   String get noReviews => 'Нет отзывов';
@@ -670,7 +722,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get offerDescription => 'Описание предложения';
 
   @override
+  String get onboardText1 =>
+      'Уборка, сантехника, электрика, ремонт техники и другое.';
+
+  @override
+  String get onboardTitle1 => 'Мастера для дома в вашем городе';
+
+  @override
   String get open => 'Открыть';
+
+  @override
+  String get orContinue => 'или';
 
   @override
   String get orderAddressHint => 'Город, улица, дом, квартира';
@@ -705,6 +767,20 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get orderStatusUpdated => 'Статус заказа обновлён';
+
+  @override
+  String ordersDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count заказа',
+      many: '$count заказов',
+      few: '$count заказа',
+      one: '$count заказ',
+      zero: 'нет заказов',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get ordersEmpty => 'Заказов пока нет';
@@ -817,6 +893,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get possibleProblem => 'Возможная проблема';
 
   @override
+  String get preferences => 'Настройки';
+
+  @override
   String get preliminaryEstimate => 'Предварительная оценка';
 
   @override
@@ -851,6 +930,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get priceUnit => 'Единица';
+
+  @override
+  String get proBannerAction => 'Стать специалистом';
+
+  @override
+  String get proBannerSubtitle =>
+      'Получайте заказы от клиентов в своём городе.';
+
+  @override
+  String get proBannerTitle => 'Вы мастер?';
 
   @override
   String get profileAndServices => 'Профиль и услуги';
@@ -890,6 +979,20 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get propertyNameHint => 'Название (напр. Моя квартира)';
+
+  @override
+  String prosCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count специалиста',
+      many: '$count специалистов',
+      few: '$count специалиста',
+      one: '$count специалист',
+      zero: 'нет специалистов',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get prosEmptyCategory =>
@@ -1073,6 +1176,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get searchRadius => 'Радиус поиска';
 
   @override
+  String get searchTitle => 'Поиск';
+
+  @override
   String get seeAll => 'Все';
 
   @override
@@ -1122,6 +1228,20 @@ class AppLocalizationsRu extends AppLocalizations {
       'Добавьте услуги, чтобы клиенты могли оформить заказ.';
 
   @override
+  String servicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count услуги',
+      many: '$count услуг',
+      few: '$count услуги',
+      one: '$count услуга',
+      zero: 'нет услуг',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get servicesEmptyCategory =>
       'В этой категории пока нет активных услуг.';
 
@@ -1164,6 +1284,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get startWork => 'Начать работу';
 
   @override
+  String get statExperience => 'Опыт';
+
+  @override
+  String get statOrders => 'Заказы';
+
+  @override
+  String get statRating => 'Рейтинг';
+
+  @override
+  String get statReviews => 'Отзывы';
+
+  @override
   String get statusAccepted => 'Подтверждён';
 
   @override
@@ -1195,6 +1327,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get statusRefunded => 'Возврат';
 
   @override
+  String get step1 => 'Выберите услугу и специалиста';
+
+  @override
+  String get step2 => 'Опишите задачу и адрес';
+
+  @override
+  String get step3 => 'Специалист подтвердит заказ, детали обсудите в чате';
+
+  @override
   String get subcategories => 'Подкатегории';
 
   @override
@@ -1210,6 +1351,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get time => 'Время';
+
+  @override
+  String get tools => 'Инструменты';
+
+  @override
+  String get trustChat => 'Чат с мастером';
+
+  @override
+  String get trustPrice => 'Цена известна заранее';
+
+  @override
+  String get trustVerified => 'Проверенные профили';
 
   @override
   String get upcomingReminders => 'Ближайшие напоминания';
@@ -1244,6 +1397,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get validationPrice => 'Укажите корректную цену';
+
+  @override
+  String get verifiedLabel => 'Проверен';
+
+  @override
+  String get viewList => 'Список';
+
+  @override
+  String get viewMap => 'Карта';
 
   @override
   String get visionDescriptionHint => 'Например: течёт труба под раковиной';
@@ -1303,6 +1465,11 @@ class AppLocalizationsRu extends AppLocalizations {
       one: '$years год опыта',
     );
     return '$_temp0';
+  }
+
+  @override
+  String yearsShort(int years) {
+    return '$years г.';
   }
 
   @override

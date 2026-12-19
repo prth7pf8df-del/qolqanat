@@ -43,6 +43,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acceptingOrdersToggle => 'Accepting orders';
 
   @override
+  String get account => 'Account';
+
+  @override
   String get add => 'Add';
 
   @override
@@ -64,7 +67,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addressNotSpecified => 'No address given';
 
   @override
+  String get aiAsk => 'Ask AI';
+
+  @override
   String get aiAssistant => 'AI assistant';
+
+  @override
+  String get aiEntrySubtitle =>
+      'Describe the problem or send a photo. AI suggests the service and a rough price.';
+
+  @override
+  String get aiEntryTitle => 'Not sure who to call?';
+
+  @override
+  String get allCategories => 'All categories';
 
   @override
   String get allOrders => 'All orders';
@@ -96,6 +112,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get available => 'Available';
+
+  @override
   String get back => 'Back';
 
   @override
@@ -109,6 +128,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get basicsHint => 'Customers see this on your profile.';
+
+  @override
+  String get bookNow => 'Book';
 
   @override
   String get brandModel => 'Brand/model';
@@ -294,6 +316,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletePhoto => 'Delete photo';
 
   @override
+  String get demoLabel => 'Demo';
+
+  @override
   String get describeProblemHint => 'Describe the problem...';
 
   @override
@@ -318,6 +343,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editProfile => 'Edit profile';
+
+  @override
+  String get emailLabel => 'Email';
 
   @override
   String get emergencyWarning =>
@@ -423,7 +451,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get firstName => 'First name';
 
   @override
+  String get fromLabel => 'from';
+
+  @override
   String get gallery => 'Gallery';
+
+  @override
+  String get greetDay => 'Good afternoon';
+
+  @override
+  String get greetEvening => 'Good evening';
+
+  @override
+  String get greetMorning => 'Good morning';
 
   @override
   String get guestBecomeProvider => 'I\'m a pro: offer my services';
@@ -461,6 +501,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get heroTitle => 'What needs doing at home?';
+
+  @override
   String get homeHeadline => 'Home services,\nall in one place';
 
   @override
@@ -475,6 +518,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hoursOptional => 'Estimated hours (optional)';
+
+  @override
+  String get howItWorks => 'How it works';
 
   @override
   String kmFromYou(String km) {
@@ -629,6 +675,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get needsInspection => 'Inspection needed';
 
   @override
+  String get newPro => 'New pro';
+
+  @override
   String get newProperty => 'New property';
 
   @override
@@ -643,6 +692,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noPropertiesHint =>
       'Add an apartment or house to keep its records, appliances and reminders.';
+
+  @override
+  String get noRatingYet => '—';
 
   @override
   String get noReviews => 'No reviews';
@@ -667,7 +719,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offerDescription => 'Offer description';
 
   @override
+  String get onboardText1 =>
+      'Cleaning, plumbing, electrics, appliance repair and more.';
+
+  @override
+  String get onboardTitle1 => 'Home pros in your city';
+
+  @override
   String get open => 'Open';
+
+  @override
+  String get orContinue => 'or';
 
   @override
   String get orderAddressHint => 'City, street, building, apartment';
@@ -702,6 +764,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderStatusUpdated => 'Order status updated';
+
+  @override
+  String ordersDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders',
+      one: '$count order',
+      zero: 'no orders',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get ordersEmpty => 'No orders yet';
@@ -815,6 +889,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get possibleProblem => 'Possible problem';
 
   @override
+  String get preferences => 'Preferences';
+
+  @override
   String get preliminaryEstimate => 'Rough estimate';
 
   @override
@@ -849,6 +926,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get priceUnit => 'Unit';
+
+  @override
+  String get proBannerAction => 'Become a pro';
+
+  @override
+  String get proBannerSubtitle => 'Get orders from customers in your city.';
+
+  @override
+  String get proBannerTitle => 'Are you a pro?';
 
   @override
   String get profileAndServices => 'Profile and services';
@@ -889,6 +975,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get propertyNameHint => 'Name (e.g. My apartment)';
+
+  @override
+  String prosCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pros',
+      one: '$count pro',
+      zero: 'no pros',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get prosEmptyCategory => 'No pros in this category in your city yet.';
@@ -1063,6 +1161,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchRadius => 'Search radius';
 
   @override
+  String get searchTitle => 'Search';
+
+  @override
   String get seeAll => 'See all';
 
   @override
@@ -1109,6 +1210,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get servicesAndPricesHint => 'Add services so customers can book you.';
 
   @override
+  String servicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count services',
+      one: '$count service',
+      zero: 'no services',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get servicesEmptyCategory =>
       'There are no active services in this category yet.';
 
@@ -1151,6 +1264,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startWork => 'Start work';
 
   @override
+  String get statExperience => 'Experience';
+
+  @override
+  String get statOrders => 'Orders';
+
+  @override
+  String get statRating => 'Rating';
+
+  @override
+  String get statReviews => 'Reviews';
+
+  @override
   String get statusAccepted => 'Confirmed';
 
   @override
@@ -1181,6 +1306,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusRefunded => 'Refunded';
 
   @override
+  String get step1 => 'Pick a service and a pro';
+
+  @override
+  String get step2 => 'Describe the job and address';
+
+  @override
+  String get step3 => 'The pro confirms the order; sort out details in chat';
+
+  @override
   String get subcategories => 'Subcategories';
 
   @override
@@ -1196,6 +1330,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get time => 'Time';
+
+  @override
+  String get tools => 'Tools';
+
+  @override
+  String get trustChat => 'Chat with the pro';
+
+  @override
+  String get trustPrice => 'Price agreed upfront';
+
+  @override
+  String get trustVerified => 'Verified profiles';
 
   @override
   String get upcomingReminders => 'Upcoming reminders';
@@ -1229,6 +1375,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationPrice => 'Enter a valid price';
+
+  @override
+  String get verifiedLabel => 'Verified';
+
+  @override
+  String get viewList => 'List';
+
+  @override
+  String get viewMap => 'Map';
 
   @override
   String get visionDescriptionHint =>
@@ -1287,6 +1442,11 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '$years year of experience',
     );
     return '$_temp0';
+  }
+
+  @override
+  String yearsShort(int years) {
+    return '$years yr';
   }
 
   @override

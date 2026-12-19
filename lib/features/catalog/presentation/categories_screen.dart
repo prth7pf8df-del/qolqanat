@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_client.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/common_widgets.dart';
-import '../../../core/widgets/service_artwork.dart';
+import '../../../ds/components.dart';
+import '../../../ds/marketplace.dart';
+import '../../../ds/tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../data/catalog_repository.dart';
 
@@ -18,80 +18,46 @@ class CategoriesScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final lang = Localizations.localeOf(context).languageCode;
     final categories = ref.watch(categoriesProvider);
+    const grid = SliverGridDelegateWithMaxCrossAxisExtent(
+      maxCrossAxisExtent: 200,
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 0.95,
+    );
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.categories)),
+      appBar: AppBar(title: Text(l10n.allCategories)),
       body: categories.when(
-        loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(
-          message: friendlyApiError(e),
-          onRetry: () => ref.invalidate(categoriesProvider),
+        loading: () => GridView.builder(
+          padding: const EdgeInsets.fromLTRB(QSpace.page, 8, QSpace.page, 28),
+          gridDelegate: grid,
+          itemCount: 8,
+          itemBuilder: (_, _) => const QSkeleton(radius: QRadius.md),
+        ),
+        error: (e, _) => QMessage(
+          tone: QBadgeKind.danger,
+          icon: Icons.wifi_off_rounded,
+          title: friendlyApiError(e),
+          action: l10n.retry,
+          onAction: () => ref.invalidate(categoriesProvider),
         ),
         data: (all) {
           final roots = all.where((c) => c.parentId == null).toList();
           if (roots.isEmpty) {
-            return EmptyView(
-              icon: Icons.category_outlined,
-              title: l10n.categoriesNotFound,
-            );
+            return QMessage(icon: Icons.category_outlined, title: l10n.categoriesNotFound);
           }
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(categoriesProvider),
             child: GridView.builder(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+              padding: const EdgeInsets.fromLTRB(QSpace.page, 8, QSpace.page, 28),
               itemCount: roots.length,
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 180,
-                mainAxisSpacing: 18,
-                crossAxisSpacing: 14,
-                childAspectRatio: 0.8,
-              ),
+              gridDelegate: grid,
               itemBuilder: (context, i) {
                 final c = roots[i];
-                return InkWell(
-                  onTap: () => context.push(
-                    '/category/${c.slug}',
-                    extra: c.localizedName(lang),
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceMuted,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: ServiceArtwork(
-                            assetPath: c.imageAsset,
-                            fit: BoxFit.cover,
-                            width: double.infinity,
-                            height: double.infinity,
-                            borderRadius: 16,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      // Two lines reserved so every photo in a row
-                      // is the same height.
-                      SizedBox(
-                        height: 34,
-                        child: Text(
-                          c.localizedName(lang),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            height: 1.25,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                return CategoryTile(
+                  title: c.localizedName(lang),
+                  subtitle: c.servicesCount > 0 ? l10n.servicesCount(c.servicesCount) : null,
+                  photo: categoryPhoto(c),
+                  onTap: () => context.push('/category/${c.slug}', extra: c.localizedName(lang)),
                 );
               },
             ),

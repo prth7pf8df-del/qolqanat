@@ -11,6 +11,7 @@
   "acceptingOrdersOff": "Вы временно скрыты из поиска по доступности",
   "acceptingOrdersOn": "Клиенты могут отправлять заявки",
   "acceptingOrdersToggle": "Принимаю заказы",
+  "account": "Аккаунт",
   "add": "Добавить",
   "addEquipment": "Добавить технику",
   "addService": "Добавить услугу",
@@ -18,7 +19,11 @@
   "addressLandmark": "Адрес или ориентир (необязательно)",
   "addressLandmarkHint": "Например: ул. Абая, 10",
   "addressNotSpecified": "Адрес не указан",
+  "aiAsk": "Спросить AI",
   "aiAssistant": "AI-помощник",
+  "aiEntrySubtitle": "Опишите проблему или пришлите фото. AI подскажет услугу и примерную цену.",
+  "aiEntryTitle": "Не знаете, кого позвать?",
+  "allCategories": "Все категории",
   "allOrders": "Все заказы",
   "allServicesAdded": "Все доступные услуги уже добавлены.",
   "amountDue": "Сумма к оплате",
@@ -35,11 +40,13 @@
       }
     }
   },
+  "available": "Свободен",
   "back": "Назад",
   "basedOnOffers": "Основано на предложениях",
   "basedOnOrders": "Основано на заказах",
   "basics": "Основное",
   "basicsHint": "Это увидят клиенты в вашем профиле.",
+  "bookNow": "Заказать",
   "brandModel": "Бренд/модель",
   "builtYear": "Год постройки: {year}",
   "@builtYear": {
@@ -125,6 +132,7 @@
   "deleteOfferConfirm": "Удалить предложение?",
   "deleteOfferHint": "Предложение нельзя удалить, пока по нему есть активный заказ.",
   "deletePhoto": "Удалить фото",
+  "demoLabel": "Демо",
   "describeProblemHint": "Опишите проблему...",
   "description": "Описание",
   "descriptionOptional": "Описание (необязательно)",
@@ -140,6 +148,7 @@
   },
   "edit": "Изменить",
   "editProfile": "Редактировать профиль",
+  "emailLabel": "Email",
   "emergencyWarning": "⚠️ Возможна аварийная ситуация. Если есть опасность — обратитесь в аварийную службу.",
   "equipment": "Техника",
   "equipmentAndWarranty": "Техника и гарантии",
@@ -183,7 +192,11 @@
   "findService": "Найти услугу",
   "findServiceInCategory": "Найти услугу этой категории",
   "firstName": "Имя",
+  "fromLabel": "от",
   "gallery": "Галерея",
+  "greetDay": "Добрый день",
+  "greetEvening": "Добрый вечер",
+  "greetMorning": "Доброе утро",
   "guestBecomeProvider": "Я специалист: предложить услуги",
   "guestChatsMessage": "Чат со специалистом открывается, когда вы оформляете заказ.",
   "guestChatsTitle": "Переписка доступна после входа",
@@ -201,11 +214,13 @@
       }
     }
   },
+  "heroTitle": "Что нужно сделать дома?",
   "homeHeadline": "Домашние услуги\nв одном месте",
   "homeSearchHint": "Найти услугу или специалиста",
   "homeServicesPro": "Специалист по дому",
   "homeSubheadline": "Сравните специалистов по цене, отзывам и опыту.",
   "hoursOptional": "Оценка часов (необязательно)",
+  "howItWorks": "Как это работает",
   "kmFromYou": "{km} км от вас",
   "@kmFromYou": {
     "placeholders": {
@@ -267,11 +282,13 @@
   "navSearch": "Поиск",
   "navWorkspace": "Кабинет",
   "needsInspection": "Нужен осмотр",
+  "newPro": "Новый специалист",
   "newProperty": "Новый объект",
   "no": "Нет",
   "noAccount": "Нет аккаунта? ",
   "noProperties": "Нет объектов",
   "noPropertiesHint": "Добавьте квартиру или дом, чтобы вести паспорт жилья, технику и напоминания.",
+  "noRatingYet": "—",
   "noReviews": "Нет отзывов",
   "notSpecifiedF": "Не указана",
   "notSpecifiedM": "Не указан",
@@ -279,7 +296,10 @@
   "notificationsEmpty": "Уведомлений пока нет",
   "notificationsEmptySubtitle": "Здесь будут новости по заказам и сообщениям.",
   "offerDescription": "Описание предложения",
+  "onboardText1": "Уборка, сантехника, электрика, ремонт техники и другое.",
+  "onboardTitle1": "Мастера для дома в вашем городе",
   "open": "Открыть",
+  "orContinue": "или",
   "orderAddressHint": "Город, улица, дом, квартира",
   "orderAddressRequired": "Укажите адрес",
   "orderAfterConfirm": "После подтверждения заказ появится в разделе «Мои заказы».",
@@ -297,6 +317,14 @@
   },
   "orderService": "Заказать услугу",
   "orderStatusUpdated": "Статус заказа обновлён",
+  "ordersDone": "{count, plural, =0{нет заказов} one{{count} заказ} few{{count} заказа} many{{count} заказов} other{{count} заказа}}",
+  "@ordersDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ordersEmpty": "Заказов пока нет",
   "ordersEmptyCustomer": "Выберите услугу и оформите первый заказ.",
   "ordersEmptyProvider": "Когда клиент оформит заказ, он появится здесь.",
@@ -333,6 +361,7 @@
   "portfolioLimit": "В портфолио можно добавить до 12 фотографий.",
   "possibleCauses": "Возможные причины:",
   "possibleProblem": "Возможная проблема",
+  "preferences": "Настройки",
   "preliminaryEstimate": "Предварительная оценка",
   "price": "Стоимость",
   "priceByAgreement": "По договорённости",
@@ -351,6 +380,9 @@
   "priceOnRequest": "Цена по запросу",
   "priceTenge": "Цена (₸)",
   "priceUnit": "Единица",
+  "proBannerAction": "Стать специалистом",
+  "proBannerSubtitle": "Получайте заказы от клиентов в своём городе.",
+  "proBannerTitle": "Вы мастер?",
   "profileAndServices": "Профиль и услуги",
   "profileAndServicesHint": "Обновите описание, цены и доступность.",
   "profileAppMode": "Режим приложения",
@@ -364,6 +396,14 @@
   "promoTitle": "Чистота и комфорт\nбез лишних забот",
   "property": "Объект",
   "propertyNameHint": "Название (напр. Моя квартира)",
+  "prosCount": "{count, plural, =0{нет специалистов} one{{count} специалист} few{{count} специалиста} many{{count} специалистов} other{{count} специалиста}}",
+  "@prosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prosEmptyCategory": "В вашем городе пока нет специалистов в этой категории.",
   "prosEmptyCityHint": "В этом городе пока мало специалистов. Попробуйте другой город или зайдите позже.",
   "prosEmptyNearbyHint": "Попробуйте увеличить радиус или изменить адрес.",
@@ -458,6 +498,7 @@
   "safeFirstActions": "Безопасные первые действия:",
   "save": "Сохранить",
   "searchRadius": "Радиус поиска",
+  "searchTitle": "Поиск",
   "seeAll": "Все",
   "selectService": "Выберите услугу",
   "service": "Услуга",
@@ -477,6 +518,14 @@
   "services": "Услуги",
   "servicesAndPrices": "Услуги и цены",
   "servicesAndPricesHint": "Добавьте услуги, чтобы клиенты могли оформить заказ.",
+  "servicesCount": "{count, plural, =0{нет услуг} one{{count} услуга} few{{count} услуги} many{{count} услуг} other{{count} услуги}}",
+  "@servicesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "servicesEmptyCategory": "В этой категории пока нет активных услуг.",
   "servicesEmptyTitle": "Услуг пока нет",
   "servicesNotFound": "Услуги не найдены.",
@@ -497,6 +546,10 @@
   "sortRating": "По рейтингу",
   "sorting": "Сортировка",
   "startWork": "Начать работу",
+  "statExperience": "Опыт",
+  "statOrders": "Заказы",
+  "statRating": "Рейтинг",
+  "statReviews": "Отзывы",
   "statusAccepted": "Подтверждён",
   "statusCancelled": "Отменён",
   "statusCompleted": "Завершён",
@@ -507,6 +560,9 @@
   "statusPaymentFailed": "Ошибка оплаты",
   "statusPending": "Ожидает подтверждения",
   "statusRefunded": "Возврат",
+  "step1": "Выберите услугу и специалиста",
+  "step2": "Опишите задачу и адрес",
+  "step3": "Специалист подтвердит заказ, детали обсудите в чате",
   "subcategories": "Подкатегории",
   "subcategoriesError": "Не удалось загрузить подкатегории: {error}",
   "@subcategoriesError": {
@@ -519,6 +575,10 @@
   "taskDescription": "Описание задачи",
   "temporarilyUnavailable": "Временно недоступен",
   "time": "Время",
+  "tools": "Инструменты",
+  "trustChat": "Чат с мастером",
+  "trustPrice": "Цена известна заранее",
+  "trustVerified": "Проверенные профили",
   "upcomingReminders": "Ближайшие напоминания",
   "uploadProblemPhoto": "Загрузите фото проблемы",
   "urgency": "Срочность",
@@ -530,6 +590,9 @@
   "validationPasswordsMismatch": "Пароли не совпадают",
   "validationPhone": "Введите корректный номер телефона",
   "validationPrice": "Укажите корректную цену",
+  "verifiedLabel": "Проверен",
+  "viewList": "Список",
+  "viewMap": "Карта",
   "visionDescriptionHint": "Например: течёт труба под раковиной",
   "visionIntro": "AI определит возможную проблему и предложит специалиста. Результат предварительный.",
   "warrantyNotSpecified": "Гарантия не указана",
@@ -553,6 +616,14 @@
   "writeMessage": "Написать",
   "yearsExperience": "{years, plural, one{{years} год опыта} few{{years} года опыта} many{{years} лет опыта} other{{years} года опыта}}",
   "@yearsExperience": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsShort": "{years} г.",
+  "@yearsShort": {
     "placeholders": {
       "years": {
         "type": "int"

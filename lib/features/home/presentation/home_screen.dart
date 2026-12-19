@@ -1,372 +1,490 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../../core/media/photos.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/common_widgets.dart';
-import '../../../core/widgets/service_artwork.dart';
+import '../../../ds/components.dart';
+import '../../../ds/marketplace.dart';
+import '../../../ds/tokens.dart';
+import '../../../l10n/l10n.dart';
+import '../../auth/data/auth_controller.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../location/data/location_controller.dart';
 import '../../providers/data/providers_repository.dart';
-import '../../auth/data/auth_models.dart';
 import 'app_shell.dart';
-import '../../auth/data/auth_controller.dart';
-import '../../../l10n/l10n.dart';
 
-class HomeScreen extends ConsumerStatefulWidget {
+const _c = QColors.light;
+
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
-  @override
-  ConsumerState<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends ConsumerState<HomeScreen> {
-  final _search = TextEditingController();
-  String _query = '';
 
   @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final selectedLocation = ref.watch(locationControllerProvider);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final location = ref.watch(locationControllerProvider);
     final categoriesAsync = ref.watch(categoriesProvider);
     final servicesAsync = ref.watch(servicesProvider(null));
-    final providerParams = <String, String?>{
+    final providerQuery = ProviderQuery({
       'available': 'true',
-      ...selectedLocation.toProviderParams(),
-    };
-    final providersAsync = ref.watch(providersListProvider(ProviderQuery(providerParams)));
+      ...location.toProviderParams(),
+    });
+    final providersAsync = ref.watch(providersListProvider(providerQuery));
+    final auth = ref.watch(authControllerProvider);
     final l10n = context.l10n;
     final lang = Localizations.localeOf(context).languageCode;
-    final location = selectedLocation.label(l10n);
 
-    return Scaffold(
-      backgroundColor: AppColors.bg,
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: AppColors.primary,
+    void openSearch() => ref.read(shellTabProvider.notifier).state = ShellTab.search;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: _c.surface50,
+        body: RefreshIndicator(
+          color: _c.brand,
           onRefresh: () async {
             ref.invalidate(categoriesProvider);
             ref.invalidate(servicesProvider(null));
-            ref.invalidate(providersListProvider(ProviderQuery(providerParams)));
+            ref.invalidate(providersListProvider(providerQuery));
           },
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: AppColors.softGreen,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    padding: const EdgeInsets.all(6),
-                    child: Image.asset('assets/images/app_icon_1024.png', fit: BoxFit.contain),
-                  ),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Text('Qolqanat', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: AppColors.primary)),
-                  ),
-                  if (ref.watch(authControllerProvider.select((s) => s.isAuthenticated)))
-                    IconButton(
-                      onPressed: () => context.push('/notifications'),
-                      tooltip: l10n.notifications,
-                      icon: const Icon(Icons.notifications_none_rounded),
-                      style: IconButton.styleFrom(backgroundColor: AppColors.surfaceMuted, foregroundColor: AppColors.text),
-                    )
-                  else
-                    TextButton(
-                      onPressed: () => context.push('/login'),
-                      child: Text(l10n.signIn),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              InkWell(
-                onTap: () => context.push('/address-select'),
-                borderRadius: BorderRadius.circular(8),
-                child: Row(
-                  children: [
-                    const Icon(Icons.location_on_outlined, size: 18, color: AppColors.primary),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(location, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppColors.muted, fontWeight: FontWeight.w500)),
-                    ),
-                    const SizedBox(width: 4),
-                    if (selectedLocation.hasCoordinates)
-                      Text(l10n.radiusKm(selectedLocation.radiusKm.toInt()), style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600)),
-                    const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.muted),
-                  ],
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: _Header(
+                  locationLabel: location.label(l10n),
+                  greeting: _greeting(context, auth.user?.firstName),
+                  signedIn: auth.isAuthenticated,
+                  onLocation: () => context.push('/address-select'),
+                  onSearch: openSearch,
                 ),
               ),
-              const SizedBox(height: 18),
-              Text(l10n.homeHeadline, style: const TextStyle(fontSize: 32, height: 1.15, fontWeight: FontWeight.w800, letterSpacing: -1.0, color: AppColors.text)),
-              const SizedBox(height: 8),
-              Text(l10n.homeSubheadline, style: const TextStyle(fontSize: 15, color: AppColors.muted, height: 1.4)),
-              const SizedBox(height: 20),
-              TextField(
-                controller: _search,
-                textInputAction: TextInputAction.search,
-                onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
-                onSubmitted: (v) => setState(() => _query = v.trim().toLowerCase()),
-                decoration: InputDecoration(
-                  hintText: l10n.homeSearchHint,
-                  prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primary),
-                  suffixIcon: _query.isEmpty
-                      ? null
-                      : IconButton(
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: () {
-                            _search.clear();
-                            setState(() => _query = '');
-                          },
-                        ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(QSpace.page, 20, QSpace.page, 0),
+                sliver: SliverToBoxAdapter(child: _TrustStrip()),
+              ),
+              SliverToBoxAdapter(
+                child: QSectionHeader(
+                  title: l10n.categories,
+                  action: l10n.seeAll,
+                  onAction: () => context.push('/categories'),
                 ),
               ),
-
-              const SizedBox(height: 28),
-              _SectionHeader(title: l10n.categories, action: l10n.seeAll, onAction: () => context.push('/categories')),
-              const SizedBox(height: 14),
-              categoriesAsync.when(
-                loading: () => const _LoadingBlock(height: 180),
-                error: (e, _) => _InlineRetry(message: friendlyApiError(e), onRetry: () => ref.invalidate(categoriesProvider)),
-                data: (all) {
-                  final roots = all.where((c) => c.parentId == null).toList();
-                  final filtered = _query.isEmpty ? roots : roots.where((c) => c.localizedName(lang).toLowerCase().contains(_query) || c.name.toLowerCase().contains(_query)).toList();
-                  if (filtered.isEmpty) return Text(l10n.categoriesNotFound, style: const TextStyle(color: AppColors.muted));
-                  final shown = filtered.take(9).toList();
-                  return GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: shown.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 16, crossAxisSpacing: 12, childAspectRatio: 0.78),
-                    itemBuilder: (context, i) {
-                      final c = shown[i];
-                      return InkWell(
-                        onTap: () => context.push('/category/${c.slug}', extra: c.localizedName(lang)),
-                        borderRadius: BorderRadius.circular(14),
-                        child: Column(children: [
-                          Expanded(
-                            child: Container(
-                              width: double.infinity,
-                              decoration: BoxDecoration(color: AppColors.surfaceMuted, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
-                              clipBehavior: Clip.antiAlias,
-                              child: ServiceArtwork(assetPath: c.imageAsset, fit: BoxFit.cover, width: double.infinity, height: double.infinity, borderRadius: 16),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          SizedBox(height: 32, child: Text(c.localizedName(lang), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, height: 1.25, color: AppColors.text))),
-                        ]),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
+                sliver: categoriesAsync.when(
+                  loading: () => _gridSkeleton(),
+                  error: (e, _) => SliverToBoxAdapter(
+                    child: InlineRetry(
+                      message: friendlyApiError(e),
+                      onRetry: () => ref.invalidate(categoriesProvider),
+                    ),
+                  ),
+                  data: (all) {
+                    final roots = all.where((c) => c.parentId == null).take(6).toList();
+                    if (roots.isEmpty) {
+                      return SliverToBoxAdapter(
+                        child: QMessage(compact: true, icon: Icons.category_outlined, title: l10n.categoriesNotFound),
                       );
-                    },
-                  );
-                },
-              ),
-
-              const SizedBox(height: 28),
-              _PromoBanner(onTap: () => context.push('/categories')),
-              const SizedBox(height: 28),
-              _SectionHeader(title: l10n.popularServices, action: l10n.seeAll, onAction: () => context.push('/categories')),
-              const SizedBox(height: 14),
-              servicesAsync.when(
-                loading: () => const _LoadingBlock(height: 210),
-                error: (e, _) => _InlineRetry(message: friendlyApiError(e), onRetry: () => ref.invalidate(servicesProvider(null))),
-                data: (all) {
-                  final items = (_query.isEmpty ? all : all.where((s) => s.localizedName(lang).toLowerCase().contains(_query) || s.name.toLowerCase().contains(_query) || s.categoryName.toLowerCase().contains(_query)).toList()).take(10).toList();
-                  if (items.isEmpty) return Text(l10n.servicesNotFound, style: const TextStyle(color: AppColors.muted));
-                  return SizedBox(
-                    height: 240,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: items.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 14),
+                    }
+                    return SliverGrid.builder(
+                      gridDelegate: _gridDelegate,
+                      itemCount: roots.length,
                       itemBuilder: (context, i) {
-                        final s = items[i];
-                        return InkWell(
-                          onTap: () => context.push('/service/${s.id}'),
-                          borderRadius: BorderRadius.circular(16),
-                          child: SizedBox(
-                            width: 170,
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Container(
-                                height: 140, width: double.infinity,
-                                decoration: BoxDecoration(color: AppColors.surfaceMuted, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
-                                clipBehavior: Clip.antiAlias,
-                                child: ServiceArtwork(assetPath: s.imageAsset, width: 170, height: 140, fit: BoxFit.cover, borderRadius: 16),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(s.localizedName(lang), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.3)),
-                              const SizedBox(height: 4),
-                              Text(s.pricingType == 'fixed' && s.basePrice > 0 ? l10n.priceFrom(formatPrice(s.basePrice)) : l10n.priceOnRequest, style: const TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w700)),
-                            ]),
-                          ),
+                        final c = roots[i];
+                        return CategoryTile(
+                          title: c.localizedName(lang),
+                          photo: categoryPhoto(c),
+                          onTap: () => context.push('/category/${c.slug}', extra: c.localizedName(lang)),
                         );
                       },
-                    ),
-                  );
-                },
-              ),
-
-              const SizedBox(height: 28),
-              _SectionHeader(
-                title: selectedLocation.hasCoordinates ? l10n.prosNearby : l10n.prosInCity,
-                action: l10n.seeAll,
-                onAction: () => ref.read(shellTabProvider.notifier).state = ShellTab.search,
-              ),
-              const SizedBox(height: 14),
-              providersAsync.when(
-                loading: () => const _LoadingBlock(height: 120),
-                error: (e, _) => _InlineRetry(message: friendlyApiError(e), onRetry: () => ref.invalidate(providersListProvider(ProviderQuery(providerParams)))),
-                data: (all) {
-                  final items = (_query.isEmpty ? all : all.where((p) => p.displayName.toLowerCase().contains(_query) || p.city.toLowerCase().contains(_query)).toList()).take(5).toList();
-                  if (items.isEmpty) {
-                    return Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(color: AppColors.surfaceMuted, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(l10n.prosEmptyTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 6),
-                        Text(selectedLocation.hasCoordinates ? l10n.prosEmptyNearbyHint : l10n.prosEmptyCityHint, style: const TextStyle(color: AppColors.muted, height: 1.4)),
-                        const SizedBox(height: 8),
-                        TextButton(onPressed: () => context.push('/address-select'), child: Text(l10n.changeLocation)),
-                      ]),
                     );
-                  }
-                  return Column(children: items.map((p) => _ProviderRow(provider: p, onTap: () => context.push('/provider/${p.id}'))).toList());
-                },
+                  },
+                ),
               ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(QSpace.page, 24, QSpace.page, 0),
+                sliver: SliverToBoxAdapter(
+                  child: _AiCard(onTap: () => context.push('/assistant')),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: QSectionHeader(
+                  title: l10n.popularServices,
+                  action: l10n.seeAll,
+                  onAction: () => context.push('/categories'),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: servicesAsync.when(
+                  loading: () => SizedBox(
+                    height: 214,
+                    child: ListView.separated(
+                      padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
+                      scrollDirection: Axis.horizontal,
+                      itemCount: 3,
+                      separatorBuilder: (_, _) => const SizedBox(width: 12),
+                      itemBuilder: (_, _) => const QSkeleton(width: 188, height: 214, radius: QRadius.md),
+                    ),
+                  ),
+                  error: (e, _) => Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
+                    child: InlineRetry(
+                      message: friendlyApiError(e),
+                      onRetry: () => ref.invalidate(servicesProvider(null)),
+                    ),
+                  ),
+                  data: (all) {
+                    final items = all.take(10).toList();
+                    if (items.isEmpty) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
+                        child: QMessage(compact: true, icon: Icons.handyman_outlined, title: l10n.servicesNotFound),
+                      );
+                    }
+                    return SizedBox(
+                      height: 222,
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(QSpace.page, 0, QSpace.page, 8),
+                        scrollDirection: Axis.horizontal,
+                        itemCount: items.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 12),
+                        itemBuilder: (context, i) => ServiceTile(
+                          service: items[i],
+                          onTap: () => context.push('/service/${items[i].id}'),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: QSectionHeader(
+                  title: location.hasCoordinates ? l10n.prosNearby : l10n.prosInCity,
+                  subtitle: location.label(l10n),
+                  action: l10n.seeAll,
+                  onAction: openSearch,
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
+                sliver: providersAsync.when(
+                  loading: () => SliverList.separated(
+                    itemCount: 2,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (_, _) => const ProCardSkeleton(),
+                  ),
+                  error: (e, _) => SliverToBoxAdapter(
+                    child: InlineRetry(
+                      message: friendlyApiError(e),
+                      onRetry: () => ref.invalidate(providersListProvider(providerQuery)),
+                    ),
+                  ),
+                  data: (all) {
+                    final items = all.take(5).toList();
+                    if (items.isEmpty) {
+                      return SliverToBoxAdapter(
+                        child: QMessage(
+                          compact: true,
+                          icon: Icons.person_search_outlined,
+                          title: l10n.prosEmptyTitle,
+                          message: location.hasCoordinates ? l10n.prosEmptyNearbyHint : l10n.prosEmptyCityHint,
+                          action: l10n.changeLocation,
+                          onAction: () => context.push('/address-select'),
+                        ),
+                      );
+                    }
+                    return SliverList.separated(
+                      itemCount: items.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, i) => ProCard(
+                        provider: items[i],
+                        onTap: () => context.push('/provider/${items[i].id}'),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              if (auth.user?.activeRole != 'provider')
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(QSpace.page, 28, QSpace.page, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: _ProBanner(
+                      onTap: () => auth.isAuthenticated
+                          ? ref.read(shellTabProvider.notifier).state = ShellTab.profile
+                          : context.push('/register?role=provider'),
+                    ),
+                  ),
+                ),
+              // Room for the floating navigation bar.
+              const SliverToBoxAdapter(child: SizedBox(height: 120)),
             ],
           ),
         ),
       ),
     );
   }
-}
 
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  final String action;
-  final VoidCallback onAction;
-  const _SectionHeader({required this.title, required this.action, required this.onAction});
-  @override
-  Widget build(BuildContext context) {
-    return Row(children: [
-      Expanded(child: Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.3))),
-      TextButton(onPressed: onAction, child: Text(action)),
-    ]);
+  static const _gridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: 3,
+    mainAxisSpacing: 10,
+    crossAxisSpacing: 10,
+    childAspectRatio: 0.86,
+  );
+
+  static Widget _gridSkeleton() => SliverGrid.builder(
+    gridDelegate: _gridDelegate,
+    itemCount: 6,
+    itemBuilder: (_, _) => const QSkeleton(radius: QRadius.md),
+  );
+
+  static String _greeting(BuildContext context, String? name) {
+    final l10n = context.l10n;
+    final hour = DateTime.now().hour;
+    final base = hour < 12
+        ? l10n.greetMorning
+        : hour < 18
+        ? l10n.greetDay
+        : l10n.greetEvening;
+    final first = name?.trim() ?? '';
+    return first.isEmpty ? base : '$base, $first';
   }
 }
 
-class _PromoBanner extends StatelessWidget {
-  final VoidCallback onTap;
-  const _PromoBanner({required this.onTap});
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.locationLabel,
+    required this.greeting,
+    required this.signedIn,
+    required this.onLocation,
+    required this.onSearch,
+  });
+  final String locationLabel;
+  final String greeting;
+  final bool signedIn;
+  final VoidCallback onLocation;
+  final VoidCallback onSearch;
+
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    final l10n = context.l10n;
+    final top = MediaQuery.paddingOf(context).top;
+    return Container(
+      decoration: BoxDecoration(
+        color: _c.forest,
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(QRadius.xl)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          // Quiet brand texture: a large leaf-like ring in the corner.
+          Positioned(
+            right: -70,
+            top: -40,
+            child: Container(
+              width: 240,
+              height: 240,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0x1A43A879), width: 38),
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(QSpace.page, top + 12, QSpace.page, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Semantics(
+                          button: true,
+                          label: '${l10n.settingsCity}: $locationLabel',
+                          child: GestureDetector(
+                            onTap: onLocation,
+                            child: Container(
+                              padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
+                              decoration: BoxDecoration(
+                                color: const Color(0x1FFFFFFF),
+                                borderRadius: BorderRadius.circular(QRadius.pill),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.place_rounded, size: 17, color: Color(0xFF9BD8B6)),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      locationLabel,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: QType.label.copyWith(color: Colors.white, fontSize: 13),
+                                    ),
+                                  ),
+                                  const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: Colors.white),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    if (signedIn)
+                      QGlassButton(
+                        dark: true,
+                        icon: Icons.notifications_none_rounded,
+                        tooltip: l10n.notifications,
+                        onPressed: () => context.push('/notifications'),
+                      )
+                    else
+                      TextButton(
+                        onPressed: () => context.push('/login'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          backgroundColor: const Color(0x1FFFFFFF),
+                          shape: const StadiumBorder(),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          minimumSize: const Size(0, 40),
+                        ),
+                        child: Text(l10n.signIn),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 26),
+                Text(greeting, style: QType.body.copyWith(color: const Color(0xFFB9D9C7))),
+                const SizedBox(height: 4),
+                Text(l10n.heroTitle, style: QType.display.copyWith(color: Colors.white)),
+                const SizedBox(height: 20),
+                QSearchField(hint: l10n.homeSearchHint, onTap: onSearch),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TrustStrip extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    Widget item(IconData icon, String text) => Expanded(
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: _c.brand),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 2,
+              style: QType.caption.copyWith(color: _c.inkMuted, height: 1.25, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
+      ),
+    );
+    return Row(
+      children: [
+        item(Icons.verified_user_outlined, l10n.trustVerified),
+        const SizedBox(width: 8),
+        item(Icons.payments_outlined, l10n.trustPrice),
+        const SizedBox(width: 8),
+        item(Icons.forum_outlined, l10n.trustChat),
+      ],
+    );
+  }
+}
+
+class _AiCard extends StatelessWidget {
+  const _AiCard({required this.onTap});
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return QCard(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        // Grows with the text: Kazakh and English lines run longer than
-        // Russian, and large system fonts must not clip the button.
-        constraints: const BoxConstraints(minHeight: 170),
-        decoration: BoxDecoration(color: AppColors.softGreen, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
-        clipBehavior: Clip.antiAlias,
-        child: LayoutBuilder(builder: (context, constraints) {
-          final imageWidth = constraints.maxWidth * 5 / 11;
-          return Stack(children: [
-            Positioned(
-              top: 0,
-              bottom: 0,
-              right: 0,
-              width: imageWidth,
-              child: Image.asset('assets/images/services/banners/home_renovation.jpg', fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: AppColors.softGreen, child: const Icon(Icons.home_work_outlined, size: 56, color: AppColors.secondary))),
+      color: _c.brandTint,
+      shadow: false,
+      border: false,
+      padding: const EdgeInsets.all(18),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(color: _c.forest, borderRadius: BorderRadius.circular(QRadius.md)),
+            child: const Icon(Icons.auto_awesome_rounded, color: Color(0xFF9BD8B6), size: 26),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.aiEntryTitle, style: QType.titleS),
+                const SizedBox(height: 4),
+                Text(l10n.aiEntrySubtitle, style: QType.caption.copyWith(color: _c.inkMuted, fontSize: 12.5, height: 1.35)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Icon(Icons.arrow_forward_rounded, color: _c.forest),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProBanner extends StatelessWidget {
+  const _ProBanner({required this.onTap});
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return QCard(
+      onTap: onTap,
+      padding: EdgeInsets.zero,
+      child: SizedBox(
+        height: 168,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const QPhoto(source: Photos.proBanner),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xF0123D2B), Color(0x99123D2B), Color(0x00123D2B)],
+                  stops: [0, 0.55, 1],
+                ),
+              ),
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(20, 20, imageWidth + 16, 20),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)), child: Text(context.l10n.promoBadge, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary))),
-                const SizedBox(height: 12),
-                Text(context.l10n.promoTitle, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, height: 1.2, color: AppColors.text, letterSpacing: -0.3)),
-                const SizedBox(height: 12),
-                Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(10)), child: Text(context.l10n.findService, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13))),
-              ]),
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(l10n.proBannerTitle, style: QType.titleL.copyWith(color: Colors.white)),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    width: 210,
+                    child: Text(l10n.proBannerSubtitle, style: QType.caption.copyWith(color: const Color(0xE6FFFFFF), fontSize: 13, height: 1.35)),
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(QRadius.pill)),
+                    child: Text(l10n.proBannerAction, style: QType.label.copyWith(color: _c.forest, fontSize: 13)),
+                  ),
+                ],
+              ),
             ),
-          ]);
-        }),
-      ),
-    );
-  }
-}
-
-class _ProviderRow extends StatelessWidget {
-  final ProviderProfile provider;
-  final VoidCallback onTap;
-  const _ProviderRow({required this.provider, required this.onTap});
-  @override
-  Widget build(BuildContext context) {
-    final p = provider;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(children: [
-            CircleAvatar(
-              radius: 28,
-              backgroundColor: AppColors.softGreen,
-              backgroundImage: (p.avatar != null && p.avatar!.isNotEmpty) ? NetworkImage(p.avatar!) : null,
-              child: (p.avatar == null || p.avatar!.isEmpty) ? Text(p.displayName.isNotEmpty ? p.displayName[0].toUpperCase() : 'Q', style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 18)) : null,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Flexible(child: Text(p.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
-                  if (p.isVerified) ...[const SizedBox(width: 4), const Icon(Icons.verified_rounded, size: 16, color: AppColors.primary)],
-                ]),
-                const SizedBox(height: 3),
-                Text(p.services.isNotEmpty ? p.services.first.categoryName : (p.city.isNotEmpty ? p.city : context.l10n.roleProvider), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
-                const SizedBox(height: 6),
-                Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.star_rounded, size: 15, color: Color(0xFFE3A008)), const SizedBox(width: 3), Text(p.ratingAvg.toStringAsFixed(1), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)), Text(' (${p.reviewsCount})', style: const TextStyle(fontSize: 12, color: AppColors.muted))]),
-                  if (p.experienceYears > 0) Text(context.l10n.yearsExperience(p.experienceYears), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                  if (p.distanceKm != null) Text(context.l10n.kmFromYou(p.distanceKm!.toStringAsFixed(p.distanceKm! < 10 ? 1 : 0)), style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600)),
-                ]),
-              ]),
-            ),
-            const SizedBox(width: 8),
-            Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: AppColors.softGreen, borderRadius: BorderRadius.circular(10)), child: Text(context.l10n.open, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12))),
-          ]),
+          ],
         ),
       ),
-    );
-  }
-}
-
-class _LoadingBlock extends StatelessWidget {
-  final double height;
-  const _LoadingBlock({required this.height});
-  @override
-  Widget build(BuildContext context) => SizedBox(height: height, child: const Center(child: CircularProgressIndicator()));
-}
-
-class _InlineRetry extends StatelessWidget {
-  final String message;
-  final VoidCallback onRetry;
-  const _InlineRetry({required this.message, required this.onRetry});
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(children: [Expanded(child: Text(message, style: const TextStyle(color: AppColors.muted))), TextButton(onPressed: onRetry, child: Text(context.l10n.retry))]),
     );
   }
 }

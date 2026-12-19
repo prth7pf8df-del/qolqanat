@@ -57,12 +57,12 @@ void main() {
     expect(find.text('Astana'), findsWidgets);
     expect(find.text('Sign in'), findsOneWidget);
 
-    await tester.tap(find.text('Orders'));
+    await tester.tap(find.bySemanticsLabel('Orders'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Sign in to see your orders'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
 
-    await tester.tap(find.text('Profile'));
+    await tester.tap(find.bySemanticsLabel('Profile'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text("You're browsing as a guest"), findsOneWidget);
     expect(find.text('English'), findsOneWidget);

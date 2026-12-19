@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/locale_controller.dart';
 import '../../../core/location/cities.dart';
 import '../../../core/widgets/choice_tile.dart';
+import '../../../core/media/photos.dart';
+import '../../../ds/components.dart';
+import '../../../ds/logo.dart';
 import '../../../ds/tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../location/data/location_controller.dart';
@@ -44,126 +48,115 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final l10n = context.l10n;
     final locale = ref.watch(localeControllerProvider);
     final ready = _city != null && !_saving;
+    final size = MediaQuery.sizeOf(context);
+    final photoHeight = (size.height * 0.42).clamp(260.0, 420.0);
 
-    return Scaffold(
-      backgroundColor: c.surface50,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                  sliver: SliverList.list(
-                    children: [
-                      Row(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: c.forest,
+        body: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: photoHeight,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    const QPhoto(source: Photos.welcome),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x66123D2B), Color(0x00123D2B), Color(0xF2123D2B)],
+                          stops: [0, 0.35, 1],
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 24,
+                      right: 24,
+                      top: MediaQuery.paddingOf(context).top + 16,
+                      child: const Align(
+                        alignment: Alignment.centerLeft,
+                        child: QLogo(size: 38, onDark: true),
+                      ),
+                    ),
+                    Positioned(
+                      left: 24,
+                      right: 24,
+                      bottom: 28,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: Image.asset(
-                              'assets/images/app_icon_1024.png',
-                              width: 44,
-                              height: 44,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
+                          Text(l10n.welcomeTitle, style: QType.hero.copyWith(color: Colors.white)),
+                          const SizedBox(height: 10),
                           Text(
-                            'Qolqanat',
-                            style: QType.titleM.copyWith(
-                              color: c.brand,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            l10n.welcomeSubtitle,
+                            style: QType.bodyL.copyWith(color: const Color(0xE6FFFFFF)),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 32),
-                      Text(
-                        l10n.welcomeTitle,
-                        style: QType.display.copyWith(color: c.ink),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        l10n.welcomeSubtitle,
-                        style: QType.bodyL.copyWith(color: c.inkMuted),
-                      ),
-                      const SizedBox(height: 28),
-                      _Label(l10n.welcomeLanguage),
-                      const SizedBox(height: 10),
-                      SegmentedPills<Locale>(
-                        values: appLanguages,
-                        selected: locale,
-                        labelOf: languageNativeName,
-                        onSelected: (l) => ref
-                            .read(localeControllerProvider.notifier)
-                            .setLocale(l),
-                      ),
-                      const SizedBox(height: 28),
-                      _Label(l10n.welcomeCity),
-                      const SizedBox(height: 10),
-                      for (final city in supportedCities) ...[
-                        ChoiceTile(
-                          title: city.localizedName(l10n),
-                          leading: Icon(
-                            Icons.location_city_rounded,
-                            color: c.brand,
-                          ),
-                          selected: _city == city,
-                          onTap: () => setState(() => _city = city),
-                        ),
-                        const SizedBox(height: 10),
-                      ],
-                      const SizedBox(height: 4),
-                      Text(
-                        l10n.welcomeCityHint,
-                        style: QType.caption.copyWith(color: c.inkMuted),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+              ),
+            ),
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: c.surface50,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(QRadius.xl)),
+                ),
+                padding: EdgeInsets.fromLTRB(24, 28, 24, 16 + MediaQuery.paddingOf(context).bottom),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        SizedBox(
-                          width: double.infinity,
-                          height: 52,
-                          child: FilledButton(
-                            onPressed: ready ? () => _finish() : null,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: c.brand,
-                              foregroundColor: c.onBrand,
-                              disabledBackgroundColor: c.surface100,
-                              disabledForegroundColor: c.inkMuted,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(QRadius.md),
-                              ),
-                              textStyle: QType.label.copyWith(fontSize: 16),
-                            ),
-                            child: Text(
-                              _city == null
-                                  ? l10n.welcomeChooseCity
-                                  : l10n.welcomeStart,
-                            ),
-                          ),
+                        _Label(l10n.welcomeLanguage),
+                        const SizedBox(height: 10),
+                        SegmentedPills<Locale>(
+                          values: appLanguages,
+                          selected: locale,
+                          labelOf: languageNativeName,
+                          onSelected: (l) => ref.read(localeControllerProvider.notifier).setLocale(l),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 24),
+                        _Label(l10n.welcomeCity),
+                        const SizedBox(height: 10),
+                        for (final city in supportedCities) ...[
+                          ChoiceTile(
+                            title: city.localizedName(l10n),
+                            leading: Icon(Icons.place_outlined, color: c.brand),
+                            selected: _city == city,
+                            onTap: () => setState(() => _city = city),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                        Text(l10n.welcomeCityHint, style: QType.caption.copyWith(color: c.inkMuted)),
+                        const Spacer(),
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          onPressed: ready ? () => _finish() : null,
+                          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
+                          child: Text(_city == null ? l10n.welcomeChooseCity : l10n.welcomeStart),
+                        ),
+                        const SizedBox(height: 6),
                         TextButton(
-                          onPressed: ready
-                              ? () => _finish(then: '/login')
-                              : null,
+                          onPressed: ready ? () => _finish(then: '/login') : null,
                           child: Text(l10n.welcomeHaveAccount),
                         ),
                       ],
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
