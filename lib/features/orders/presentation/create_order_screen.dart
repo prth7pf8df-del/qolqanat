@@ -9,6 +9,9 @@ import '../../../core/network/api_client.dart';
 import '../../../ds/components.dart';
 import '../../../ds/tokens.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../auth/data/auth_controller.dart' show apiClientProvider;
+import '../../location/data/location_controller.dart';
+import '../../location/presentation/pick_location_screen.dart' show PickedPoint;
 import '../../providers/data/providers_repository.dart';
 import '../data/orders_repository.dart';
 import '../../../l10n/l10n.dart';
@@ -26,6 +29,12 @@ class CreateOrderScreen extends ConsumerStatefulWidget {
 class _CreateOrderScreenState extends ConsumerState<CreateOrderScreen> {
   final _formKey = GlobalKey<FormState>();
   final _address = TextEditingController();
+  final _apartment = TextEditingController();
+  // Exact point on the map, and the saved address it came from, if any.
+  double? _lat;
+  double? _lng;
+  int? _addressId;
+  List<Map<String, dynamic>> _saved = const [];
   final _description = TextEditingController();
   DateTime? _date;
   TimeOfDay? _time;
@@ -42,10 +51,70 @@ class _CreateOrderScreenState extends ConsumerState<CreateOrderScreen> {
     if (widget.initialDescription != null && widget.initialDescription!.isNotEmpty) {
       _description.text = widget.initialDescription!;
     }
+    _loadSavedAddresses();
+  }
+
+  Future<void> _loadSavedAddresses() async {
+    try {
+      final res = await ref.read(apiClientProvider).dio.get('/addresses/');
+      final data = res.data;
+      final list = (data is Map ? data['results'] : data) as List? ?? const [];
+      final saved = list.whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
+      if (!mounted || saved.isEmpty) return;
+      setState(() => _saved = saved);
+      if (_address.text.isEmpty) _useSaved(saved.first);
+    } catch (_) {
+      // Saved addresses are a shortcut; the form works without them.
+    }
+  }
+
+  void _useSaved(Map<String, dynamic> a) {
+    setState(() {
+      _addressId = a['id'] as int?;
+      _address.text = (a['street'] ?? '').toString();
+      _apartment.text = [a['apartment'], a['entrance'], a['floor']]
+          .where((v) => v != null && v.toString().trim().isNotEmpty)
+          .join(', ');
+      _lat = (a['latitude'] as num?)?.toDouble();
+      _lng = (a['longitude'] as num?)?.toDouble();
+    });
+  }
+
+  Future<void> _pickPoint() async {
+    FocusScope.of(context).unfocus();
+    final loc = ref.read(locationControllerProvider);
+    final lat = _lat ?? loc.lat ?? loc.city.latitude;
+    final lng = _lng ?? loc.lng ?? loc.city.longitude;
+    final res = await context.push<PickedPoint>(
+      Uri(path: '/pick-location', queryParameters: {'lat': '$lat', 'lng': '$lng'}).toString(),
+    );
+    if (res != null) {
+      setState(() {
+        _lat = res.lat;
+        _lng = res.lng;
+        _addressId = null; // a new point is a new address
+      });
+    }
+  }
+
+  /// Saves the typed address with its map point, so the order carries
+  /// coordinates the pro can open. Returns null if there is no point.
+  Future<int?> _addressForOrder() async {
+    if (_addressId != null) return _addressId;
+    if (_lat == null || _lng == null) return null;
+    final res = await ref.read(apiClientProvider).dio.post('/addresses/', data: {
+      'label': context.l10n.orderAddressLabel,
+      'city': ref.read(locationControllerProvider).city.apiName,
+      'street': _address.text.trim(),
+      'apartment': _apartment.text.trim(),
+      'latitude': double.parse(_lat!.toStringAsFixed(6)),
+      'longitude': double.parse(_lng!.toStringAsFixed(6)),
+    });
+    return (res.data as Map)['id'] as int?;
   }
 
   @override
-  void dispose() { _address.dispose(); _description.dispose(); super.dispose(); }
+  void dispose() { _address.dispose(); _apartment.dispose(); _description.dispose(); super.dispose(); }
 
   Future<void> _pickPhotos() async {
     final picker = ImagePicker();
@@ -68,12 +137,15 @@ class _CreateOrderScreenState extends ConsumerState<CreateOrderScreen> {
       final timeStr = _time != null
           ? '${_time!.hour.toString().padLeft(2, '0')}:${_time!.minute.toString().padLeft(2, '0')}:00'
           : null;
+      final addressId = await _addressForOrder();
+      final apartment = _apartment.text.trim();
       final selected = provider.services.firstWhere((x) => x.serviceId == _selectedServiceId, orElse: () => provider.services.first);
       final order = await ref.read(ordersRepositoryProvider).createOrder(
             providerId: provider.id,
             serviceId: _selectedServiceId!,
             providerServiceId: selected.id,
-            addressText: _address.text.trim(),
+            addressText: [_address.text.trim(), if (apartment.isNotEmpty) apartment].join(', '),
+            addressId: addressId,
             description: _description.text.trim(),
             scheduledDate: dateStr,
             scheduledTime: timeStr,
@@ -172,10 +244,56 @@ class _CreateOrderScreenState extends ConsumerState<CreateOrderScreen> {
                   validator: (v) => v == null ? l10n.selectService : null,
                 ),
                 const SizedBox(height: 14),
+                if (_saved.isNotEmpty) ...[
+                  Text(l10n.mySavedAddresses, style: QType.caption.copyWith(color: c.inkMuted)),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final a in _saved.take(4))
+                        ChoiceChip(
+                          label: Text((a['street'] ?? a['label'] ?? '').toString(), overflow: TextOverflow.ellipsis),
+                          selected: _addressId == a['id'],
+                          onSelected: (_) => _useSaved(a),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 TextFormField(
                   controller: _address,
+                  onChanged: (_) {
+                    if (_addressId != null) setState(() => _addressId = null);
+                  },
                   decoration: InputDecoration(labelText: l10n.address, hintText: l10n.orderAddressHint, prefixIcon: const Icon(LucideIcons.mapPin, size: 20)),
                   validator: (v) => (v == null || v.trim().isEmpty) ? l10n.orderAddressRequired : null,
+                ),
+                const SizedBox(height: 10),
+                TextFormField(
+                  controller: _apartment,
+                  onChanged: (_) {
+                    if (_addressId != null) setState(() => _addressId = null);
+                  },
+                  decoration: InputDecoration(labelText: l10n.orderApartment, prefixIcon: const Icon(LucideIcons.building2, size: 20)),
+                ),
+                const SizedBox(height: 10),
+                QCard(
+                  onTap: _pickPoint,
+                  padding: const EdgeInsets.all(14),
+                  color: _lat != null ? c.brandTint : null,
+                  child: Row(children: [
+                    Icon(_lat != null ? LucideIcons.mapPinCheck : LucideIcons.map, color: c.brand),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(_lat != null ? l10n.pointOnMapSet : l10n.pickOnMap, style: QType.titleS),
+                        const SizedBox(height: 2),
+                        Text(_lat != null ? l10n.pointOnMapChange : l10n.orderPointWhy, style: QType.caption.copyWith(color: c.inkMuted)),
+                      ]),
+                    ),
+                    Icon(LucideIcons.chevronRight, color: c.inkSubtle),
+                  ]),
                 ),
                 const SizedBox(height: 22),
                 Text(l10n.whenConvenient, style: QType.titleM),

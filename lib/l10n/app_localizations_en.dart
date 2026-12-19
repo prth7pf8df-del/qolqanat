@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -749,6 +748,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myOrders => 'My orders';
 
   @override
+  String get mySavedAddresses => 'My addresses';
+
+  @override
   String get navChats => 'Chats';
 
   @override
@@ -827,10 +829,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get open => 'Open';
 
   @override
+  String get openInMap => 'Open in map';
+
+  @override
   String get orContinue => 'or';
 
   @override
   String get orderAddressHint => 'City, street, building, apartment';
+
+  @override
+  String get orderAddressLabel => 'Order address';
 
   @override
   String get orderAddressRequired => 'Enter the address';
@@ -838,6 +846,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get orderAfterConfirm =>
       'Once confirmed, the order appears in My orders.';
+
+  @override
+  String get orderApartment => 'Apartment, entrance, floor';
 
   @override
   String get orderCheckout => 'Place an order';
@@ -856,6 +867,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String orderNumber(int id) {
     return 'Order #$id';
   }
+
+  @override
+  String get orderPointWhy => 'The pro sees the exact spot on the map';
 
   @override
   String get orderService => 'Book a service';
@@ -988,7 +1002,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photo => 'Photo';
 
   @override
+  String get photoAfter => 'After';
+
+  @override
   String get photoAnalysis => 'Photo analysis';
+
+  @override
+  String get photoBefore => 'Before';
 
   @override
   String get photoMessage => 'Problem photo';
@@ -1297,6 +1317,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewHowWasIt => 'How did it go?';
+
+  @override
+  String get reviewPhotosHint =>
+      'Show how it was and how it turned out. It helps others choose a specialist';
+
+  @override
+  String get reviewPhotosTitle => 'Before and after photos';
 
   @override
   String get reviewSubmit => 'Submit review';
@@ -1685,17 +1712,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yes => 'Yes';
-
-  @override
-  String get reviewPhotosTitle => 'Before and after photos';
-
-  @override
-  String get reviewPhotosHint =>
-      'Show how it was and how it turned out. It helps others choose a specialist';
-
-  @override
-  String get photoBefore => 'Before';
-
-  @override
-  String get photoAfter => 'After';
 }

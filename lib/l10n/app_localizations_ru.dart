@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -753,6 +752,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get myOrders => 'Мои заказы';
 
   @override
+  String get mySavedAddresses => 'Мои адреса';
+
+  @override
   String get navChats => 'Чаты';
 
   @override
@@ -831,10 +833,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get open => 'Открыть';
 
   @override
+  String get openInMap => 'Открыть на карте';
+
+  @override
   String get orContinue => 'или';
 
   @override
   String get orderAddressHint => 'Город, улица, дом, квартира';
+
+  @override
+  String get orderAddressLabel => 'Адрес заказа';
 
   @override
   String get orderAddressRequired => 'Укажите адрес';
@@ -842,6 +850,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get orderAfterConfirm =>
       'После подтверждения заказ появится в разделе «Мои заказы».';
+
+  @override
+  String get orderApartment => 'Квартира, подъезд, этаж';
 
   @override
   String get orderCheckout => 'Оформление заказа';
@@ -860,6 +871,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String orderNumber(int id) {
     return 'Заказ №$id';
   }
+
+  @override
+  String get orderPointWhy => 'Специалист увидит точное место на карте';
 
   @override
   String get orderService => 'Заказать услугу';
@@ -994,7 +1008,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get photo => 'Фото';
 
   @override
+  String get photoAfter => 'После';
+
+  @override
   String get photoAnalysis => 'Фото-анализ';
+
+  @override
+  String get photoBefore => 'До';
 
   @override
   String get photoMessage => 'Фото проблемы';
@@ -1313,6 +1333,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reviewHowWasIt => 'Как прошёл заказ?';
+
+  @override
+  String get reviewPhotosHint =>
+      'Покажите, как было и как стало. Так другим проще выбрать мастера';
+
+  @override
+  String get reviewPhotosTitle => 'Фото до и после';
 
   @override
   String get reviewSubmit => 'Отправить отзыв';
@@ -1711,17 +1738,4 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get yes => 'Да';
-
-  @override
-  String get reviewPhotosTitle => 'Фото до и после';
-
-  @override
-  String get reviewPhotosHint =>
-      'Покажите, как было и как стало. Так другим проще выбрать мастера';
-
-  @override
-  String get photoBefore => 'До';
-
-  @override
-  String get photoAfter => 'После';
 }
