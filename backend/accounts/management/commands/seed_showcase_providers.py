@@ -4,6 +4,7 @@
     python manage.py seed_showcase_providers --dry-run  # show the plan only
     python manage.py seed_showcase_providers --remove   # delete them all
     python manage.py seed_showcase_providers --phones   # give them demo phones
+    python manage.py seed_showcase_providers --portfolio  # add work photos
 
 Every account it creates uses an @showcase.qolqanat.invalid email, has no
 usable password and no reviews, so they are easy to find and remove before
@@ -11,12 +12,14 @@ launch. It only adds rows; it never changes other users, the catalogue or
 orders. Services are matched by name in the existing catalogue.
 """
 import random
+from pathlib import Path
 
+from django.core.files import File
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from accounts.models import CustomerProfile, ProviderProfile
+from accounts.models import CustomerProfile, ProviderPortfolioItem, ProviderProfile
 from catalog.models import ProviderService, Service
 
 DOMAIN = 'showcase.qolqanat.invalid'
@@ -68,6 +71,25 @@ PROS = [
 ]
 
 
+# Stock photos (Pexels License, see assets/photos/CREDITS.md) shown as the
+# showcase specialists' portfolio. They go away with --remove.
+PHOTOS_DIR = Path(__file__).resolve().parent.parent.parent / 'showcase_photos'
+PORTFOLIO = {
+    'aigerim-n': [('cleaning', 'Генеральная уборка квартиры'), ('kitchen_cleaning', 'Уборка кухни'), ('deep_cleaning', 'Чистка мягкой мебели')],
+    'erlan-s': [('electrical', 'Монтаж освещения'), ('sockets_switches', 'Замена розеток')],
+    'marat-k': [('plumbing', 'Замена труб отопления'), ('tap_repair', 'Установка смесителя'), ('water_heater', 'Подключение водонагревателя')],
+    'dana-t': [('furniture_assembly', 'Сборка шкафа'), ('handyman', 'Навеска полок')],
+    'askar-b': [('appliance_repair', 'Ремонт стиральной машины'), ('fridge_repair', 'Ремонт холодильника')],
+    'saltanat-o': [('cleaning', 'Уборка квартиры'), ('kitchen_cleaning', 'Чистка кухни и вытяжки')],
+    'timur-a': [('air_conditioning', 'Чистка кондиционера')],
+    'bauyrzhan-zh': [('painting', 'Покраска стен'), ('flooring_tiles', 'Укладка плитки'), ('renovation', 'Отделка комнаты')],
+    'nursultan-i': [('tap_repair', 'Замена смесителя'), ('electrical', 'Установка светильников')],
+    'aliya-m': [('deep_cleaning', 'Уборка после ремонта'), ('cleaning', 'Генеральная уборка')],
+    'daniyar-s': [('windows_doors', 'Установка замка'), ('furniture_assembly', 'Сборка мебели')],
+    'gulnar-e': [('tv_electronics', 'Ремонт телевизора'), ('computer_repair', 'Ремонт ноутбука')],
+}
+
+
 def find_service(keywords):
     # Matched in Python: SQLite's icontains ignores case only for ASCII.
     for service in Service.objects.filter(is_active=True).order_by('id'):
@@ -85,11 +107,31 @@ class Command(BaseCommand):
         parser.add_argument('--dry-run', action='store_true')
         parser.add_argument('--phones', action='store_true',
                             help='Only set demo Kazakhstan phone numbers on existing showcase accounts.')
+        parser.add_argument('--portfolio', action='store_true',
+                            help='Only add work photos to showcase specialists that have none.')
 
     @transaction.atomic
-    def handle(self, *args, remove=False, dry_run=False, phones=False, **options):
+    def handle(self, *args, remove=False, dry_run=False, phones=False, portfolio=False, **options):
         User = get_user_model()
         existing = User.objects.filter(email__endswith='@' + DOMAIN)
+        if portfolio:
+            n = 0
+            for user in existing.order_by('email'):
+                slug = user.email.split('@')[0]
+                profile = getattr(user, 'provider_profile', None)
+                photos = PORTFOLIO.get(slug, [])
+                if profile is None or not photos or profile.portfolio_items.exists():
+                    continue
+                self.stdout.write(f'{user.email}: {len(photos)} photos')
+                if dry_run:
+                    continue
+                for name, caption in reversed(photos):  # newest first in the app
+                    with open(PHOTOS_DIR / f'{name}.jpg', 'rb') as f:
+                        item = ProviderPortfolioItem(provider=profile, caption=caption)
+                        item.image.save(f'showcase-{slug}-{name}.jpg', File(f), save=True)
+                    n += 1
+            self.stdout.write(f'{"Would add photos" if dry_run else f"Added {n} photos"}.')
+            return
         if phones:
             # Demo numbers in the +7 700 000 00 xx block, one per account,
             # in a stable order so re-running gives the same result.
@@ -106,7 +148,9 @@ class Command(BaseCommand):
         if remove:
             n = existing.count()
             if not dry_run:
-                existing.delete()  # cascades to profiles and their service offers
+                for item in ProviderPortfolioItem.objects.filter(provider__user__in=existing):
+                    item.image.delete(save=False)
+                existing.delete()  # cascades to profiles, offers and portfolio rows
             self.stdout.write(f'{"Would remove" if dry_run else "Removed"} {n} showcase accounts.')
             return
 
