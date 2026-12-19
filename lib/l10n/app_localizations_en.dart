@@ -52,6 +52,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addEquipment => 'Add an appliance';
 
   @override
+  String get addFirstService => 'Add your first service';
+
+  @override
   String get addService => 'Add a service';
 
   @override
@@ -249,6 +252,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get choosePro => 'Choose a pro';
+
+  @override
+  String get chooseService => 'Choose a service';
 
   @override
   String get cityAlmaty => 'Almaty';
@@ -468,6 +474,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get estimateDisclaimer =>
       'This is a rough estimate, not an offer or a final price.';
+
+  @override
+  String get exactAddress => 'Exact address';
 
   @override
   String get experienceYearsLabel => 'Experience (years)';
@@ -764,6 +773,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notSpecifiedM => 'Not specified';
 
   @override
+  String get nothingFound => 'Nothing found';
+
+  @override
   String get notifications => 'Notifications';
 
   @override
@@ -958,6 +970,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photosOptional => 'Photos (optional)';
+
+  @override
+  String get pickOnMap => 'Pick the point on the map';
+
+  @override
+  String get pickOnMapHint => 'Move the map so the pin sits on your address.';
+
+  @override
+  String get pickThisPoint => 'Use this point';
+
+  @override
+  String get pointOnMapChange => 'Tap to change';
+
+  @override
+  String get pointOnMapSet => 'Map point set';
+
+  @override
+  String get pointOnMapWhy => 'Without a point you won\'t show on the map';
 
   @override
   String get popularServices => 'Popular services';
@@ -1294,6 +1324,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchRadius => 'Search radius';
 
   @override
+  String get searchServiceHint => 'Find a service';
+
+  @override
   String get searchTitle => 'Search';
 
   @override
@@ -1330,6 +1363,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Experience with this service (years, optional)';
 
   @override
+  String get serviceHidden => 'Hidden';
+
+  @override
   String get serviceNoDescription => 'Ask the pro for details.';
 
   @override
@@ -1338,6 +1374,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get servicePriceDisclaimer =>
       'Prices are set by the pros. You agree on the final price and payment method with the pro before work starts.';
+
+  @override
+  String get serviceShown => 'Visible to clients';
 
   @override
   String get services => 'Services';
@@ -1586,6 +1625,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whenConvenient => 'When suits you';
+
+  @override
+  String get workAddress => 'Where you work';
+
+  @override
+  String get workAddressHint =>
+      'Exact address and map point: clients see you on the map and how far you are.';
 
   @override
   String get writeMessage => 'Message';

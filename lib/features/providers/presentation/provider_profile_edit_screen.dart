@@ -3,8 +3,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:dio/dio.dart';
+import 'package:go_router/go_router.dart';
+import '../../../core/media/photos.dart';
+import '../../../ds/components.dart';
+import '../../../ds/marketplace.dart' show servicePhoto;
+import '../../../ds/tokens.dart';
+import '../../location/presentation/pick_location_screen.dart' show PickedPoint;
 import '../../../core/network/api_client.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../auth/data/auth_controller.dart';
 import '../../catalog/data/catalog_repository.dart';
@@ -27,6 +32,8 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
   final _city = TextEditingController();
   final _address = TextEditingController();
   bool _available = true;
+  double? _lat;
+  double? _lng;
   bool _saving = false;
   bool _loading = true;
   List<Map<String, dynamic>> _myServices = [];
@@ -49,6 +56,8 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
       _city.text = (d['city'] ?? '').toString().isEmpty ? ref.read(locationControllerProvider).city.apiName : d['city'].toString();
       _address.text = d['address'] ?? '';
       _available = d['is_available'] ?? true;
+      _lat = double.tryParse('${d['latitude'] ?? ''}');
+      _lng = double.tryParse('${d['longitude'] ?? ''}');
       final svcRes = await api.get('/my/provider-services/');
       final list = svcRes.data is List ? svcRes.data as List : (svcRes.data['results'] as List? ?? []);
       _myServices = list.map((e) => (e as Map).cast<String, dynamic>()).toList();
@@ -79,6 +88,8 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
         'city': _city.text.trim(),
         'address': _address.text.trim(),
         'is_available': _available,
+        if (_lat != null && _lng != null) 'latitude': double.parse(_lat!.toStringAsFixed(6)),
+        if (_lat != null && _lng != null) 'longitude': double.parse(_lng!.toStringAsFixed(6)),
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.profileSaved)));
@@ -90,6 +101,15 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
     }
   }
 
+  Future<void> _pickLocation() async {
+    final qp = {if (_lat != null) 'lat': '$_lat', if (_lng != null) 'lng': '$_lng'};
+    final res = await context.push<PickedPoint>(Uri(path: '/pick-location', queryParameters: qp.isEmpty ? null : qp).toString());
+    if (res != null) setState(() {
+      _lat = res.lat;
+      _lng = res.lng;
+    });
+  }
+
   Future<void> _addService() async {
     final catalogServices = await ref.read(catalogRepositoryProvider).getServices();
     final existingServiceIds = _myServices.map((e) => e['service']).whereType<int>().toSet();
@@ -99,7 +119,15 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.allServicesAdded)));
       return;
     }
-    int? selectedServiceId;
+    final picked = await showModalBottomSheet<ServiceModel>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: QColors.light.surface50,
+      builder: (_) => _ServicePicker(services: services),
+    );
+    if (picked == null || !mounted) return;
+    final int selectedServiceId = picked.id;
     final priceCtrl = TextEditingController();
     final descriptionCtrl = TextEditingController();
     final experienceCtrl = TextEditingController();
@@ -108,20 +136,10 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
-          title: Text(context.l10n.addService),
+          title: Text(picked.localizedName(Localizations.localeOf(context).languageCode)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              DropdownButtonFormField<int>(
-                initialValue: selectedServiceId,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: context.l10n.service),
-                items: services.map((s) => DropdownMenuItem(value: s.id, child: Text('${s.categoryName}: ${s.name}'))).toList(),
-                onChanged: (v) {
-                  setS(() => selectedServiceId = v);
-                },
-              ),
-              const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: pricingType,
                 decoration: InputDecoration(labelText: context.l10n.price),
@@ -143,12 +161,12 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.cancel)),
-            ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.l10n.add)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.l10n.add)),
           ],
         ),
       ),
     );
-    if (ok == true && selectedServiceId != null) {
+    if (ok == true) {
       try {
         await ref.read(apiClientProvider).dio.post('/my/provider-services/', data: {
           'service': selectedServiceId,
@@ -212,7 +230,7 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(context.l10n.cancel)),
-            ElevatedButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(context.l10n.save)),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(context.l10n.save)),
           ],
         ),
       ),
@@ -257,7 +275,7 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
         content: Text(context.l10n.deleteOfferHint),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(context.l10n.cancel)),
-          ElevatedButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(context.l10n.delete)),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(context.l10n.delete)),
         ],
       ),
     );
@@ -304,93 +322,93 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = QColors.light;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.profileProviderProfile)),
+      appBar: AppBar(title: Text(l10n.profileProviderProfile)),
       body: _loading
           ? const LoadingView()
           : ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+              padding: const EdgeInsets.fromLTRB(QSpace.page, 8, QSpace.page, 28),
               children: [
-                _Section(title: context.l10n.basics, subtitle: context.l10n.basicsHint),
+                _Section(title: l10n.basics, subtitle: l10n.basicsHint),
                 const SizedBox(height: 12),
-                TextField(controller: _name, decoration: InputDecoration(labelText: context.l10n.displayName)),
+                TextField(controller: _name, decoration: InputDecoration(labelText: l10n.displayName)),
                 const SizedBox(height: 12),
-                TextField(controller: _desc, maxLines: 4, decoration: InputDecoration(labelText: context.l10n.aboutMe, hintText: context.l10n.aboutMeHint, alignLabelWithHint: true)),
+                TextField(controller: _desc, minLines: 3, maxLines: 6, decoration: InputDecoration(labelText: l10n.aboutMe, hintText: l10n.aboutMeHint, alignLabelWithHint: true)),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(child: TextField(controller: _exp, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: context.l10n.experienceYearsLabel))),
-                    const SizedBox(width: 12),
-                    Expanded(child: TextField(controller: _city, decoration: InputDecoration(labelText: context.l10n.settingsCity))),
-                  ],
-                ),
+                TextField(controller: _exp, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.experienceYearsLabel)),
                 const SizedBox(height: 12),
-                TextField(controller: _address, decoration: InputDecoration(labelText: context.l10n.serviceArea)),
+                TextField(controller: _city, decoration: InputDecoration(labelText: l10n.settingsCity, prefixIcon: const Icon(LucideIcons.building2))),
 
-                const SizedBox(height: 22),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+                const SizedBox(height: 24),
+                _Section(title: l10n.workAddress, subtitle: l10n.workAddressHint),
+                const SizedBox(height: 12),
+                TextField(controller: _address, decoration: InputDecoration(labelText: l10n.exactAddress, prefixIcon: const Icon(LucideIcons.mapPin))),
+                const SizedBox(height: 10),
+                QCard(
+                  onTap: _pickLocation,
+                  padding: const EdgeInsets.all(14),
+                  color: _lat != null ? c.brandTint : null,
+                  child: Row(children: [
+                    Icon(_lat != null ? LucideIcons.mapPinCheck : LucideIcons.map, color: c.brand),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(_lat != null ? l10n.pointOnMapSet : l10n.pickOnMap, style: QType.titleS),
+                        const SizedBox(height: 2),
+                        Text(_lat != null ? l10n.pointOnMapChange : l10n.pointOnMapWhy, style: QType.caption.copyWith(color: c.inkMuted)),
+                      ]),
+                    ),
+                    Icon(LucideIcons.chevronRight, color: c.inkSubtle),
+                  ]),
+                ),
+
+                const SizedBox(height: 16),
+                QCard(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                   child: SwitchListTile(
                     value: _available,
                     onChanged: (v) => setState(() => _available = v),
                     contentPadding: EdgeInsets.zero,
-                    title: Text(context.l10n.acceptingOrdersToggle, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text(_available ? context.l10n.acceptingOrdersOn : context.l10n.acceptingOrdersOff, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                    title: Text(l10n.acceptingOrdersToggle, style: QType.titleS),
+                    subtitle: Text(_available ? l10n.acceptingOrdersOn : l10n.acceptingOrdersOff, style: QType.caption.copyWith(color: c.inkMuted)),
                   ),
                 ),
-
                 const SizedBox(height: 16),
-                ElevatedButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.l10n.save)),
-
-                const SizedBox(height: 28),
-                Row(
-                  children: [
-                    Expanded(child: _Section(title: context.l10n.servicesAndPrices, subtitle: context.l10n.servicesAndPricesHint)),
-                    TextButton.icon(onPressed: _addService, icon: const Icon(LucideIcons.plus), label: Text(context.l10n.add)),
-                  ],
+                FilledButton(
+                  onPressed: _saving ? null : _save,
+                  child: _saving ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2)) : Text(l10n.save),
                 ),
-                const SizedBox(height: 8),
-                if (_myServices.isEmpty)
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
-                    child: Text(context.l10n.providerServicesEmpty, style: const TextStyle(color: AppColors.muted, height: 1.45)),
-                  )
-                else
-                  ..._myServices.map((s) => Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(s['service_name']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
-                                const SizedBox(height: 2),
-                                Text('${s['category_name'] ?? ''} · ${s['pricing_type'] == 'fixed' && (double.tryParse(s['price']?.toString() ?? '0') ?? 0) > 0 ? formatPrice(s['price']) : context.l10n.priceNegotiable}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
-                                if ((s['description'] ?? '').toString().isNotEmpty)
-                                  Text(s['description'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
-                                if (s['experience_years'] != null)
-                                  Text(context.l10n.serviceExperience(int.tryParse('${s['experience_years']}') ?? 0), style: const TextStyle(color: AppColors.muted, fontSize: 12)),
-                              ]),
-                            ),
-                            Switch(value: s['is_active'] == true, onChanged: (value) => _toggleService(s, value)),
-                            IconButton(tooltip: context.l10n.edit, onPressed: () => _editService(s), icon: const Icon(LucideIcons.pencil, size: 20)),
-                            IconButton(tooltip: context.l10n.delete, onPressed: () => _deleteService(s['id'] as int), icon: const Icon(LucideIcons.trash2, size: 20, color: AppColors.danger)),
-                          ],
-                        ),
-                      )),
 
-                const SizedBox(height: 28),
-                Row(children: [
-                  Expanded(child: _Section(title: context.l10n.portfolio, subtitle: context.l10n.portfolioHint)),
-                  TextButton.icon(onPressed: _addPortfolioPhotos, icon: const Icon(LucideIcons.imagePlus), label: Text(context.l10n.photo)),
+                const SizedBox(height: 32),
+                _Section(title: l10n.servicesAndPrices, subtitle: l10n.servicesAndPricesHint),
+                const SizedBox(height: 12),
+                LayoutBuilder(builder: (context, box) {
+                  final w = (box.maxWidth - 12) / 2;
+                  return Wrap(spacing: 12, runSpacing: 12, children: [
+                    for (final s in _myServices)
+                      SizedBox(
+                        width: w,
+                        child: _MyServiceCard(
+                          data: s,
+                          onToggle: (v) => _toggleService(s, v),
+                          onEdit: () => _editService(s),
+                          onDelete: () => _deleteService(s['id'] as int),
+                        ),
+                      ),
+                    SizedBox(width: w, child: _AddServiceCard(onTap: _addService, first: _myServices.isEmpty)),
+                  ]);
+                }),
+
+                const SizedBox(height: 32),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: _Section(title: l10n.portfolio, subtitle: l10n.portfolioHint)),
+                  IconButton.filledTonal(onPressed: _addPortfolioPhotos, icon: const Icon(LucideIcons.imagePlus), tooltip: l10n.photo),
                 ]),
+                const SizedBox(height: 10),
                 if (_portfolio.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text(context.l10n.portfolioEmpty, style: const TextStyle(color: AppColors.muted)),
-                  )
+                  Text(l10n.portfolioEmpty, style: QType.body.copyWith(color: c.inkMuted))
                 else
                   SizedBox(
                     height: 116,
@@ -401,15 +419,11 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
                       itemBuilder: (context, index) {
                         final item = _portfolio[index];
                         return Stack(children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: Image.network(item['image']?.toString() ?? '', width: 150, height: 116, fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => Container(width: 150, height: 116, color: AppColors.surface, child: const Icon(LucideIcons.imageOff))),
-                          ),
-                          Positioned(right: 5, top: 5, child: IconButton.filledTonal(
+                          QPhoto(source: item['image']?.toString() ?? '', width: 150, height: 116, radius: 12),
+                          Positioned(right: 5, top: 5, child: QGlassButton(
                             onPressed: () => _deletePortfolioItem(item['id'] as int),
-                            icon: const Icon(LucideIcons.trash2, size: 18),
-                            tooltip: context.l10n.deletePhoto,
+                            icon: LucideIcons.trash2,
+                            tooltip: l10n.deletePhoto,
                           )),
                         ]);
                       },
@@ -421,6 +435,201 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
   }
 }
 
+/// One of the pro's own offers: photo, name, price, on/off and actions.
+class _MyServiceCard extends StatelessWidget {
+  const _MyServiceCard({required this.data, required this.onToggle, required this.onEdit, required this.onDelete});
+  final Map<String, dynamic> data;
+  final ValueChanged<bool> onToggle;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = QColors.light;
+    final name = '${data['service_name'] ?? ''}';
+    final active = data['is_active'] == true;
+    final price = double.tryParse('${data['price'] ?? 0}') ?? 0;
+    final priceText = data['pricing_type'] == 'fixed' && price > 0 ? formatPrice(price) : l10n.priceNegotiable;
+    return Opacity(
+      opacity: active ? 1 : 0.6,
+      child: QCard(
+        padding: EdgeInsets.zero,
+        onTap: onEdit,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Stack(children: [
+            QPhoto(source: Photos.forText([name, '${data['category_name'] ?? ''}']), height: 92, radius: 0),
+            Positioned(
+              right: 4,
+              top: 4,
+              child: PopupMenuButton<String>(
+                tooltip: l10n.edit,
+                icon: Container(
+                  width: 32,
+                  height: 32,
+                  decoration: const BoxDecoration(color: Color(0xF2FFFFFF), shape: BoxShape.circle),
+                  child: Icon(LucideIcons.ellipsisVertical, size: 18, color: c.ink),
+                ),
+                onSelected: (v) => v == 'edit' ? onEdit() : onDelete(),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'edit', child: Text(l10n.edit)),
+                  PopupMenuItem(value: 'delete', child: Text(l10n.delete, style: TextStyle(color: c.danger))),
+                ],
+              ),
+            ),
+          ]),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: QType.titleS.copyWith(fontSize: 14)),
+              const SizedBox(height: 4),
+              Text(priceText, maxLines: 1, overflow: TextOverflow.ellipsis, style: QType.label.copyWith(color: c.brand)),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 4, 4),
+            child: Row(children: [
+              Expanded(
+                child: Text(active ? l10n.serviceShown : l10n.serviceHidden, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: QType.caption.copyWith(color: c.inkMuted)),
+              ),
+              Transform.scale(
+                scale: 0.8,
+                child: Switch(value: active, onChanged: onToggle),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _AddServiceCard extends StatelessWidget {
+  const _AddServiceCard({required this.onTap, required this.first});
+  final VoidCallback onTap;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = QColors.light;
+    return QCard(
+      onTap: onTap,
+      shadow: false,
+      color: c.brandTint,
+      border: false,
+      padding: const EdgeInsets.all(16),
+      child: SizedBox(
+        height: 150,
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(color: c.surface0, shape: BoxShape.circle),
+            child: Icon(LucideIcons.plus, color: c.brand),
+          ),
+          const SizedBox(height: 10),
+          Text(first ? context.l10n.addFirstService : context.l10n.addService,
+              textAlign: TextAlign.center, maxLines: 2, style: QType.titleS.copyWith(color: c.forest)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Bottom sheet with the catalogue as photo cards, filterable by category
+/// and text. Pops the chosen [ServiceModel].
+class _ServicePicker extends StatefulWidget {
+  const _ServicePicker({required this.services});
+  final List<ServiceModel> services;
+  @override
+  State<_ServicePicker> createState() => _ServicePickerState();
+}
+
+class _ServicePickerState extends State<_ServicePicker> {
+  String _query = '';
+  String? _category;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = QColors.light;
+    final lang = Localizations.localeOf(context).languageCode;
+    final categories = <String>{for (final s in widget.services) s.categoryName}.toList();
+    final q = _query.toLowerCase();
+    final list = widget.services.where((s) {
+      if (_category != null && s.categoryName != _category) return false;
+      if (q.isEmpty) return true;
+      return s.localizedName(lang).toLowerCase().contains(q) || s.name.toLowerCase().contains(q) || s.categoryName.toLowerCase().contains(q);
+    }).toList();
+    return SizedBox(
+      height: MediaQuery.sizeOf(context).height * 0.88,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(QSpace.page, 0, QSpace.page, 12),
+          child: Text(l10n.chooseService, style: QType.titleL),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
+          child: QSearchField(hint: l10n.searchServiceHint, onChanged: (v) => setState(() => _query = v.trim())),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 44,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(label: Text(l10n.allCategories), selected: _category == null, onSelected: (_) => setState(() => _category = null)),
+              ),
+              for (final cat in categories)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(label: Text(cat), selected: _category == cat, onSelected: (_) => setState(() => _category = cat)),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 6),
+        Expanded(
+          child: list.isEmpty
+              ? QMessage(icon: LucideIcons.searchX, title: l10n.nothingFound, compact: true)
+              : GridView.builder(
+                  padding: EdgeInsets.fromLTRB(QSpace.page, 8, QSpace.page, 24 + MediaQuery.paddingOf(context).bottom),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    mainAxisExtent: 92 + 20 + MediaQuery.textScalerOf(context).scale(14) * 1.3 * 2 + MediaQuery.textScalerOf(context).scale(12) * 1.4 + 8,
+                  ),
+                  itemCount: list.length,
+                  itemBuilder: (context, i) {
+                    final s = list[i];
+                    return QCard(
+                      padding: EdgeInsets.zero,
+                      onTap: () => Navigator.pop(context, s),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        QPhoto(source: servicePhoto(s), height: 92, radius: 0),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+                          child: Text(s.localizedName(lang), maxLines: 2, overflow: TextOverflow.ellipsis, style: QType.titleS.copyWith(fontSize: 14)),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 2, 10, 0),
+                          child: Text(s.categoryName, maxLines: 1, overflow: TextOverflow.ellipsis, style: QType.caption.copyWith(color: c.inkMuted)),
+                        ),
+                      ]),
+                    );
+                  },
+                ),
+        ),
+      ]),
+    );
+  }
+}
+
 class _Section extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -428,9 +637,9 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.2)),
+      Text(title, style: QType.titleM),
       const SizedBox(height: 4),
-      Text(subtitle, style: const TextStyle(color: AppColors.muted, fontSize: 13, height: 1.4)),
+      Text(subtitle, style: QType.body.copyWith(color: QColors.light.inkMuted)),
     ]);
   }
 }

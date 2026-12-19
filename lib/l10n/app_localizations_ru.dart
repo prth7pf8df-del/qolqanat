@@ -53,6 +53,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get addEquipment => 'Добавить технику';
 
   @override
+  String get addFirstService => 'Добавить первую услугу';
+
+  @override
   String get addService => 'Добавить услугу';
 
   @override
@@ -251,6 +254,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get choosePro => 'Выбрать специалиста';
+
+  @override
+  String get chooseService => 'Выберите услугу';
 
   @override
   String get cityAlmaty => 'Алматы';
@@ -470,6 +476,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get estimateDisclaimer =>
       'Это предварительная оценка, не оферта и не финальная цена.';
+
+  @override
+  String get exactAddress => 'Точный адрес';
 
   @override
   String get experienceYearsLabel => 'Опыт (лет)';
@@ -768,6 +777,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notSpecifiedM => 'Не указан';
 
   @override
+  String get nothingFound => 'Ничего не нашлось';
+
+  @override
   String get notifications => 'Уведомления';
 
   @override
@@ -964,6 +976,25 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get photosOptional => 'Фото (необязательно)';
+
+  @override
+  String get pickOnMap => 'Указать точку на карте';
+
+  @override
+  String get pickOnMapHint =>
+      'Двигайте карту, чтобы метка встала на ваш адрес.';
+
+  @override
+  String get pickThisPoint => 'Выбрать эту точку';
+
+  @override
+  String get pointOnMapChange => 'Нажмите, чтобы изменить';
+
+  @override
+  String get pointOnMapSet => 'Точка на карте выбрана';
+
+  @override
+  String get pointOnMapWhy => 'Без точки вас не будет видно на карте';
 
   @override
   String get popularServices => 'Популярные услуги';
@@ -1311,6 +1342,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get searchRadius => 'Радиус поиска';
 
   @override
+  String get searchServiceHint => 'Найти услугу';
+
+  @override
   String get searchTitle => 'Поиск';
 
   @override
@@ -1349,6 +1383,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Опыт этой услуги (лет, необязательно)';
 
   @override
+  String get serviceHidden => 'Скрыта';
+
+  @override
   String get serviceNoDescription => 'Подробности уточните у специалиста.';
 
   @override
@@ -1357,6 +1394,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get servicePriceDisclaimer =>
       'Цены указывают сами специалисты. Итоговую стоимость и способ оплаты вы согласуете со специалистом перед началом работы.';
+
+  @override
+  String get serviceShown => 'Видна клиентам';
 
   @override
   String get services => 'Услуги';
@@ -1609,6 +1649,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get whenConvenient => 'Когда удобно';
+
+  @override
+  String get workAddress => 'Где вы работаете';
+
+  @override
+  String get workAddressHint =>
+      'Точный адрес и точка на карте: по ним клиенты видят вас на карте и расстояние до вас.';
 
   @override
   String get writeMessage => 'Написать';
