@@ -15,17 +15,34 @@ def _cfg(name: str, default: str = '') -> str:
     return os.getenv(name, default).strip()
 
 
-def _api_base() -> str:
-    # e.g. https://api.openai.com/v1 or OpenRouter-compatible base
-    return _cfg('AI_API_BASE_URL', 'https://api.openai.com/v1').rstrip('/')
+GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai'
+GEMINI_DEFAULT_MODEL = 'gemini-3.8-flash'
 
 
 def _api_key() -> str:
-    return _cfg('AI_API_KEY')
+    # AI_API_KEY is the generic setting; a Gemini key may also be stored
+    # under GEMINI_API_KEY or GOOGLE_API_KEY.
+    return _cfg('AI_API_KEY') or _cfg('GEMINI_API_KEY') or _cfg('GOOGLE_API_KEY')
+
+
+def _is_gemini() -> bool:
+    base = _cfg('AI_API_BASE_URL')
+    if base:
+        return 'generativelanguage.googleapis.com' in base
+    # Google API keys start with "AIza"; without an explicit base URL such a
+    # key can only be meant for Gemini.
+    return _api_key().startswith('AIza') or (not _cfg('AI_API_KEY') and bool(_cfg('GEMINI_API_KEY') or _cfg('GOOGLE_API_KEY')))
+
+
+def _api_base() -> str:
+    # e.g. https://api.openai.com/v1, an OpenRouter-compatible base, or
+    # Gemini's OpenAI-compatible endpoint.
+    default = GEMINI_BASE_URL if _is_gemini() else 'https://api.openai.com/v1'
+    return _cfg('AI_API_BASE_URL', default).rstrip('/')
 
 
 def _model() -> str:
-    return _cfg('AI_MODEL', 'gpt-4o-mini')
+    return _cfg('AI_MODEL', GEMINI_DEFAULT_MODEL if _is_gemini() else 'gpt-4o-mini')
 
 
 def _vision_model() -> str:

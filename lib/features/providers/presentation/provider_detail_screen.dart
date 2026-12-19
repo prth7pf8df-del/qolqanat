@@ -229,12 +229,7 @@ class ProviderDetailScreen extends ConsumerWidget {
                             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                             icon: const Icon(LucideIcons.phone, size: 19),
                             label: Text(l10n.call),
-                            onPressed: () async {
-                              final ok = await launchUrl(Uri(scheme: 'tel', path: p.phone!.replaceAll(RegExp(r'[^0-9+]'), '')));
-                              if (!ok && context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.callFailed)));
-                              }
-                            },
+                            onPressed: () => _confirmCall(context, p.displayName, p.phone!.trim()),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -331,5 +326,50 @@ class _ReviewCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Asks before dialling, as phone apps do, and shows the number itself.
+Future<void> _confirmCall(BuildContext context, String name, String phone) async {
+  final l10n = context.l10n;
+  final c = QColors.light;
+  final go = await showModalBottomSheet<bool>(
+    context: context,
+    showDragHandle: true,
+    backgroundColor: c.surface0,
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(QSpace.page, 0, QSpace.page, 16),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(l10n.callConfirmTitle(name), style: QType.titleM, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          SelectableText(phone, style: QType.titleL.copyWith(color: c.forest), textAlign: TextAlign.center),
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            onPressed: () => Navigator.pop(ctx, true),
+            icon: const Icon(LucideIcons.phone, size: 19),
+            label: Text(l10n.call),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: phone));
+              Navigator.pop(ctx, false);
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.phoneCopied)));
+            },
+            icon: const Icon(LucideIcons.copy, size: 18),
+            label: Text(l10n.copyNumber),
+          ),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+        ]),
+      ),
+    ),
+  );
+  if (go != true) return;
+  final ok = await launchUrl(Uri(scheme: 'tel', path: phone.replaceAll(RegExp(r'[^0-9+]'), '')));
+  if (!ok && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.callFailed)));
   }
 }

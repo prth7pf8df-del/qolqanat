@@ -165,6 +165,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get call => 'Call';
 
   @override
+  String callConfirmTitle(String name) {
+    return 'Call $name?';
+  }
+
+  @override
   String get callFailed => 'Couldn\'t start the call';
 
   @override
@@ -266,6 +271,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conversationsEmpty => 'No messages yet';
+
+  @override
+  String get copyNumber => 'Copy number';
 
   @override
   String get createAccount => 'Create account';
@@ -914,6 +922,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phone => 'Phone';
 
   @override
+  String get phoneCopied => 'Number copied';
+
+  @override
   String get photo => 'Photo';
 
   @override
@@ -957,6 +968,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get priceByAgreement => 'By agreement';
+
+  @override
+  String get priceByPhoto => 'Estimate the price from a photo';
+
+  @override
+  String get priceByPhotoHint =>
+      'Snap the problem: AI identifies the job and we price it from pros\' rates';
 
   @override
   String get priceEstimate => 'Price estimate';

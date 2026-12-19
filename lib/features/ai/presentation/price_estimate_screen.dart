@@ -7,6 +7,7 @@ import '../../../core/widgets/common_widgets.dart';
 import '../../../ds/components.dart';
 import '../../../ds/tokens.dart';
 import '../../catalog/data/catalog_repository.dart';
+import 'package:go_router/go_router.dart';
 import '../data/ai_repository.dart';
 import '../../../l10n/l10n.dart';
 
@@ -79,6 +80,26 @@ class _PriceEstimateScreenState extends ConsumerState<PriceEstimateScreen> {
           Text(
             context.l10n.priceEstimateIntro,
             style: QType.body.copyWith(color: QColors.light.inkMuted),
+          ),
+          const SizedBox(height: 16),
+          QCard(
+            onTap: () => context.push('/vision'),
+            color: QColors.light.brandTint,
+            border: false,
+            shadow: false,
+            padding: const EdgeInsets.all(16),
+            child: Row(children: [
+              Icon(LucideIcons.camera, color: QColors.light.forest),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(context.l10n.priceByPhoto, style: QType.titleS.copyWith(color: QColors.light.forest)),
+                  const SizedBox(height: 2),
+                  Text(context.l10n.priceByPhotoHint, style: QType.caption.copyWith(color: QColors.light.forest)),
+                ]),
+              ),
+              Icon(LucideIcons.chevronRight, color: QColors.light.forest),
+            ]),
           ),
           const SizedBox(height: 20),
           cats.when(
@@ -187,16 +208,16 @@ class _PriceEstimateScreenState extends ConsumerState<PriceEstimateScreen> {
             label: Text(context.l10n.calculate),
           ),
           const SizedBox(height: 24),
-          if (_result != null) _EstimateResult(result: _result!),
+          if (_result != null) PriceEstimateResult(result: _result!),
         ],
       ),
     );
   }
 }
 
-class _EstimateResult extends StatelessWidget {
+class PriceEstimateResult extends StatelessWidget {
   final Map<String, dynamic> result;
-  const _EstimateResult({required this.result});
+  const PriceEstimateResult({required this.result});
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;

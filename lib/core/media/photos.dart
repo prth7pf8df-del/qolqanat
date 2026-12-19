@@ -15,7 +15,7 @@ abstract final class Photos {
   static const _table = <(List<String>, String)>[
     (['water filter', 'water purifier', 'фильтр', 'су сүзгі'], 'water_filter'),
     (['сифон', 'sink trap', 'слив', 'засор', 'drain', 'унитаз', 'бачк', 'toilet', 'протеч', 'leak', 'ағу'], 'plumbing'),
-    (['microwave', 'микровол', 'посудомо', 'dishwasher', 'ыдыс жуғыш'], 'appliance_repair'),
+    (['microwave', 'микровол', 'посудомо', 'dishwasher', 'ыдыс жуғыш'], 'fridge_repair'),
     (['stove', 'плиты', 'плита', 'плитаны'], 'kitchen_cleaning'),
     (['upholster', 'sofa clean', 'мягкой мебел', 'химчист', 'жұмсақ жиһаз'], 'cleaning'),
     (['deep clean', 'генерал', 'жалпы тазалау'], 'deep_cleaning'),
