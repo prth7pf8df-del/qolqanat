@@ -97,8 +97,13 @@ class ProfileScreen extends ConsumerWidget {
                       icon: isProviderMode ? LucideIcons.wrench : LucideIcons.userRound,
                       onDark: true,
                     ),
-                    const Spacer(),
-                    TextButton.icon(
+                    const SizedBox(width: 8),
+                    // Takes the rest of the row, right-aligned, so a long label
+                    // ("Перейти в режим клиента") shrinks instead of overflowing.
+                    Expanded(
+                      child: Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
                       onPressed: switchRole,
                       style: TextButton.styleFrom(
                         foregroundColor: Colors.white,
@@ -107,7 +112,12 @@ class ProfileScreen extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                       ),
                       icon: const Icon(LucideIcons.repeat, size: 18),
-                      label: Text(isProviderMode ? l10n.profileSwitchToCustomer : l10n.profileBecomeProvider),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(isProviderMode ? l10n.profileSwitchToCustomer : l10n.profileBecomeProvider, maxLines: 1),
+                      ),
+                    ),
+                    ),
                     ),
                   ],
                 ),
