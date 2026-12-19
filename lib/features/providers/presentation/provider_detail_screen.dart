@@ -414,6 +414,8 @@ class _PortfolioViewerState extends State<_PortfolioViewer> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
+        // The theme's title style sets a dark ink colour; force white here.
+        titleTextStyle: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600),
         title: Text('${_index + 1} / ${widget.items.length}'),
       ),
       body: Column(
