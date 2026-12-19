@@ -112,7 +112,6 @@ class ProviderDetailScreen extends ConsumerWidget {
                         children: [
                           _Stat(label: l10n.statRating, value: p.reviewsCount > 0 ? p.ratingAvg.toStringAsFixed(1) : l10n.noRatingYet, icon: Icons.star_rounded),
                           _Stat(label: l10n.statReviews, value: '${p.reviewsCount}'),
-                          _Stat(label: l10n.statOrders, value: '${p.completedOrdersCount}'),
                           _Stat(label: l10n.statExperience, value: p.experienceYears > 0 ? l10n.yearsShort(p.experienceYears) : l10n.noRatingYet, last: true),
                         ],
                       ),
