@@ -275,6 +275,25 @@ class AuthController extends StateNotifier<AuthState> {
     state = const AuthState(initialized: true);
   }
 
+  /// Permanently deletes the signed-in account on the server, then clears the
+  /// local session. Throws if the server refuses, so the caller can show it.
+  Future<void> deleteAccount() async {
+    if (Platform.isAndroid && Firebase.apps.isNotEmpty) {
+      try {
+        await FirebaseMessaging.instance.deleteToken();
+      } catch (_) {
+        // The server drops this account's device tokens anyway.
+      }
+    }
+    final refresh = await _storage.getRefresh();
+    await _api.dio.delete(
+      '/auth/me/',
+      data: {if (refresh != null && refresh.isNotEmpty) 'refresh': refresh},
+    );
+    await _storage.clear();
+    state = const AuthState(initialized: true);
+  }
+
   Future<void> refreshMe() async {
     try {
       final res = await _api.dio.get('/auth/me/');

@@ -57,6 +57,33 @@ class ProfileScreen extends ConsumerWidget {
       if (ok == true) await ref.read(authControllerProvider.notifier).logout();
     }
 
+    Future<void> deleteAccount() async {
+      final messenger = ScaffoldMessenger.of(context);
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.deleteAccountConfirmTitle),
+          content: Text(l10n.deleteAccountConfirmBody),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: _c.danger),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.deleteAccountAction),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+      try {
+        await ref.read(authControllerProvider.notifier).deleteAccount();
+        ref.read(shellTabProvider.notifier).state = 0;
+        messenger.showSnackBar(SnackBar(content: Text(l10n.deleteAccountDone)));
+      } catch (_) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.deleteAccountError)));
+      }
+    }
+
     return Scaffold(
       backgroundColor: _c.surface50,
       appBar: AppBar(title: Text(l10n.navProfile)),
@@ -134,6 +161,11 @@ class ProfileScreen extends ConsumerWidget {
           QCard(
             padding: EdgeInsets.zero,
             child: _Row(icon: LucideIcons.logOut, title: l10n.logout, danger: true, onTap: logout),
+          ),
+          const SizedBox(height: 12),
+          QCard(
+            padding: EdgeInsets.zero,
+            child: _Row(icon: LucideIcons.trash2, title: l10n.deleteAccount, danger: true, onTap: deleteAccount),
           ),
         ],
       ),

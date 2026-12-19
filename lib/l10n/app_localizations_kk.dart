@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -658,6 +659,26 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get logoutConfirm => 'Аккаунттан шығасыз ба?';
+
+  @override
+  String get deleteAccount => 'Аккаунтты жою';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Аккаунтты біржола жоясыз ба?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Профиль, тапсырыстар, чаттар және ЖИ тарихы жойылады. Бұл әрекетті қайтару мүмкін емес.';
+
+  @override
+  String get deleteAccountAction => 'Жою';
+
+  @override
+  String get deleteAccountDone => 'Аккаунт жойылды';
+
+  @override
+  String get deleteAccountError =>
+      'Аккаунтты жою мүмкін болмады. Кейінірек қайталап көріңіз.';
 
   @override
   String get maintenance => 'Қызмет көрсету';

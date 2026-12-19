@@ -5,6 +5,7 @@ import re
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
+from django.db.models.deletion import ProtectedError
 from rest_framework import generics, permissions, status, serializers
 from rest_framework.exceptions import APIException
 from rest_framework.response import Response
@@ -210,6 +211,63 @@ class MeView(APIView):
                     setattr(cp, f, request.data[f])
             cp.save()
         return Response(UserSerializer(user, context={'request': request}).data)
+
+    def delete(self, request):
+        """Delete the signed-in user's own account.
+
+        The account and everything owned by it is removed. A provider whose
+        past orders must be kept (Order.provider is PROTECT) is anonymised and
+        deactivated instead, so the order history of their customers stays
+        intact while the person can no longer sign in or be found.
+        """
+        user = request.user
+        if user.is_staff or user.is_superuser:
+            return Response(
+                {'detail': 'Staff accounts cannot be deleted from the app.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        refresh_value = request.data.get('refresh') if hasattr(request.data, 'get') else None
+        if isinstance(refresh_value, str) and refresh_value:
+            try:
+                token = RefreshToken(refresh_value)
+                if str(token.get('user_id')) == str(user.pk):
+                    token.blacklist()
+            except TokenError:
+                pass
+        try:
+            with transaction.atomic():
+                user.delete()
+        except ProtectedError:
+            _anonymise_user(user)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def _anonymise_user(user):
+    with transaction.atomic():
+        provider = getattr(user, 'provider_profile', None)
+        if provider is not None:
+            provider.display_name = ''
+            provider.description = ''
+            provider.address = ''
+            provider.latitude = None
+            provider.longitude = None
+            provider.is_available = False
+            provider.save()
+            provider.services.update(is_active=False)
+            provider.portfolio_items.all().delete()
+        user.device_tokens.all().delete()
+        user.email = f'deleted-{user.pk}@deleted.invalid'
+        user.username = f'deleted-{user.pk}'
+        user.first_name = ''
+        user.last_name = 'Удалённый аккаунт'
+        user.phone = ''
+        user.avatar = None
+        user.google_sub = None
+        user.is_active = False
+        user.is_provider = False
+        user.active_role = user.ROLE_CUSTOMER
+        user.set_unusable_password()
+        user.save()
 
 
 class SwitchRoleView(APIView):

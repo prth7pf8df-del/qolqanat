@@ -329,3 +329,68 @@ class PublicProviderPrivacyTests(APITestCase):
         next_link = res.data.get('next')
         if next_link:
             self.assertTrue(next_link.startswith('https://'))
+
+
+class DeleteAccountTests(APITestCase):
+    def make_user(self, email='del@example.com', **extra):
+        user = User.objects.create_user(email=email, username=email, password='StrongPass123!', **extra)
+        CustomerProfile.objects.create(user=user)
+        return user
+
+    def test_requires_authentication(self):
+        response = self.client.delete('/api/auth/me/')
+        self.assertEqual(response.status_code, 401)
+
+    def test_customer_account_is_deleted_and_email_freed(self):
+        user = self.make_user()
+        self.client.force_authenticate(user)
+        response = self.client.delete('/api/auth/me/', {}, format='json')
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(User.objects.filter(pk=user.pk).exists())
+        self.assertFalse(CustomerProfile.objects.filter(user_id=user.pk).exists())
+
+    def test_refresh_token_is_blacklisted(self):
+        from rest_framework_simplejwt.tokens import RefreshToken
+        user = self.make_user()
+        refresh = str(RefreshToken.for_user(user))
+        self.client.force_authenticate(user)
+        self.client.delete('/api/auth/me/', {'refresh': refresh}, format='json')
+        self.client.force_authenticate(None)
+        response = self.client.post('/api/auth/refresh/', {'refresh': refresh}, format='json')
+        self.assertEqual(response.status_code, 401)
+
+    def test_provider_with_orders_is_anonymised_not_deleted(self):
+        from catalog.models import Category, Service
+        from orders.models import Order
+        provider_user = self.make_user('pro@example.com', is_provider=True, phone='+77001112233')
+        profile = ProviderProfile.objects.create(user=provider_user, display_name='Pro', address='ул. 1')
+        customer = self.make_user('cust@example.com')
+        category = Category.objects.create(name='C', slug='c-del')
+        service = Service.objects.create(category=category, name='S', slug='s-del')
+        order = Order.objects.create(customer=customer, provider=profile, service=service)
+
+        self.client.force_authenticate(provider_user)
+        response = self.client.delete('/api/auth/me/', {}, format='json')
+
+        self.assertEqual(response.status_code, 204)
+        provider_user.refresh_from_db()
+        profile.refresh_from_db()
+        self.assertFalse(provider_user.is_active)
+        self.assertFalse(provider_user.is_provider)
+        self.assertEqual(provider_user.phone, '')
+        self.assertTrue(provider_user.email.endswith('@deleted.invalid'))
+        self.assertFalse(provider_user.has_usable_password())
+        self.assertFalse(profile.is_available)
+        self.assertEqual(profile.address, '')
+        self.assertTrue(Order.objects.filter(pk=order.pk).exists())
+        self.assertEqual(
+            self.client.post('/api/auth/login/', {'email': 'pro@example.com', 'password': 'StrongPass123!'}, format='json').status_code,
+            401,
+        )
+
+    def test_staff_cannot_delete_from_app(self):
+        user = self.make_user('staff@example.com', is_staff=True)
+        self.client.force_authenticate(user)
+        response = self.client.delete('/api/auth/me/', {}, format='json')
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(User.objects.filter(pk=user.pk).exists())

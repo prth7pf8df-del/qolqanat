@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -665,6 +666,26 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get logoutConfirm => 'Выйти из аккаунта?';
+
+  @override
+  String get deleteAccount => 'Удалить аккаунт';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Удалить аккаунт навсегда?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Профиль, заказы, чаты и история ИИ будут удалены. Это действие нельзя отменить.';
+
+  @override
+  String get deleteAccountAction => 'Удалить';
+
+  @override
+  String get deleteAccountDone => 'Аккаунт удалён';
+
+  @override
+  String get deleteAccountError =>
+      'Не удалось удалить аккаунт. Попробуйте позже.';
 
   @override
   String get maintenance => 'Обслуживание';
