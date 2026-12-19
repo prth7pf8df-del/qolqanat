@@ -76,3 +76,16 @@ class AiAssistantTests(APITestCase):
         )
         self.assertEqual(response.status_code, 409)
         self.assertEqual(PriceEstimate.objects.filter(user=self.user).count(), 0)
+
+    def test_price_estimate_is_added_to_the_conversation(self):
+        svc = Service.objects.create(category=self.cat, name='Ремонт крана 2', slug='tap-fix-2', base_price=5000)
+        conv = AssistantConversation.objects.create(user=self.user, title='Фото')
+        other = User.objects.create_user(username='u2', email='u2@test.com', password='StrongPass123')
+        foreign = AssistantConversation.objects.create(user=other, title='Чужой')
+        res = self.client.post('/api/ai/price-estimates/create/', {'service_id': svc.id, 'conversation_id': conv.id}, format='json')
+        self.assertEqual(res.status_code, 201)
+        msg = conv.messages.get()
+        self.assertEqual(msg.structured_data['type'], 'price_estimate')
+        res = self.client.post('/api/ai/price-estimates/create/', {'service_id': svc.id, 'conversation_id': foreign.id}, format='json')
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(foreign.messages.count(), 0)

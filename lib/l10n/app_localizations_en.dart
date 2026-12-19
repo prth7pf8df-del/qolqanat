@@ -70,7 +70,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiAsk => 'Ask AI';
 
   @override
+  String get aiAskNew => 'Ask';
+
+  @override
   String get aiAssistant => 'AI assistant';
+
+  @override
+  String get aiChatsTitle => 'AI assistant';
 
   @override
   String get aiEntrySubtitle =>
@@ -89,7 +95,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiExample3 => 'The air conditioner barely cools';
 
   @override
+  String get aiHistoryEmpty =>
+      'Describe the problem or send a photo: AI finds what\'s wrong, a rough price and a pro.';
+
+  @override
   String get aiPhotoHint => 'Snap the problem, AI tells you who to call';
+
+  @override
+  String get aiPhotoNew => 'By photo';
 
   @override
   String get aiThinking => 'Thinking…';
@@ -121,6 +134,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appTitle => 'Qolqanat';
+
+  @override
+  String get approxPrice => 'Approximate price';
 
   @override
   String get areaSqm => 'Area (m²)';
@@ -935,6 +951,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoAnalysis => 'Photo analysis';
 
   @override
+  String get photoMessage => 'Problem photo';
+
+  @override
   String get photoProblemAnalysis => 'Photo problem analysis';
 
   @override
@@ -981,6 +1000,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Snap the problem: AI identifies the job and we price it from pros\' rates';
 
   @override
+  String get priceCalculating => 'Pricing from pros\' rates…';
+
+  @override
   String get priceEstimate => 'Price estimate';
 
   @override
@@ -1015,6 +1037,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get proBannerTitle => 'Are you a pro?';
+
+  @override
+  String get proChatsTitle => 'Chats with pros';
 
   @override
   String get profileAndServices => 'Profile and services';
@@ -1261,6 +1286,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get save => 'Save';
+
+  @override
+  String get searchByPhoto => 'Search by photo';
 
   @override
   String get searchRadius => 'Search radius';
