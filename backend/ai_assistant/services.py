@@ -12,11 +12,22 @@ class AIServiceError(Exception):
 
 
 def _cfg(name: str, default: str = '') -> str:
-    return os.getenv(name, default).strip()
+    # An empty variable counts as unset.
+    return os.getenv(name, '').strip() or default
 
 
 GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai'
-GEMINI_DEFAULT_MODEL = 'gemini-3.8-flash'
+# gemini-3.8-flash answers JSON-mode requests in 80-90 s, longer than the app
+# waits; 3.6-flash answers in ~12 s. The lite model answers in ~2 s and is
+# the fallback when the main model is overloaded or too slow.
+GEMINI_DEFAULT_MODEL = 'gemini-3.6-flash'
+GEMINI_FALLBACK_MODEL = 'gemini-3.1-flash-lite'
+
+PRIMARY_TIMEOUT = 35
+FALLBACK_TIMEOUT = 25
+# Provider statuses worth retrying on another model: rate limit, overload,
+# server errors and a model that is gone.
+RETRY_STATUSES = {404, 429, 500, 502, 503, 504}
 
 
 def _api_key() -> str:
@@ -49,6 +60,12 @@ def _vision_model() -> str:
     return _cfg('AI_VISION_MODEL', _model())
 
 
+def _fallback_model() -> str:
+    # AI_FALLBACK_MODEL overrides; set it to "none" to turn the retry off.
+    value = _cfg('AI_FALLBACK_MODEL', GEMINI_FALLBACK_MODEL if _is_gemini() else '')
+    return '' if value.lower() == 'none' else value
+
+
 def _headers() -> dict:
     key = _api_key()
     if not key:
@@ -59,6 +76,23 @@ def _headers() -> dict:
     }
 
 
+class _Retryable(AIServiceError):
+    pass
+
+
+def _chat_once(payload: dict, timeout: int) -> dict:
+    try:
+        resp = requests.post(f'{_api_base()}/chat/completions', headers=_headers(), json=payload, timeout=timeout)
+    except requests.RequestException as e:
+        raise _Retryable(f'Ошибка соединения с AI-провайдером: {e}') from e
+    if resp.status_code >= 400:
+        # do not leak key; include limited info
+        detail = resp.text[:500]
+        error = _Retryable if resp.status_code in RETRY_STATUSES else AIServiceError
+        raise error(f'AI provider error ({resp.status_code}): {detail}')
+    return resp.json()
+
+
 def _chat(messages: list[dict], model: str, temperature: float = 0.2, response_format: dict | None = None) -> str:
     payload: dict[str, Any] = {
         'model': model,
@@ -67,15 +101,13 @@ def _chat(messages: list[dict], model: str, temperature: float = 0.2, response_f
     }
     if response_format:
         payload['response_format'] = response_format
+    fallback = _fallback_model()
     try:
-        resp = requests.post(f'{_api_base()}/chat/completions', headers=_headers(), json=payload, timeout=60)
-    except requests.RequestException as e:
-        raise AIServiceError(f'Ошибка соединения с AI-провайдером: {e}') from e
-    if resp.status_code >= 400:
-        # do not leak key; include limited info
-        detail = resp.text[:500]
-        raise AIServiceError(f'AI provider error ({resp.status_code}): {detail}')
-    data = resp.json()
+        data = _chat_once(payload, PRIMARY_TIMEOUT if fallback and fallback != model else 60)
+    except _Retryable:
+        if not fallback or fallback == model:
+            raise
+        data = _chat_once({**payload, 'model': fallback}, FALLBACK_TIMEOUT)
     try:
         return data['choices'][0]['message']['content'] or ''
     except Exception as e:

@@ -7,12 +7,16 @@ class AiRepository {
   AiRepository(this._api);
   final ApiClient _api;
 
+  // The server may try a second model when the first is overloaded, so an
+  // AI answer can take up to a minute: longer than the default 20 s.
+  static final _aiOptions = Options(receiveTimeout: const Duration(seconds: 75));
+
   Future<Map<String, dynamic>> quickAsk({required String text, String language = 'ru', int? conversationId}) async {
     final res = await _api.dio.post('/ai/assistant/quick-ask/', data: {
       'text': text,
       'language': language,
       if (conversationId != null) 'conversation_id': conversationId,
-    });
+    }, options: _aiOptions);
     return (res.data as Map).cast<String, dynamic>();
   }
 
@@ -22,7 +26,7 @@ class AiRepository {
       'language': language,
       'image': await MultipartFile.fromFile(filePath, filename: filePath.split(RegExp(r'[\\/]')).last),
     });
-    final res = await _api.dio.post('/ai/vision/analyze/', data: form);
+    final res = await _api.dio.post('/ai/vision/analyze/', data: form, options: _aiOptions);
     return (res.data as Map).cast<String, dynamic>();
   }
 
@@ -34,7 +38,7 @@ class AiRepository {
   }
 
   Future<Map<String, dynamic>> createPriceEstimate(Map<String, dynamic> payload) async {
-    final res = await _api.dio.post('/ai/price-estimates/create/', data: payload);
+    final res = await _api.dio.post('/ai/price-estimates/create/', data: payload, options: _aiOptions);
     return (res.data as Map).cast<String, dynamic>();
   }
 

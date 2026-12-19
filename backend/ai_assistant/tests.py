@@ -76,3 +76,57 @@ class AiAssistantTests(APITestCase):
         )
         self.assertEqual(response.status_code, 409)
         self.assertEqual(PriceEstimate.objects.filter(user=self.user).count(), 0)
+
+
+class _FakeResponse:
+    def __init__(self, status_code, content='{"reply": "ok"}'):
+        self.status_code = status_code
+        self.text = 'error' if status_code >= 400 else content
+        self._content = content
+
+    def json(self):
+        return {'choices': [{'message': {'content': self._content}}]}
+
+
+@patch.dict('os.environ', {'GEMINI_API_KEY': 'AIza-test', 'AI_API_KEY': '', 'AI_MODEL': '', 'AI_API_BASE_URL': '', 'AI_FALLBACK_MODEL': ''})
+class AiFallbackTests(APITestCase):
+    def _models(self, mock_post):
+        return [c.kwargs['json']['model'] for c in mock_post.call_args_list]
+
+    @patch('ai_assistant.services.requests.post')
+    def test_primary_model_answer_is_used(self, mock_post):
+        from . import services
+        mock_post.return_value = _FakeResponse(200)
+        self.assertEqual(services.assistant_reply('Течёт кран', [])['reply'], 'ok')
+        self.assertEqual(self._models(mock_post), ['gemini-3.6-flash'])
+
+    @patch('ai_assistant.services.requests.post')
+    def test_overloaded_model_falls_back_to_lite(self, mock_post):
+        from . import services
+        mock_post.side_effect = [_FakeResponse(503), _FakeResponse(200)]
+        self.assertEqual(services.assistant_reply('Течёт кран', [])['reply'], 'ok')
+        self.assertEqual(self._models(mock_post), ['gemini-3.6-flash', 'gemini-3.1-flash-lite'])
+
+    @patch('ai_assistant.services.requests.post')
+    def test_timeout_falls_back_to_lite(self, mock_post):
+        import requests
+        from . import services
+        mock_post.side_effect = [requests.Timeout('slow'), _FakeResponse(200)]
+        self.assertEqual(services.assistant_reply('Течёт кран', [])['reply'], 'ok')
+        self.assertEqual(self._models(mock_post), ['gemini-3.6-flash', 'gemini-3.1-flash-lite'])
+
+    @patch('ai_assistant.services.requests.post')
+    def test_bad_request_is_not_retried(self, mock_post):
+        from . import services
+        mock_post.return_value = _FakeResponse(400)
+        with self.assertRaises(services.AIServiceError):
+            services.assistant_reply('Течёт кран', [])
+        self.assertEqual(mock_post.call_count, 1)
+
+    @patch('ai_assistant.services.requests.post')
+    def test_both_models_failing_raises(self, mock_post):
+        from . import services
+        mock_post.return_value = _FakeResponse(503)
+        with self.assertRaises(services.AIServiceError):
+            services.assistant_reply('Течёт кран', [])
+        self.assertEqual(mock_post.call_count, 2)
