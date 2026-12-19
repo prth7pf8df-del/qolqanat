@@ -99,6 +99,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get aiTryAsking => 'Мысалы';
 
   @override
+  String get aiUnavailable =>
+      'AI-көмекші қазір қолжетімсіз. Кейінірек көріңіз немесе каталогтан қызмет таңдаңыз.';
+
+  @override
   String get allCategories => 'Барлық санаттар';
 
   @override

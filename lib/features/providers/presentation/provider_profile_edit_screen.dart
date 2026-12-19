@@ -341,7 +341,7 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
                 ),
 
                 const SizedBox(height: 16),
-                ElevatedButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Text(context.l10n.save)),
+                ElevatedButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.l10n.save)),
 
                 const SizedBox(height: 28),
                 Row(

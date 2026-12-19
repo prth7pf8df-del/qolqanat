@@ -244,7 +244,7 @@ class _CreateOrderScreenState extends ConsumerState<CreateOrderScreen> {
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
                   onPressed: _submitting ? null : _submit,
                   child: _submitting
-                      ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2))
                       : Text(l10n.sendRequest),
                 ),
                 const SizedBox(height: 12),

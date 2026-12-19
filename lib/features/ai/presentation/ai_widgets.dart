@@ -1,4 +1,6 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../../core/network/api_client.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -103,6 +105,36 @@ class AiPoints extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Error text for an AI request. A 503 means the AI service itself is not
+/// available, and the server's technical reason is not for the user.
+String aiErrorText(BuildContext context, Object e) {
+  if (e is DioException && e.response?.statusCode == 503) return context.l10n.aiUnavailable;
+  return friendlyApiError(e);
+}
+
+/// Inline error box shown under an AI action.
+class AiErrorBox extends StatelessWidget {
+  const AiErrorBox({super.key, required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = QColors.light;
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: c.dangerTint, borderRadius: BorderRadius.circular(QRadius.md)),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(LucideIcons.circleAlert, size: 20, color: c.danger),
+          const SizedBox(width: 10),
+          Expanded(child: Text(message, style: QType.body.copyWith(color: c.danger))),
+        ]),
+      ),
     );
   }
 }

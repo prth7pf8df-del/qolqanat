@@ -31,6 +31,7 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
   List<dynamic> _providers = [];
   Map<String, dynamic>? _estimate;
   bool _estimating = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -59,6 +60,7 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
       _result = null;
       _providers = [];
       _estimate = null;
+      _error = null;
     });
     try {
       final res = await ref
@@ -82,10 +84,7 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
           );
       });
     } catch (e) {
-      if (mounted)
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(friendlyApiError(e))));
+      if (mounted) setState(() => _error = aiErrorText(context, e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -114,7 +113,7 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
       });
       setState(() => _estimate = res);
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyApiError(e))));
+      if (mounted) setState(() => _error = friendlyApiError(e));
     } finally {
       if (mounted) setState(() => _estimating = false);
     }
@@ -228,14 +227,15 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
                 ? const SizedBox(
                     height: 18,
                     width: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(LucideIcons.sparkles, size: 18),
             label: Text(l10n.analyze),
           ),
+          if (_error != null) ...[
+            const SizedBox(height: 16),
+            AiErrorBox(message: _error!),
+          ],
           if (r != null) ...[
             const SizedBox(height: 24),
             _VisionResult(key: _resultKey, r: r),
