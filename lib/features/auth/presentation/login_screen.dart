@@ -55,10 +55,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final loading = ref.watch(authControllerProvider).isLoading;
     return Scaffold(
+      // A guest can always leave without signing in.
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        actions: [
+          TextButton(
+            onPressed: () =>
+                context.canPop() ? context.pop() : context.go('/home'),
+            child: Text(context.l10n.continueAsGuest),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: SafeArea(
-        child: Center(
+        top: false,
+        child: Align(
+          alignment: const Alignment(0, -0.4),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Form(
@@ -66,15 +80,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: TextButton(
-                        onPressed: () => context.canPop()
-                            ? context.pop()
-                            : context.go('/home'),
-                        child: Text(context.l10n.continueAsGuest),
-                      ),
-                    ),
                     Row(
                       children: [
                         ClipRRect(
@@ -113,7 +118,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       widget.from != null
                           ? context.l10n.loginSubtitleForAction
                           : context.l10n.loginSubtitle,
-                      style: const TextStyle(color: AppColors.muted, fontSize: 15, height: 1.4),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 15,
+                        height: 1.4,
+                      ),
                     ),
                     const SizedBox(height: 28),
                     if (_error != null)
@@ -123,7 +132,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         decoration: BoxDecoration(
                           color: AppColors.danger.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.danger.withValues(alpha: 0.2)),
+                          border: Border.all(
+                            color: AppColors.danger.withValues(alpha: 0.2),
+                          ),
                         ),
                         child: Text(
                           _error!,

@@ -51,35 +51,35 @@ class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.bg,
       textTheme: const TextTheme(
-        headlineLarge: TextStyle(
+        headlineLarge: TextStyle(fontFamily: QType.family, 
           fontSize: 30,
           height: 1.15,
           fontWeight: FontWeight.w800,
           letterSpacing: -0.8,
           color: AppColors.text,
         ),
-        headlineMedium: TextStyle(
+        headlineMedium: TextStyle(fontFamily: QType.family, 
           fontSize: 24,
           height: 1.2,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.4,
           color: AppColors.text,
         ),
-        titleLarge: TextStyle(
+        titleLarge: TextStyle(fontFamily: QType.family, 
           fontSize: 20,
           height: 1.25,
           fontWeight: FontWeight.w700,
           color: AppColors.text,
         ),
-        titleMedium: TextStyle(
+        titleMedium: TextStyle(fontFamily: QType.family, 
           fontSize: 16,
           height: 1.3,
           fontWeight: FontWeight.w600,
           color: AppColors.text,
         ),
-        bodyLarge: TextStyle(fontSize: 16, height: 1.45, color: AppColors.text),
-        bodyMedium: TextStyle(fontSize: 14, height: 1.45, color: AppColors.text),
-        bodySmall: TextStyle(
+        bodyLarge: TextStyle(fontFamily: QType.family, fontSize: 16, height: 1.45, color: AppColors.text),
+        bodyMedium: TextStyle(fontFamily: QType.family, fontSize: 14, height: 1.45, color: AppColors.text),
+        bodySmall: TextStyle(fontFamily: QType.family, 
           fontSize: 12,
           height: 1.35,
           color: AppColors.muted,
@@ -94,7 +94,7 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: TextStyle(
+        titleTextStyle: TextStyle(fontFamily: QType.family, 
           color: AppColors.text,
           fontSize: 20,
           fontWeight: FontWeight.w700,
@@ -128,8 +128,8 @@ class AppTheme {
         focusedErrorBorder: outline.copyWith(
           borderSide: const BorderSide(color: AppColors.danger, width: 1.4),
         ),
-        labelStyle: const TextStyle(color: AppColors.muted),
-        hintStyle: const TextStyle(color: AppColors.muted, fontSize: 14),
+        labelStyle: const TextStyle(fontFamily: QType.family, color: AppColors.muted),
+        hintStyle: const TextStyle(fontFamily: QType.family, color: AppColors.muted, fontSize: 14),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -140,7 +140,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(fontFamily: QType.family, fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -149,7 +149,7 @@ class AppTheme {
           foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(52),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(fontFamily: QType.family, fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -160,20 +160,20 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontFamily: QType.family, fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(fontFamily: QType.family, fontWeight: FontWeight.w700),
         ),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.surface,
         selectedColor: AppColors.softGreen,
         side: const BorderSide(color: AppColors.border),
-        labelStyle: const TextStyle(color: AppColors.text, fontSize: 13),
+        labelStyle: const TextStyle(fontFamily: QType.family, color: AppColors.text, fontSize: 13),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -187,7 +187,7 @@ class AppTheme {
           size: 24,
         )),
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => TextStyle(
+          (states) => TextStyle(fontFamily: QType.family, 
             fontSize: 11,
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w700

@@ -60,7 +60,9 @@ class ServiceDetailScreen extends ConsumerWidget {
                     padding: const EdgeInsets.only(top: 92),
                     child: ServiceArtwork(
                       assetPath: artwork,
-                      fit: artwork?.toLowerCase().endsWith('.png') == true
+                      // Service artwork is photography (jpg or png):
+                      // fill the header edge to edge.
+                      fit: artwork?.toLowerCase().endsWith('.svg') == true
                           ? BoxFit.contain
                           : BoxFit.cover,
                       borderRadius: 0,
@@ -73,7 +75,13 @@ class ServiceDetailScreen extends ConsumerWidget {
                 sliver: SliverList.list(
                   children: [
                     Text(
-                      service.categoryName,
+                      ref
+                              .watch(categoriesProvider)
+                              .valueOrNull
+                              ?.where((c) => c.id == service.categoryId)
+                              .firstOrNull
+                              ?.localizedName(locale) ??
+                          service.categoryName,
                       style: const TextStyle(
                         color: AppColors.muted,
                         fontWeight: FontWeight.w600,
