@@ -18,45 +18,20 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Matches the native launch screen (teal field, centred mark) so the
+    // hand-off from the OS splash is seamless.
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        color: AppColors.bg,
+      backgroundColor: AppColors.primary,
+      body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: Image.asset(
-                'assets/images/app_icon_1024.png',
-                width: 68,
-                height: 68,
-                fit: BoxFit.cover,
-              ),
-            ),
-            const SizedBox(height: 17),
-            const Text(
-              'qolqanat',
-              style: TextStyle(
-                color: AppColors.text,
-                fontSize: 32,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -1,
-              ),
-            ),
-            const SizedBox(height: 7),
-            const Text(
-              'Помощь для дома — рядом',
-              style: TextStyle(color: AppColors.muted, fontSize: 14),
-            ),
-            const SizedBox(height: 30),
+            Image.asset('assets/images/splash_mark.png', width: 160, height: 160),
+            const SizedBox(height: 24),
             const SizedBox(
               width: 22,
               height: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: AppColors.primary,
-              ),
+              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFFAF8F4)),
             ),
           ],
         ),

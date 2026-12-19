@@ -1,28 +1,35 @@
 import 'package:flutter/material.dart';
 
-/// Qolqanat design system: clean white + muted forest green.
-/// Calm, commercial, readable. No beige.
+import '../../ds/tokens.dart';
+
+/// Legacy colour names used by existing screens, mapped onto the new
+/// design tokens (lib/ds/tokens.dart). New code should use QColors directly.
 class AppColors {
-  static const primary = Color(0xFF244D3B);
-  static const primaryDark = Color(0xFF1D3F31);
-  static const secondary = Color(0xFF47765D);
-  static const softGreen = Color(0xFFE7F0E9);
-  static const mint = Color(0xFFE7F0E9);
+  static const _t = QColors.light;
+  static const primary = Color(0xFF0E5A4E);
+  static const primaryDark = Color(0xFF0A4A40);
+  static const secondary = Color(0xFF0E5A4E);
+  static const softGreen = Color(0xFFDDEFE9);
+  static const mint = Color(0xFFDDEFE9);
 
-  static const bg = Color(0xFFFFFFFF);
+  static const bg = Color(0xFFFAF8F4);
   static const surface = Color(0xFFFFFFFF);
-  static const surfaceMuted = Color(0xFFF5F7F5);
-  static const canvas = Color(0xFFF5F7F5);
+  static const surfaceMuted = Color(0xFFF2EFE8);
+  static const canvas = Color(0xFFFAF8F4);
 
-  static const text = Color(0xFF202722);
-  static const muted = Color(0xFF737D76);
-  static const inkSoft = Color(0xFF4F5A55);
+  static const text = Color(0xFF14201D);
+  static const muted = Color(0xFF56625E);
+  static const inkSoft = Color(0xFF56625E);
 
-  static const border = Color(0xFFE9EDE9);
-  static const danger = Color(0xFFD9534F);
-  static const success = Color(0xFF2E7D5B);
-  static const accent = Color(0xFF47765D);
-  static const warning = Color(0xFFD8A24A);
+  static const border = Color(0xFFE3DED4);
+  static const danger = Color(0xFFB3261E);
+  static const success = Color(0xFF1E7A46);
+  // Legacy screens use accent for icons and text, so it maps to brand teal.
+  // Saffron (QColors.accent) is reserved for the one primary action.
+  static const accent = Color(0xFF0E5A4E);
+  static const warning = Color(0xFFA15C00);
+
+  static Color get brandTint => _t.brandTint;
 }
 
 class AppTheme {
@@ -78,7 +85,7 @@ class AppTheme {
           color: AppColors.muted,
         ),
       ),
-      fontFamily: 'Roboto',
+      fontFamily: QType.family,
       visualDensity: VisualDensity.standard,
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.bg,
