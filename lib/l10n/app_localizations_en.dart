@@ -1492,6 +1492,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get urgency => 'Urgency';
 
   @override
+  String get urgencyEmergency => 'emergency';
+
+  @override
+  String get urgencyHigh => 'high';
+
+  @override
+  String get urgencyLow => 'low';
+
+  @override
+  String get urgencyNormal => 'normal';
+
+  @override
   String get validationEmail => 'Enter a valid email';
 
   @override

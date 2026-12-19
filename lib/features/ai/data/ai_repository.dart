@@ -11,19 +11,21 @@ class AiRepository {
   AiRepository(this._api);
   final ApiClient _api;
 
-  Future<Map<String, dynamic>> quickAsk({required String text, String language = 'ru', int? conversationId}) async {
+  Future<Map<String, dynamic>> quickAsk({required String text, String language = 'ru', int? conversationId, String? city}) async {
     final res = await _api.dio.post('/ai/assistant/quick-ask/', data: {
       'text': text,
       'language': language,
       if (conversationId != null) 'conversation_id': conversationId,
+      'city': ?city,
     }, options: _aiOptions);
     return (res.data as Map).cast<String, dynamic>();
   }
 
-  Future<Map<String, dynamic>> analyzeImage({required String filePath, String text = '', String language = 'ru'}) async {
+  Future<Map<String, dynamic>> analyzeImage({required String filePath, String text = '', String language = 'ru', String? city}) async {
     final form = FormData.fromMap({
       'text': text,
       'language': language,
+      'city': ?city,
       'image': await MultipartFile.fromFile(filePath, filename: filePath.split(RegExp(r'[\\/]')).last),
     });
     final res = await _api.dio.post('/ai/vision/analyze/', data: form, options: _aiOptions);

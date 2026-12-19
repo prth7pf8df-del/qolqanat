@@ -2761,6 +2761,30 @@ abstract class AppLocalizations {
   /// **'Срочность'**
   String get urgency;
 
+  /// No description provided for @urgencyEmergency.
+  ///
+  /// In ru, this message translates to:
+  /// **'срочно'**
+  String get urgencyEmergency;
+
+  /// No description provided for @urgencyHigh.
+  ///
+  /// In ru, this message translates to:
+  /// **'высокая'**
+  String get urgencyHigh;
+
+  /// No description provided for @urgencyLow.
+  ///
+  /// In ru, this message translates to:
+  /// **'низкая'**
+  String get urgencyLow;
+
+  /// No description provided for @urgencyNormal.
+  ///
+  /// In ru, this message translates to:
+  /// **'обычная'**
+  String get urgencyNormal;
+
   /// No description provided for @validationEmail.
   ///
   /// In ru, this message translates to:

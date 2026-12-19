@@ -89,3 +89,14 @@ class AiAssistantTests(APITestCase):
         res = self.client.post('/api/ai/price-estimates/create/', {'service_id': svc.id, 'conversation_id': foreign.id}, format='json')
         self.assertEqual(res.status_code, 201)
         self.assertEqual(foreign.messages.count(), 0)
+
+    def test_price_estimate_counts_subcategory_prices_for_a_parent_category(self):
+        parent = Category.objects.create(name='Родитель', slug='parent-x')
+        child = Category.objects.create(name='Ребёнок', slug='child-x', parent=parent)
+        svc = Service.objects.create(category=child, name='Услуга', slug='svc-x', base_price=4000)
+        pro_user = User.objects.create_user(username='p1', email='p1@test.com', password='StrongPass123', is_provider=True)
+        profile = ProviderProfile.objects.get_or_create(user=pro_user)[0]
+        from catalog.models import ProviderService
+        ProviderService.objects.create(provider=profile, service=svc, price=4500, is_active=True)
+        res = self.client.post('/api/ai/price-estimates/create/', {'category_id': parent.id}, format='json')
+        self.assertEqual(res.status_code, 201, res.data)

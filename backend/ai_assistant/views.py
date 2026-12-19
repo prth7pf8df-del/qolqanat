@@ -43,6 +43,12 @@ class AssistantConversationDetailView(generics.RetrieveAPIView):
         return AssistantConversation.objects.filter(user=self.request.user).prefetch_related('messages')
 
 
+def _city_filter(city):
+    # Pros are suggested from the user's city only, when the app sends it.
+    city = (city or '').strip()
+    return {'city__icontains': city} if city else {}
+
+
 class QuickAskView(APIView):
     permission_classes = [permissions.IsAuthenticated]
     throttle_classes = [ScopedRateThrottle]
@@ -111,7 +117,7 @@ class QuickAskView(APIView):
         if slug:
             from accounts.serializers import ProviderProfileSerializer
             from accounts.models import ProviderProfile
-            qs = ProviderProfile.objects.filter(user__is_provider=True, is_available=True, services__service__category__slug=slug).select_related('user').prefetch_related('services__service__category').distinct()[:5]
+            qs = ProviderProfile.objects.filter(user__is_provider=True, is_available=True).filter(Q(services__service__category__slug=slug) | Q(services__service__category__parent__slug=slug)).filter(**_city_filter(ser.validated_data.get('city'))).select_related('user').prefetch_related('services__service__category').distinct()[:5]
             matched_providers = ProviderProfileSerializer(qs, many=True, context={'request': request}).data
 
         return Response({
@@ -187,7 +193,7 @@ class VisionAnalyzeView(APIView):
         if slug:
             from accounts.serializers import ProviderProfileSerializer
             from accounts.models import ProviderProfile
-            qs = ProviderProfile.objects.filter(user__is_provider=True, is_available=True, services__service__category__slug=slug).select_related('user').prefetch_related('services__service__category').distinct()[:5]
+            qs = ProviderProfile.objects.filter(user__is_provider=True, is_available=True).filter(Q(services__service__category__slug=slug) | Q(services__service__category__parent__slug=slug)).filter(**_city_filter(ser.validated_data.get('city'))).select_related('user').prefetch_related('services__service__category').distinct()[:5]
             matched_providers = ProviderProfileSerializer(qs, many=True, context={'request': request}).data
 
         return Response({
@@ -223,7 +229,8 @@ class PriceEstimateView(APIView):
         if service:
             provider_prices = provider_prices.filter(service=service)
         elif category:
-            provider_prices = provider_prices.filter(service__category=category)
+            # A top-level category holds its services in subcategories.
+            provider_prices = provider_prices.filter(Q(service__category=category) | Q(service__category__parent=category))
         provider_prices = provider_prices.values_list('price', flat=True)
         prices = [float(p) for p in provider_prices]
         providers_count = len(prices)
@@ -232,7 +239,7 @@ class PriceEstimateView(APIView):
         if service:
             completed_orders = completed_orders.filter(service=service)
         elif category:
-            completed_orders = completed_orders.filter(service__category=category)
+            completed_orders = completed_orders.filter(Q(service__category=category) | Q(service__category__parent=category))
         orders_count = completed_orders.count()
         avg_order_price = completed_orders.aggregate(avg=Avg('price'))['avg']
         avg_order_price = float(avg_order_price) if avg_order_price else None

@@ -103,11 +103,14 @@ class _PriceEstimateScreenState extends ConsumerState<PriceEstimateScreen> {
           ),
           const SizedBox(height: 20),
           cats.when(
+            // Top-level categories only: a parent's estimate already covers
+            // the services of its subcategories.
             data: (list) => DropdownButtonFormField<int>(
               initialValue: _categoryId,
               decoration: InputDecoration(labelText: context.l10n.category),
               isExpanded: true,
               items: list
+                  .where((c) => c.parentId == null)
                   .map(
                     (c) => DropdownMenuItem(
                       value: c.id,
@@ -127,9 +130,15 @@ class _PriceEstimateScreenState extends ConsumerState<PriceEstimateScreen> {
           const SizedBox(height: 12),
           services.when(
             data: (all) {
+              final cats = ref.watch(categoriesProvider).valueOrNull ?? const [];
+              final ids = {
+                ?_categoryId,
+                for (final c in cats)
+                  if (c.parentId != null && c.parentId == _categoryId) c.id,
+              };
               final list = _categoryId == null
                   ? all
-                  : all.where((s) => s.categoryId == _categoryId).toList();
+                  : all.where((s) => ids.contains(s.categoryId)).toList();
               return DropdownButtonFormField<int>(
                 key: ValueKey(_categoryId),
                 initialValue: _serviceId,

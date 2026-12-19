@@ -1515,6 +1515,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get urgency => 'Срочность';
 
   @override
+  String get urgencyEmergency => 'срочно';
+
+  @override
+  String get urgencyHigh => 'высокая';
+
+  @override
+  String get urgencyLow => 'низкая';
+
+  @override
+  String get urgencyNormal => 'обычная';
+
+  @override
   String get validationEmail => 'Введите корректный email';
 
   @override
