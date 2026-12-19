@@ -2179,6 +2179,12 @@ abstract class AppLocalizations {
   /// **'Выберите услугу'**
   String get selectService;
 
+  /// No description provided for @send.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить'**
+  String get send;
+
   /// No description provided for @service.
   ///
   /// In ru, this message translates to:

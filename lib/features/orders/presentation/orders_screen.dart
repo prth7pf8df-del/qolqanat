@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../ds/components.dart';
+import '../../../ds/marketplace.dart';
+import '../../../ds/tokens.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../auth/data/auth_controller.dart';
+import '../../home/presentation/app_shell.dart';
 import '../data/orders_repository.dart';
 import '../../../l10n/l10n.dart';
 
@@ -72,40 +75,66 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> with SingleTickerPr
                   subtitle: isProvider
                       ? context.l10n.ordersEmptyProvider
                       : context.l10n.ordersEmptyCustomer,
-                  action: !isProvider ? ElevatedButton(onPressed: () => context.go('/home'), child: Text(context.l10n.findService)) : null,
+                  action: !isProvider ? FilledButton(onPressed: () => ref.read(shellTabProvider.notifier).state = ShellTab.home, child: Text(context.l10n.findService)) : null,
                 );
               }
               return RefreshIndicator(
                 onRefresh: () async => ref.invalidate(myOrdersProvider(key)),
                 child: ListView.separated(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.fromLTRB(QSpace.page, 16, QSpace.page, 24 + MediaQuery.paddingOf(context).bottom),
                   itemCount: orders.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (context, i) {
                     final o = orders[i];
-                    return Card(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(16),
-                        onTap: () => context.push('/order/${o.id}').then((_) => ref.invalidate(myOrdersProvider(key))),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Row(children: [
-                              Expanded(child: Text(o.serviceName.isNotEmpty ? o.serviceName : context.l10n.orderNumber(o.id), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
-                              StatusChip(status: o.status),
-                            ]),
-                            const SizedBox(height: 6),
-                            Text(isProvider ? context.l10n.customerLabel(o.customerName) : context.l10n.providerLabel(o.providerName), style: const TextStyle(color: AppColors.muted)),
-                            const SizedBox(height: 4),
-                            Text(o.addressText.isNotEmpty ? o.addressText : context.l10n.addressNotSpecified, style: const TextStyle(color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
-                            const SizedBox(height: 10),
-                            Row(children: [
-                              Text(formatPrice(o.price), style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
-                              const Spacer(),
-                              Text(formatDate(o.createdAt), style: const TextStyle(color: AppColors.muted, fontSize: 12)),
-                            ]),
-                          ]),
-                        ),
+                    const c = QColors.light;
+                    return QCard(
+                      onTap: () => context.push('/order/${o.id}').then((_) => ref.invalidate(myOrdersProvider(key))),
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          QPhoto(source: photoForTexts([o.serviceName]), width: 64, height: 64, radius: QRadius.sm + 2),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        o.serviceName.isNotEmpty ? o.serviceName : context.l10n.orderNumber(o.id),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: QType.titleS.copyWith(fontSize: 15),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    StatusChip(status: o.status),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  isProvider ? context.l10n.customerLabel(o.customerName) : context.l10n.providerLabel(o.providerName),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: QType.caption.copyWith(color: c.inkMuted, fontSize: 12.5),
+                                ),
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: [
+                                    Text(formatPrice(o.price), style: QType.label.copyWith(color: c.forest)),
+                                    const Spacer(),
+                                    Icon(Icons.schedule_rounded, size: 14, color: c.inkSubtle),
+                                    const SizedBox(width: 4),
+                                    Text(formatDate(o.createdAt), style: QType.caption.copyWith(color: c.inkSubtle)),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     );
                   },

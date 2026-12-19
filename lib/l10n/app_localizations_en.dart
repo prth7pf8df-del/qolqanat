@@ -1170,6 +1170,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectService => 'Choose a service';
 
   @override
+  String get send => 'Send';
+
+  @override
   String get service => 'Service';
 
   @override

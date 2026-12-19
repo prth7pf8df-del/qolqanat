@@ -347,6 +347,7 @@
   "searchTitle": "Search",
   "seeAll": "See all",
   "selectService": "Choose a service",
+  "send": "Send",
   "service": "Service",
   "serviceArea": "Service area / address",
   "serviceExperience": "{years, plural, one{Experience with this service: {years} year} other{Experience with this service: {years} years}}",

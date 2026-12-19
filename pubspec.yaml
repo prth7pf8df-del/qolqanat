@@ -43,9 +43,6 @@ flutter:
   assets:
     - assets/
     - assets/images/
-    - assets/images/icon/
-    - assets/images/services/categories/
-    - assets/images/services/banners/
     - assets/icons/
     - assets/photos/
     - assets/dgissdk.key

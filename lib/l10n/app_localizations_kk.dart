@@ -1143,6 +1143,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get selectService => 'Қызметті таңдаңыз';
 
   @override
+  String get send => 'Жіберу';
+
+  @override
   String get service => 'Қызмет';
 
   @override

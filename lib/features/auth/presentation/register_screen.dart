@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../ds/tokens.dart';
 import '../../../core/network/api_client.dart';
 import '../data/auth_controller.dart';
 import '../../location/data/location_controller.dart';
@@ -96,12 +97,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               children: [
                 Text(
                   context.l10n.registerTitle,
-                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.4),
+                  style: QType.display.copyWith(color: AppColors.text),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   context.l10n.registerSubtitle,
-                  style: const TextStyle(color: AppColors.muted, height: 1.4),
+                  style: QType.bodyL.copyWith(color: AppColors.muted),
                 ),
                 const SizedBox(height: 20),
                 if (_error != null)

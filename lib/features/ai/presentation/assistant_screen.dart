@@ -87,7 +87,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                     padding: const EdgeInsets.all(14),
                     constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.86),
                     decoration: BoxDecoration(
-                      color: isUser ? AppColors.primary : Colors.white,
+                      color: isUser ? AppColors.forest : Colors.white,
                       borderRadius: BorderRadius.circular(16),
                       border: isUser ? null : Border.all(color: AppColors.border),
                     ),

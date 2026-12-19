@@ -256,7 +256,7 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
         content: Text(context.l10n.deleteOfferHint),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(context.l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(context.l10n.delete)),
+          ElevatedButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(context.l10n.delete)),
         ],
       ),
     );

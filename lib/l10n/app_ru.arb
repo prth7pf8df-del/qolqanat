@@ -501,6 +501,7 @@
   "searchTitle": "Поиск",
   "seeAll": "Все",
   "selectService": "Выберите услугу",
+  "send": "Отправить",
   "service": "Услуга",
   "serviceArea": "Район выезда / адрес",
   "serviceExperience": "{years, plural, one{Опыт по услуге: {years} год} few{Опыт по услуге: {years} года} many{Опыт по услуге: {years} лет} other{Опыт по услуге: {years} года}}",
