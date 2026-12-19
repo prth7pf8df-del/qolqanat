@@ -29,6 +29,7 @@
   "aiPhotoHint": "Snap the problem, AI tells you who to call",
   "aiThinking": "Thinking…",
   "aiTryAsking": "For example",
+  "aiUnavailable": "The AI assistant is unavailable right now. Try later or pick a service in the catalogue.",
   "allCategories": "All categories",
   "allOrders": "All orders",
   "allServicesAdded": "All available services are already added.",

@@ -199,10 +199,7 @@ class _PriceEstimateScreenState extends ConsumerState<PriceEstimateScreen> {
                 ? const SizedBox(
                     height: 18,
                     width: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(LucideIcons.calculator, size: 18),
             label: Text(context.l10n.calculate),

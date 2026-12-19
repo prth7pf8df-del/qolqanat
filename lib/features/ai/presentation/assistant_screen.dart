@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../core/network/api_client.dart';
 import '../../../ds/components.dart';
 import '../../../ds/tokens.dart';
 import '../../../l10n/l10n.dart';
@@ -34,7 +33,6 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   Future<void> _send([String? preset]) async {
     final text = (preset ?? _ctrl.text).trim();
     if (text.isEmpty || _loading) return;
-    final l10n = context.l10n;
     final lang = Localizations.localeOf(context).languageCode;
     _ctrl.clear();
     setState(() {
@@ -65,7 +63,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       setState(() {
         _messages.add({
           'role': 'assistant',
-          'content': l10n.errorPrefixed(friendlyApiError(e)),
+          'content': aiErrorText(context, e),
           'isError': true,
         });
       });

@@ -160,10 +160,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               ? const SizedBox(
                   height: 22,
                   width: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
+                  child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : Text(l10n.save),
         ),

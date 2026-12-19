@@ -100,6 +100,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aiTryAsking => 'Например';
 
   @override
+  String get aiUnavailable =>
+      'AI-помощник сейчас недоступен. Попробуйте позже или выберите услугу в каталоге.';
+
+  @override
   String get allCategories => 'Все категории';
 
   @override

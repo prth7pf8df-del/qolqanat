@@ -98,6 +98,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiTryAsking => 'For example';
 
   @override
+  String get aiUnavailable =>
+      'The AI assistant is unavailable right now. Try later or pick a service in the catalogue.';
+
+  @override
   String get allCategories => 'All categories';
 
   @override

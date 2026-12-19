@@ -271,6 +271,12 @@ abstract class AppLocalizations {
   /// **'Например'**
   String get aiTryAsking;
 
+  /// No description provided for @aiUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'AI-помощник сейчас недоступен. Попробуйте позже или выберите услугу в каталоге.'**
+  String get aiUnavailable;
+
   /// No description provided for @allCategories.
   ///
   /// In ru, this message translates to:
