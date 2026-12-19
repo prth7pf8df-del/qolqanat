@@ -501,5 +501,9 @@
   "writeToPro": "Жазу",
   "yearsExperience": "{years} жыл тәжірибе",
   "yearsShort": "{years} ж.",
-  "yes": "Иә"
+  "yes": "Иә",
+  "reviewPhotosTitle": "Дейінгі және кейінгі фото",
+  "reviewPhotosHint": "Жұмысқа дейін және кейін қандай болғанын көрсетіңіз. Басқаларға шебер таңдау оңай болады",
+  "photoBefore": "Дейін",
+  "photoAfter": "Кейін"
 }

@@ -79,7 +79,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,7 +88,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -3108,6 +3111,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Да'**
   String get yes;
+
+  /// No description provided for @reviewPhotosTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото до и после'**
+  String get reviewPhotosTitle;
+
+  /// No description provided for @reviewPhotosHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покажите, как было и как стало. Так другим проще выбрать мастера'**
+  String get reviewPhotosHint;
+
+  /// No description provided for @photoBefore.
+  ///
+  /// In ru, this message translates to:
+  /// **'До'**
+  String get photoBefore;
+
+  /// No description provided for @photoAfter.
+  ///
+  /// In ru, this message translates to:
+  /// **'После'**
+  String get photoAfter;
 }
 
 class _AppLocalizationsDelegate

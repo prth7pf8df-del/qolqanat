@@ -298,7 +298,7 @@ class _ReviewCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              QAvatar(name: r.customerName, size: 36),
+              QAvatar(name: r.customerName, url: r.customerAvatar, size: 40),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -325,8 +325,68 @@ class _ReviewCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(r.text, style: QType.body.copyWith(color: _c.ink)),
           ],
+          if (r.hasPhotos) ...[
+            const SizedBox(height: 12),
+            _BeforeAfter(review: r),
+          ],
         ],
       ),
+    );
+  }
+}
+
+/// The review's "before" and "after" photos side by side; a tap opens them full screen.
+class _BeforeAfter extends StatelessWidget {
+  const _BeforeAfter({required this.review});
+  final ReviewModel review;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // One swipeable list for the viewer: all "before" photos, then all "after".
+    final items = [
+      for (final u in review.beforePhotos) {'image': u, 'caption': l10n.photoBefore},
+      for (final u in review.afterPhotos) {'image': u, 'caption': l10n.photoAfter},
+    ];
+    Widget column(String label, List<String> photos, int offset) => Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: QType.caption.copyWith(color: _c.inkMuted, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              GestureDetector(
+                onTap: () => _openPortfolio(context, items, offset),
+                child: Semantics(
+                  button: true,
+                  label: '$label, ${photos.length} ${l10n.photo}',
+                  child: Stack(
+                    children: [
+                      QPhoto(source: photos.first, height: 120, width: double.infinity, radius: QRadius.sm),
+                      if (photos.length > 1)
+                        Positioned(
+                          right: 6,
+                          bottom: 6,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(10)),
+                            child: Text('+${photos.length - 1}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+    final before = review.beforePhotos, after = review.afterPhotos;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (before.isNotEmpty) column(l10n.photoBefore, before, 0),
+        if (before.isNotEmpty && after.isNotEmpty) const SizedBox(width: 10),
+        if (after.isNotEmpty) column(l10n.photoAfter, after, before.length),
+      ],
     );
   }
 }
