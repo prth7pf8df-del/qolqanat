@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../config/app_config.dart';
 import '../storage/token_storage.dart';
+import '../../l10n/l10n.dart';
 
 class ApiClient {
   ApiClient(this._tokenStorage, {this.onSessionExpired, Dio? client}) {
@@ -18,8 +19,14 @@ class ApiClient {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
+          // Lets the backend answer in the app's language where it can
+          // (validation messages, AI replies).
+          options.headers['Accept-Language'] = AppL10n.current.localeName;
           final token = await _tokenStorage.getAccess();
-          if (token != null && token.isNotEmpty) {
+          final retriedAsGuest =
+              options.extra['authRetry'] == true &&
+              !options.headers.containsKey('Authorization');
+          if (token != null && token.isNotEmpty && !retriedAsGuest) {
             options.headers['Authorization'] = 'Bearer $token';
           }
           handler.next(options);
@@ -45,6 +52,16 @@ class ApiClient {
               }
             } else if (refreshResult == false) {
               await onSessionExpired?.call();
+              // Public endpoints (catalogue, profiles, reviews) still work
+              // for a guest, so retry once without the dead token.
+              final options = error.requestOptions;
+              options.extra['authRetry'] = true;
+              options.headers.remove('Authorization');
+              try {
+                return handler.resolve(await dio.fetch(options));
+              } catch (_) {
+                return handler.next(error);
+              }
             }
           }
           handler.next(error);
@@ -113,6 +130,7 @@ class ApiException implements Exception {
 }
 
 String friendlyApiError(Object e) {
+  final l10n = AppL10n.current;
   if (e is DioException) {
     final data = e.response?.data;
     if (data is Map) {
@@ -130,16 +148,16 @@ String friendlyApiError(Object e) {
     if (e.type == DioExceptionType.connectionTimeout ||
         e.type == DioExceptionType.receiveTimeout ||
         e.type == DioExceptionType.sendTimeout) {
-      return 'Сервер отвечает слишком долго. Проверьте подключение к интернету и попробуйте ещё раз.';
+      return l10n.errorTimeout;
     }
     if (e.type == DioExceptionType.connectionError) {
-      return 'Не удалось подключиться к серверу. Проверьте интернет или адрес API.';
+      return l10n.errorConnection;
     }
     if ((e.response?.statusCode ?? 0) >= 500) {
-      return 'Ошибка сервера. Попробуйте ещё раз чуть позже.';
+      return l10n.errorServer;
     }
-    if (e.response?.statusCode == 401) return 'Неверный email или пароль.';
-    return 'Не удалось выполнить запрос. Попробуйте ещё раз.';
+    if (e.response?.statusCode == 401) return l10n.errorUnauthorized;
+    return l10n.errorGeneric;
   }
   return e.toString().replaceFirst('Exception: ', '');
 }

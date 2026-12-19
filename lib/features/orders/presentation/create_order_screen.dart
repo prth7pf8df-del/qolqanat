@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../providers/data/providers_repository.dart';
 import '../data/orders_repository.dart';
+import '../../../l10n/l10n.dart';
 
 class CreateOrderScreen extends ConsumerStatefulWidget {
   final int providerId;
@@ -51,7 +52,7 @@ class _CreateOrderScreenState extends ConsumerState<CreateOrderScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedServiceId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Выберите услугу')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.selectService)));
       return;
     }
     setState(() => _submitting = true);
@@ -78,7 +79,7 @@ class _CreateOrderScreenState extends ConsumerState<CreateOrderScreen> {
             photoPaths: _photos.map((p) => p.path).toList(),
           );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Заказ создан')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.orderCreated)));
         context.go('/order/${order.id}');
       }
     } catch (e) {
@@ -92,7 +93,7 @@ class _CreateOrderScreenState extends ConsumerState<CreateOrderScreen> {
   Widget build(BuildContext context) {
     final providerAsync = ref.watch(providerDetailProvider(widget.providerId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Оформление заказа')),
+      appBar: AppBar(title: Text(context.l10n.orderCheckout)),
       body: providerAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(message: friendlyApiError(e), onRetry: () => ref.invalidate(providerDetailProvider(widget.providerId))),
@@ -112,40 +113,40 @@ class _CreateOrderScreenState extends ConsumerState<CreateOrderScreen> {
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(p.displayName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                       const SizedBox(height: 2),
-                      Text(p.city.isNotEmpty ? p.city : 'Специалист', style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+                      Text(p.city.isNotEmpty ? p.city : context.l10n.roleProvider, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
                     ])),
                   ]),
                 ),
                 const SizedBox(height: 20),
                 DropdownButtonFormField<int>(
                   value: _selectedServiceId,
-                  decoration: const InputDecoration(labelText: 'Услуга'),
+                  decoration: InputDecoration(labelText: context.l10n.service),
                   items: services.map((s) => DropdownMenuItem(value: s.serviceId, child: Text(s.price > 0 ? '${s.serviceName} — ${formatPrice(s.price)}' : s.serviceName, overflow: TextOverflow.ellipsis))).toList(),
                   onChanged: (v) => setState(() => _selectedServiceId = v),
-                  validator: (v) => v == null ? 'Выберите услугу' : null,
+                  validator: (v) => v == null ? context.l10n.selectService : null,
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _address,
-                  decoration: const InputDecoration(labelText: 'Адрес', hintText: 'Город, улица, дом, квартира', prefixIcon: Icon(Icons.location_on_outlined)),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Укажите адрес' : null,
+                  decoration: InputDecoration(labelText: context.l10n.address, hintText: context.l10n.orderAddressHint, prefixIcon: const Icon(Icons.location_on_outlined)),
+                  validator: (v) => (v == null || v.trim().isEmpty) ? context.l10n.orderAddressRequired : null,
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _description,
                   maxLines: 4,
-                  decoration: const InputDecoration(labelText: 'Комментарий к заказу', hintText: 'Опишите задачу: что нужно сделать и когда удобно', alignLabelWithHint: true),
+                  decoration: InputDecoration(labelText: context.l10n.orderComment, hintText: context.l10n.orderCommentHint, alignLabelWithHint: true),
                 ),
                 const SizedBox(height: 14),
                 Row(children: [
-                  Expanded(child: OutlinedButton.icon(onPressed: () async { final d = await showDatePicker(context: context, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 90)), initialDate: _date ?? DateTime.now()); if (d != null) setState(() => _date = d); }, icon: const Icon(Icons.calendar_today_outlined, size: 18), label: Text(_date == null ? 'Дата' : '${_date!.day.toString().padLeft(2,'0')}.${_date!.month.toString().padLeft(2,'0')}.${_date!.year}'))),
+                  Expanded(child: OutlinedButton.icon(onPressed: () async { final d = await showDatePicker(context: context, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 90)), initialDate: _date ?? DateTime.now()); if (d != null) setState(() => _date = d); }, icon: const Icon(Icons.calendar_today_outlined, size: 18), label: Text(_date == null ? context.l10n.date : '${_date!.day.toString().padLeft(2,'0')}.${_date!.month.toString().padLeft(2,'0')}.${_date!.year}'))),
                   const SizedBox(width: 10),
-                  Expanded(child: OutlinedButton.icon(onPressed: () async { final t = await showTimePicker(context: context, initialTime: _time ?? TimeOfDay.now()); if (t != null) setState(() => _time = t); }, icon: const Icon(Icons.schedule_outlined, size: 18), label: Text(_time == null ? 'Время' : '${_time!.hour.toString().padLeft(2,'0')}:${_time!.minute.toString().padLeft(2,'0')}'))),
+                  Expanded(child: OutlinedButton.icon(onPressed: () async { final t = await showTimePicker(context: context, initialTime: _time ?? TimeOfDay.now()); if (t != null) setState(() => _time = t); }, icon: const Icon(Icons.schedule_outlined, size: 18), label: Text(_time == null ? context.l10n.time : '${_time!.hour.toString().padLeft(2,'0')}:${_time!.minute.toString().padLeft(2,'0')}'))),
                 ]),
                 const SizedBox(height: 18),
                 Row(children: [
-                  const Expanded(child: Text('Фото (необязательно)', style: TextStyle(fontWeight: FontWeight.w600))),
-                  TextButton.icon(onPressed: _photos.length >= 6 ? null : _pickPhotos, icon: const Icon(Icons.photo_library_outlined), label: const Text('Добавить')),
+                  Expanded(child: Text(context.l10n.photosOptional, style: const TextStyle(fontWeight: FontWeight.w600))),
+                  TextButton.icon(onPressed: _photos.length >= 6 ? null : _pickPhotos, icon: const Icon(Icons.photo_library_outlined), label: Text(context.l10n.add)),
                 ]),
                 if (_photos.isNotEmpty)
                   Wrap(spacing: 8, runSpacing: 8, children: _photos.asMap().entries.map((e) => Stack(children: [
@@ -155,10 +156,10 @@ class _CreateOrderScreenState extends ConsumerState<CreateOrderScreen> {
                 const SizedBox(height: 24),
                 ElevatedButton(
                   onPressed: _submitting ? null : _submit,
-                  child: _submitting ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Подтвердить заказ'),
+                  child: _submitting ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Text(context.l10n.confirmOrder),
                 ),
                 const SizedBox(height: 12),
-                const Text('После подтверждения заказ появится в разделе «Мои заказы».', style: TextStyle(color: AppColors.muted, fontSize: 12, height: 1.4), textAlign: TextAlign.center),
+                Text(context.l10n.orderAfterConfirm, style: const TextStyle(color: AppColors.muted, fontSize: 12, height: 1.4), textAlign: TextAlign.center),
               ],
             ),
           );

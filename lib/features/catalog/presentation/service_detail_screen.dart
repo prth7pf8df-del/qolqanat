@@ -7,7 +7,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../../core/widgets/service_artwork.dart';
 import '../../providers/data/providers_repository.dart';
+import '../../location/data/location_controller.dart';
 import '../data/catalog_repository.dart';
+import '../../../l10n/l10n.dart';
 
 class ServiceDetailScreen extends ConsumerWidget {
   const ServiceDetailScreen({super.key, required this.serviceId});
@@ -17,7 +19,12 @@ class ServiceDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final serviceAsync = ref.watch(serviceDetailProvider(serviceId));
-    final query = ProviderQuery({'service': '$serviceId'});
+    final l10n = context.l10n;
+    final location = ref.watch(locationControllerProvider);
+    final query = ProviderQuery({
+      'service': '$serviceId',
+      ...location.toProviderParams(),
+    });
     final providersAsync = ref.watch(providersListProvider(query));
 
     return Scaffold(
@@ -85,7 +92,7 @@ class ServiceDetailScreen extends ConsumerWidget {
                     if (service.pricingType == 'fixed' && service.basePrice > 0) ...[
                       const SizedBox(height: 12),
                       Text(
-                        '?? ${formatPrice(service.basePrice)} ${service.priceUnit}',
+                        '${l10n.priceFrom(formatPrice(service.basePrice))} ${priceUnitLabel(l10n, service.priceUnit)}',
                         style: const TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w700,
@@ -94,11 +101,11 @@ class ServiceDetailScreen extends ConsumerWidget {
                       ),
                     ],
                     const SizedBox(height: 20),
-                    const SectionTitle(title: '?? ??????'),
+                    SectionTitle(title: l10n.aboutService),
                     const SizedBox(height: 8),
                     Text(
                       serviceDescription.trim().isEmpty
-                          ? '???????? ?????? ???????? ????? ?????????? ????????????.'
+                          ? l10n.serviceNoDescription
                           : serviceDescription,
                       style: const TextStyle(
                         color: AppColors.inkSoft,
@@ -107,7 +114,7 @@ class ServiceDetailScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    const SectionTitle(title: '??????????? ?? ???? ??????'),
+                    SectionTitle(title: l10n.prosForService),
                     const SizedBox(height: 10),
                     providersAsync.when(
                       loading: () => const Padding(
@@ -123,10 +130,10 @@ class ServiceDetailScreen extends ConsumerWidget {
                             provider.services.any((item) =>
                                 item.serviceId == serviceId && item.isActive));
                         if (matching.isEmpty) {
-                          return const EmptyView(
+                          return EmptyView(
                             icon: Icons.person_search_outlined,
-                            title: '???????????? ???? ???',
-                            subtitle: '????? ?????????????? ?????????? ??????? ??? ??????, ??? ????? ????? ??????? ?????.',
+                            title: l10n.prosEmptyTitle,
+                            subtitle: l10n.prosEmptyService,
                           );
                         }
                         return Column(
@@ -141,8 +148,8 @@ class ServiceDetailScreen extends ConsumerWidget {
                                       : serviceName,
                                   rating: provider.reviewsCount > 0
                                       ? provider.ratingAvg.toStringAsFixed(1)
-                                      : '??? ???????',
-                                  location: provider.city.isNotEmpty ? provider.city : '?????????',
+                                      : l10n.noReviews,
+                                  location: provider.city.isNotEmpty ? provider.city : location.city.localizedName(l10n),
                                   imageUrl: provider.avatar,
                                   onTap: () => context.push('/provider/${provider.id}'),
                                 ),
@@ -152,9 +159,9 @@ class ServiceDetailScreen extends ConsumerWidget {
                       },
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      '?????? ? ??????? ???????????? ? ??????? ???????????. ???? ????? ??? ??????????? ???????????, ?????????? ???????? ????? ??? ?????????.',
-                      style: TextStyle(color: AppColors.muted, fontSize: 12, height: 1.4),
+                    Text(
+                      l10n.servicePriceDisclaimer,
+                      style: const TextStyle(color: AppColors.muted, fontSize: 12, height: 1.4),
                     ),
                   ],
                 ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../theme/app_theme.dart';
 import 'service_artwork.dart';
+import '../../l10n/l10n.dart';
 
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
@@ -95,12 +97,12 @@ class SearchBarField extends StatelessWidget {
   const SearchBarField({
     super.key,
     this.controller,
-    this.hint = 'Поиск',
+    this.hint,
     this.onSubmitted,
     this.onChanged,
   });
   final TextEditingController? controller;
-  final String hint;
+  final String? hint;
   final ValueChanged<String>? onSubmitted, onChanged;
   @override
   Widget build(BuildContext context) => TextField(
@@ -109,7 +111,7 @@ class SearchBarField extends StatelessWidget {
     onChanged: onChanged,
     textInputAction: TextInputAction.search,
     decoration: InputDecoration(
-      hintText: hint,
+      hintText: hint ?? context.l10n.navSearch,
       prefixIcon: const Icon(Icons.search_rounded),
       filled: true,
       fillColor: AppColors.surface,
@@ -516,7 +518,7 @@ class ErrorView extends StatelessWidget {
               const SizedBox(height: 16),
               OutlinedButton(
                 onPressed: onRetry,
-                child: const Text('Повторить'),
+                child: Text(context.l10n.retry),
               ),
             ],
           ],
@@ -612,16 +614,14 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (label, color) = switch (status) {
-      'pending' => ('Ожидает подтверждения', AppColors.warning),
-      'accepted' => ('Подтверждён', AppColors.primary),
-      'in_progress' => ('В работе', AppColors.primaryDark),
-      'completed' => ('Завершён', AppColors.success),
-      'cancelled' => ('Отменён', AppColors.danger),
-      'paid' => ('Оплачен', AppColors.success),
-      'failed' => ('Ошибка оплаты', AppColors.danger),
-      'refunded' => ('Возврат', AppColors.muted),
-      _ => (status, AppColors.muted),
+    final label = statusLabel(context.l10n, status);
+    final color = switch (status) {
+      'pending' => AppColors.warning,
+      'accepted' => AppColors.primary,
+      'in_progress' => AppColors.primaryDark,
+      'completed' || 'paid' => AppColors.success,
+      'cancelled' || 'failed' => AppColors.danger,
+      _ => AppColors.muted,
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -652,20 +652,32 @@ String formatDate(String? iso) {
   if (iso == null || iso.isEmpty) return '';
   final dt = DateTime.tryParse(iso);
   if (dt == null) return iso;
-  final local = dt.toLocal();
-  const months = [
-    'янв',
-    'фев',
-    'мар',
-    'апр',
-    'май',
-    'июн',
-    'июл',
-    'авг',
-    'сен',
-    'окт',
-    'ноя',
-    'дек',
-  ];
-  return '${local.day} ${months[local.month - 1]} ${local.year}, ${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+  return DateFormat(
+    'd MMM y, HH:mm',
+    AppL10n.current.localeName,
+  ).format(dt.toLocal());
 }
+
+/// The backend stores price units as Russian text ('за услугу', 'за час',
+/// 'за м²'); this shows them in the app language and keeps any other
+/// value as it is.
+String priceUnitLabel(AppLocalizations l10n, String raw) =>
+    switch (raw.trim().toLowerCase()) {
+      'за услугу' => l10n.perService,
+      'за час' => l10n.perHour,
+      'за м²' || 'за м2' => l10n.perSquareMeter,
+      _ => raw,
+    };
+
+/// Localized label for an order or payment status code from the API.
+String statusLabel(AppLocalizations l10n, String status) => switch (status) {
+  'pending' => l10n.statusPending,
+  'accepted' => l10n.statusAccepted,
+  'in_progress' => l10n.statusInProgress,
+  'completed' => l10n.statusCompleted,
+  'cancelled' => l10n.statusCancelled,
+  'paid' => l10n.statusPaid,
+  'failed' => l10n.statusPaymentFailed,
+  'refunded' => l10n.statusRefunded,
+  _ => status,
+};

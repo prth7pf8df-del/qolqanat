@@ -7,6 +7,7 @@ import '../../../core/widgets/common_widgets.dart';
 import '../../auth/data/auth_controller.dart';
 import '../../chat/data/chat_repository.dart';
 import '../data/orders_repository.dart';
+import '../../../l10n/l10n.dart';
 
 class OrderDetailScreen extends ConsumerWidget {
   final int orderId;
@@ -19,7 +20,7 @@ class OrderDetailScreen extends ConsumerWidget {
     final isProvider = user?.activeRole == 'provider';
 
     return Scaffold(
-      appBar: AppBar(title: Text('Заказ №$orderId')),
+      appBar: AppBar(title: Text(context.l10n.orderNumber(orderId))),
       body: async.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(message: friendlyApiError(e), onRetry: () => ref.invalidate(orderDetailProvider(orderId))),
@@ -29,22 +30,22 @@ class OrderDetailScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(20),
             children: [
               Row(children: [
-                Expanded(child: Text(o.serviceName.isNotEmpty ? o.serviceName : 'Услуга', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
+                Expanded(child: Text(o.serviceName.isNotEmpty ? o.serviceName : context.l10n.service, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
                 StatusChip(status: o.status),
               ]),
               const SizedBox(height: 16),
-              _InfoRow(label: 'Специалист', value: o.providerName.isNotEmpty ? o.providerName : '—'),
-              _InfoRow(label: 'Клиент', value: o.customerName.isNotEmpty ? o.customerName : '—'),
-              _InfoRow(label: 'Адрес', value: o.addressText.isNotEmpty ? o.addressText : 'Не указан'),
-              _InfoRow(label: 'Дата', value: o.scheduledDate != null ? formatDate(o.scheduledDate) : 'Не указана'),
-              _InfoRow(label: 'Стоимость', value: o.price > 0 ? formatPrice(o.price) : 'По договорённости'),
-              if (o.description.isNotEmpty) _InfoRow(label: 'Комментарий', value: o.description),
-              if (o.cancelReason != null && o.cancelReason!.isNotEmpty) _InfoRow(label: 'Причина отмены', value: o.cancelReason!),
+              _InfoRow(label: context.l10n.roleProvider, value: o.providerName.isNotEmpty ? o.providerName : '—'),
+              _InfoRow(label: context.l10n.roleCustomer, value: o.customerName.isNotEmpty ? o.customerName : '—'),
+              _InfoRow(label: context.l10n.address, value: o.addressText.isNotEmpty ? o.addressText : context.l10n.notSpecifiedM),
+              _InfoRow(label: context.l10n.date, value: o.scheduledDate != null ? formatDate(o.scheduledDate) : context.l10n.notSpecifiedF),
+              _InfoRow(label: context.l10n.price, value: o.price > 0 ? formatPrice(o.price) : context.l10n.priceByAgreement),
+              if (o.description.isNotEmpty) _InfoRow(label: context.l10n.comment, value: o.description),
+              if (o.cancelReason != null && o.cancelReason!.isNotEmpty) _InfoRow(label: context.l10n.cancelReason, value: o.cancelReason!),
               const SizedBox(height: 18),
               Row(children: [
                 Expanded(child: OutlinedButton.icon(
                   icon: const Icon(Icons.chat_bubble_outline),
-                  label: const Text('Написать'),
+                  label: Text(context.l10n.writeMessage),
                   onPressed: () async {
                     try {
                       final convs = await ref.read(chatRepositoryProvider).getConversations();
@@ -52,7 +53,7 @@ class OrderDetailScreen extends ConsumerWidget {
                       if (conv.isNotEmpty && context.mounted) {
                         context.push('/chat/${conv.first.id}?title=${Uri.encodeComponent(isProvider ? o.customerName : o.providerName)}');
                       } else if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Чат пока недоступен')));
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.chatUnavailable)));
                       }
                     } catch (e) {
                       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyApiError(e))));
@@ -63,20 +64,20 @@ class OrderDetailScreen extends ConsumerWidget {
                 if (!isProvider && o.status != 'cancelled')
                   Expanded(child: OutlinedButton.icon(
                     icon: const Icon(Icons.payment_outlined),
-                    label: const Text('Оплата'),
+                    label: Text(context.l10n.payment),
                     onPressed: () => context.push('/payment/${o.id}'),
                   )),
               ]),
               const SizedBox(height: 20),
-              const Text('История статусов', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              Text(context.l10n.statusHistory, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               if (o.statusHistory.isEmpty)
-                const Text('История появится после изменений по заказу.', style: TextStyle(color: AppColors.muted))
+                Text(context.l10n.statusHistoryEmpty, style: const TextStyle(color: AppColors.muted))
               else
                 ...o.statusHistory.map((h) => ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.circle, size: 10, color: AppColors.primary),
-                      title: Text(_statusLabel(h['status']?.toString() ?? '')),
+                      title: Text(statusLabel(context.l10n, h['status']?.toString() ?? '')),
                       subtitle: (h['note'] != null && h['note'].toString().isNotEmpty) ? Text(h['note'].toString()) : null,
                       trailing: Text(formatDate(h['created_at']?.toString()), style: const TextStyle(color: AppColors.muted, fontSize: 12)),
                     )),
@@ -89,14 +90,7 @@ class OrderDetailScreen extends ConsumerWidget {
     );
   }
 
-  static String _statusLabel(String s) => switch (s) {
-        'pending' => 'Ожидает подтверждения',
-        'accepted' => 'Подтверждён',
-        'in_progress' => 'В работе',
-        'completed' => 'Завершён',
-        'cancelled' => 'Отменён',
-        _ => s,
-      };
+
 }
 
 class _InfoRow extends StatelessWidget {
@@ -124,7 +118,7 @@ class _Actions extends ConsumerWidget {
     try {
       await ref.read(ordersRepositoryProvider).updateStatus(order.id, status, note: note);
       ref.invalidate(orderDetailProvider(order.id));
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Статус заказа обновлён')));
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.orderStatusUpdated)));
     } catch (e) {
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyApiError(e))));
     }
@@ -136,23 +130,23 @@ class _Actions extends ConsumerWidget {
     final buttons = <Widget>[];
     if (isProvider) {
       if (o.status == 'pending') {
-        buttons.add(ElevatedButton(onPressed: () => _do(context, ref, 'accepted'), child: const Text('Принять заказ')));
+        buttons.add(ElevatedButton(onPressed: () => _do(context, ref, 'accepted'), child: Text(context.l10n.acceptOrder)));
         buttons.add(const SizedBox(height: 8));
-        buttons.add(OutlinedButton(onPressed: () => _cancel(context, ref), child: const Text('Отклонить')));
+        buttons.add(OutlinedButton(onPressed: () => _cancel(context, ref), child: Text(context.l10n.decline)));
       } else if (o.status == 'accepted') {
-        buttons.add(ElevatedButton(onPressed: () => _do(context, ref, 'in_progress'), child: const Text('Начать работу')));
+        buttons.add(ElevatedButton(onPressed: () => _do(context, ref, 'in_progress'), child: Text(context.l10n.startWork)));
         buttons.add(const SizedBox(height: 8));
-        buttons.add(OutlinedButton(onPressed: () => _cancel(context, ref), child: const Text('Отменить')));
+        buttons.add(OutlinedButton(onPressed: () => _cancel(context, ref), child: Text(context.l10n.cancelAction)));
       } else if (o.status == 'in_progress') {
-        buttons.add(ElevatedButton(onPressed: () => _do(context, ref, 'completed'), child: const Text('Завершить заказ')));
+        buttons.add(ElevatedButton(onPressed: () => _do(context, ref, 'completed'), child: Text(context.l10n.completeOrder)));
       }
     } else {
       if (o.status == 'pending' || o.status == 'accepted') {
-        buttons.add(OutlinedButton(onPressed: () => _cancel(context, ref), child: const Text('Отменить заказ')));
+        buttons.add(OutlinedButton(onPressed: () => _cancel(context, ref), child: Text(context.l10n.cancelOrder)));
       }
       if (o.status == 'completed' && !o.hasReview) {
         buttons.add(const SizedBox(height: 8));
-        buttons.add(ElevatedButton(onPressed: () => context.push('/review/${o.id}?providerId=${o.providerId}').then((_) => ref.invalidate(orderDetailProvider(o.id))), child: const Text('Оставить отзыв')));
+        buttons.add(ElevatedButton(onPressed: () => context.push('/review/${o.id}?providerId=${o.providerId}').then((_) => ref.invalidate(orderDetailProvider(o.id))), child: Text(context.l10n.leaveReview)));
       }
     }
     if (buttons.isEmpty) return const SizedBox.shrink();
@@ -164,11 +158,11 @@ class _Actions extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Отменить заказ?'),
-        content: TextField(controller: ctrl, decoration: const InputDecoration(labelText: 'Причина (необязательно)')),
+        title: Text(context.l10n.cancelOrderConfirm),
+        content: TextField(controller: ctrl, decoration: InputDecoration(labelText: context.l10n.reasonOptional)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Назад')),
-          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Отменить')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.back)),
+          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.l10n.cancelAction)),
         ],
       ),
     );

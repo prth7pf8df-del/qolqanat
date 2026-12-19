@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
+import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../../main.dart' show dgisContext;
 import '../../auth/data/auth_models.dart';
 import '../../providers/data/providers_repository.dart';
 import '../../location/data/location_controller.dart';
+import '../../../l10n/l10n.dart';
 
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
@@ -17,9 +19,6 @@ class MapScreen extends ConsumerStatefulWidget {
 }
 
 class _MapScreenState extends ConsumerState<MapScreen> {
-  static const double _defaultLat = 44.8488;
-  static const double _defaultLng = 65.4823;
-
   final _searchController = TextEditingController();
   String _query = '';
   String? _ordering;
@@ -27,6 +26,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   sdk.MapWidgetController? _controller;
   sdk.MapObjectManager? _objectManager;
   sdk.Image? _markerIcon;
+  /// Set when the map can't be shown: `sdk` when the 2GIS SDK did not
+  /// initialise (usually a missing key), otherwise the load error text.
   String? _mapError;
   bool _mapReady = false;
   List<ProviderProfile> _lastProviders = const [];
@@ -49,21 +50,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   Future<void> _initMap() async {
     final ctx = dgisContext;
     if (ctx == null) {
-      setState(() => _mapError = '2GIS SDK не инициализирован. Проверьте dgissdk.key и конфигурацию SDK.');
+      setState(() => _mapError = 'sdk');
       return;
     }
     try {
+      final start = ref.read(locationControllerProvider);
       _controller = sdk.MapWidgetController(
         ctx,
         controllerOptions: sdk.MapControllerOptions(
-          position: const sdk.CameraPosition(
+          position: sdk.CameraPosition(
             point: sdk.GeoPoint(
-              latitude: sdk.Latitude(_defaultLat),
-              longitude: sdk.Longitude(_defaultLng),
+              latitude: sdk.Latitude(start.lat ?? start.city.latitude),
+              longitude: sdk.Longitude(start.lng ?? start.city.longitude),
             ),
-            zoom: sdk.Zoom(12),
-            tilt: sdk.Tilt(0),
-            bearing: sdk.Bearing(0),
+            zoom: const sdk.Zoom(12),
+            tilt: const sdk.Tilt(0),
+            bearing: const sdk.Bearing(0),
           ),
         ),
       );
@@ -79,7 +81,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       _renderMarkers(_lastProviders);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _mapError = 'Не удалось загрузить карту 2GIS: $e');
+      setState(() => _mapError = '$e');
     }
   }
 
@@ -119,14 +121,18 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   void _moveToProvider(ProviderProfile p) {
     if (p.latitude == null || p.longitude == null) return;
+    _moveTo(p.latitude!, p.longitude!, 15);
+  }
+
+  void _moveTo(double lat, double lng, double zoom) {
     final map = _controller?.map;
     try {
       map?.camera.moveToCameraPosition(
         sdk.CameraPosition(
-          point: sdk.GeoPoint(latitude: sdk.Latitude(p.latitude!), longitude: sdk.Longitude(p.longitude!)),
-          zoom: sdk.Zoom(15),
-          tilt: sdk.Tilt(0),
-          bearing: sdk.Bearing(0),
+          point: sdk.GeoPoint(latitude: sdk.Latitude(lat), longitude: sdk.Longitude(lng)),
+          zoom: sdk.Zoom(zoom),
+          tilt: const sdk.Tilt(0),
+          bearing: const sdk.Bearing(0),
         ),
       );
     } catch (_) {}
@@ -150,9 +156,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Сортировка', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+              Text(context.l10n.sorting, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
-              for (final option in [(null, 'По умолчанию'), ('-rating_avg', 'По рейтингу')])
+              for (final option in [(null, context.l10n.sortDefault), ('-rating_avg', context.l10n.sortRating)])
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(option.$2),
@@ -170,7 +176,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
-        final loc = ref.watch(locationControllerProvider);
+    final l10n = context.l10n;
+    final loc = ref.watch(locationControllerProvider);
+    ref.listen<LocationState>(locationControllerProvider, (prev, next) {
+      if (prev?.city != next.city || prev?.lat != next.lat || prev?.lng != next.lng) {
+        _moveTo(next.lat ?? next.city.latitude, next.lng ?? next.city.longitude, next.hasCoordinates ? 13 : 12);
+      }
+    });
     final params = _params(ref);
     final providersAsync = ref.watch(providersListProvider(params));
 
@@ -182,7 +194,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     });
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Карта специалистов')),
+      appBar: AppBar(title: Text(l10n.mapTitle)),
       body: Column(
         children: [
           Padding(
@@ -196,8 +208,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 child: Row(children: [
                   const Icon(Icons.location_on_outlined, size: 18, color: AppColors.primary),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(loc.address.isNotEmpty ? loc.address : loc.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13))),
-                  Text('${loc.radiusKm.toInt()} ??', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                  Expanded(child: Text(loc.label(l10n), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13))),
+                  if (loc.hasCoordinates)
+                    Text(l10n.radiusKm(loc.radiusKm.toInt()), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
                   const SizedBox(width: 4),
                   const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.muted),
                 ]),
@@ -212,7 +225,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   child: TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
-                      hintText: 'Поиск специалиста...',
+                      hintText: l10n.mapSearchHint,
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: _query.isNotEmpty
                           ? IconButton(icon: const Icon(Icons.close), onPressed: () { _searchController.clear(); setState(() => _query = ''); })
@@ -222,7 +235,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                IconButton.filledTonal(onPressed: _filters, icon: const Icon(Icons.tune)),
+                IconButton.filledTonal(onPressed: _filters, tooltip: l10n.sorting, icon: const Icon(Icons.tune)),
               ],
             ),
           ),
@@ -231,7 +244,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             child: _mapError != null
                 ? _mapFallback(_mapError!)
                 : (_controller == null || !_mapReady || dgisContext == null)
-                    ? const LoadingView(message: 'Загружаем карту 2GIS...')
+                    ? LoadingView(message: l10n.mapLoading)
                     : Stack(
                         children: [
                           sdk.MapWidget(sdkContext: dgisContext!, controller: _controller!),
@@ -240,7 +253,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                             child: Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(12)),
-                              child: const Text('Интерактивная карта 2GIS. Выберите специалиста из списка ниже, чтобы открыть профиль.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                              child: Text(l10n.mapHint, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                             ),
                           ),
                         ],
@@ -250,9 +263,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             flex: 2,
             child: providersAsync.when(
               loading: () => const LoadingView(),
-              error: (e, _) => ErrorView(message: e.toString(), onRetry: () => ref.invalidate(providersListProvider(params))),
+              error: (e, _) => ErrorView(message: friendlyApiError(e), onRetry: () => ref.invalidate(providersListProvider(params))),
               data: (items) {
-                if (items.isEmpty) return const EmptyView(icon: Icons.person_search_outlined, title: 'Специалисты не найдены');
+                if (items.isEmpty) return EmptyView(icon: Icons.person_search_outlined, title: l10n.prosEmptyTitle, subtitle: loc.hasCoordinates ? l10n.prosEmptyNearbyHint : l10n.prosEmptyCityHint);
                 return ListView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
                   itemCount: items.length,
@@ -273,11 +286,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                           else if (p.city.isNotEmpty)
                             p.city
                           else
-                            'Кызылорда',
+                            loc.city.localizedName(l10n),
                           if (p.reviewsCount > 0)
                             '⭐ ${p.ratingAvg.toStringAsFixed(1)} (${p.reviewsCount})'
                           else
-                            'Нет отзывов',
+                            l10n.noReviews,
                         ].join(' • ')),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () {
@@ -306,9 +319,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         children: [
           const Icon(Icons.map_outlined, size: 42, color: AppColors.accent),
           const SizedBox(height: 10),
-          const Text('Карта 2GIS временно недоступна', style: TextStyle(fontWeight: FontWeight.w700)),
+          Text(context.l10n.mapUnavailable, style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          Text(error, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+          Text(error == 'sdk' ? context.l10n.mapSdkMissing : context.l10n.mapLoadError(error), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
         ],
       ),
     );

@@ -2,19 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/locale_controller.dart';
+import '../../../core/widgets/settings_sheets.dart';
+import '../../../l10n/l10n.dart';
 import '../../auth/data/auth_controller.dart';
+import '../../location/data/location_controller.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final user = ref.watch(authControllerProvider).user;
-    if (user == null) return const SizedBox.shrink();
+    if (user == null) return const _GuestProfile();
     final isProviderMode = user.activeRole == 'provider';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Профиль')),
+      appBar: AppBar(title: Text(l10n.navProfile)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -80,14 +85,14 @@ class ProfileScreen extends ConsumerWidget {
                       color: AppColors.primary,
                     ),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Режим приложения',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                        l10n.profileAppMode,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
                     Text(
-                      isProviderMode ? 'Специалист' : 'Клиент',
+                      isProviderMode ? l10n.roleProvider : l10n.roleCustomer,
                       style: const TextStyle(
                         color: AppColors.muted,
                         fontSize: 12,
@@ -125,8 +130,8 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                     label: Text(
                       isProviderMode
-                          ? 'Перейти в режим клиента'
-                          : 'Стать специалистом',
+                          ? l10n.profileSwitchToCustomer
+                          : l10n.profileBecomeProvider,
                     ),
                   ),
                 ),
@@ -136,61 +141,49 @@ class ProfileScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           _Tile(
             icon: Icons.person_outline,
-            title: 'Личные данные',
+            title: l10n.profilePersonalData,
             onTap: () => context.push('/edit-profile'),
           ),
           if (user.activeRole == 'provider' || user.isProvider)
             _Tile(
               icon: Icons.badge_outlined,
-              title: 'Профиль специалиста',
+              title: l10n.profileProviderProfile,
               onTap: () => context.push('/edit-provider-profile'),
             ),
           _Tile(
             icon: Icons.home_work_outlined,
-            title: 'Мой дом',
+            title: l10n.profileMyHome,
             onTap: () => context.push('/my-home'),
           ),
           _Tile(
             icon: Icons.smart_toy_outlined,
-            title: 'AI-помощник',
+            title: l10n.aiAssistant,
             onTap: () => context.push('/assistant'),
           ),
           _Tile(
             icon: Icons.notifications_outlined,
-            title: 'Уведомления',
+            title: l10n.notifications,
             onTap: () => context.push('/notifications'),
           ),
-          _Tile(
-            icon: Icons.info_outline,
-            title: 'О приложении',
-            onTap: () {
-              showAboutDialog(
-                context: context,
-                applicationName: 'Qolqanat',
-                applicationVersion: '1.0.0',
-                applicationLegalese:
-                    'Сервис поиска специалистов для дома.',
-              );
-            },
-          ),
+          const _SettingsTiles(),
           const SizedBox(height: 8),
           _Tile(
             icon: Icons.logout,
-            title: 'Выйти',
+            title: l10n.logout,
             color: AppColors.danger,
             onTap: () async {
               final ok = await showDialog<bool>(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: const Text('Выйти из аккаунта?'),
+                  title: Text(l10n.logoutConfirm),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
-                      child: const Text('Отмена'),
+                      child: Text(l10n.cancel),
                     ),
                     ElevatedButton(
                       onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Выйти'),
+                      child: Text(l10n.logout),
                     ),
                   ],
                 ),
@@ -206,16 +199,131 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
+/// Language, city and "about" rows, shared by guests and signed-in users.
+class _SettingsTiles extends ConsumerWidget {
+  const _SettingsTiles();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final locale = ref.watch(localeControllerProvider);
+    final city = ref.watch(locationControllerProvider).city;
+    return Column(
+      children: [
+        _Tile(
+          icon: Icons.translate_rounded,
+          title: l10n.settingsLanguage,
+          value: languageNativeName(locale),
+          onTap: () => showLanguageSheet(context, ref),
+        ),
+        _Tile(
+          icon: Icons.location_city_rounded,
+          title: l10n.settingsCity,
+          value: city.localizedName(l10n),
+          onTap: () => showCitySheet(context, ref),
+        ),
+        _Tile(
+          icon: Icons.info_outline,
+          title: l10n.aboutApp,
+          onTap: () {
+            showAboutDialog(
+              context: context,
+              applicationName: 'Qolqanat',
+              applicationVersion: '1.0.0',
+              applicationLegalese: l10n.aboutLegalese,
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _GuestProfile extends StatelessWidget {
+  const _GuestProfile();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.navProfile)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: AppColors.softGreen,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.guestProfileTitle,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.text,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  l10n.guestProfileMessage,
+                  style: const TextStyle(color: AppColors.muted, height: 1.4),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () => context.push('/login'),
+                        child: Text(l10n.signIn),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: AppColors.surface,
+                        ),
+                        onPressed: () => context.push('/register'),
+                        child: Text(l10n.createAccount),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _Tile(
+            icon: Icons.handyman_outlined,
+            title: l10n.guestBecomeProvider,
+            onTap: () => context.push(
+              Uri(path: '/register', queryParameters: {'role': 'provider'})
+                  .toString(),
+            ),
+          ),
+          const _SettingsTiles(),
+        ],
+      ),
+    );
+  }
+}
+
 class _Tile extends StatelessWidget {
   final IconData icon;
   final String title;
   final VoidCallback onTap;
   final Color? color;
+  final String? value;
   const _Tile({
     required this.icon,
     required this.title,
     required this.onTap,
     this.color,
+    this.value,
   });
   @override
   Widget build(BuildContext context) {
@@ -232,7 +340,16 @@ class _Tile extends StatelessWidget {
           title,
           style: TextStyle(color: c, fontWeight: FontWeight.w500),
         ),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: value == null
+            ? const Icon(Icons.chevron_right)
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(value!, style: const TextStyle(color: AppColors.muted)),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
         onTap: onTap,
       ),
     );

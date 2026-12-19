@@ -1,0 +1,1271 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Kazakh (`kk`).
+class AppLocalizationsKk extends AppLocalizations {
+  AppLocalizationsKk([String locale = 'kk']) : super(locale);
+
+  @override
+  String get aboutApp => 'Қолданба туралы';
+
+  @override
+  String get aboutLegalese =>
+      'Қазақстандағы үйге арналған мамандарды іздеу қызметі.';
+
+  @override
+  String get aboutMe => 'Өзім туралы';
+
+  @override
+  String get aboutMeHint => 'Қысқаша: тәжірибе, мамандық, жұмысқа көзқарас';
+
+  @override
+  String get aboutService => 'Қызмет туралы';
+
+  @override
+  String get accept => 'Қабылдау';
+
+  @override
+  String get acceptOrder => 'Тапсырысты қабылдау';
+
+  @override
+  String get acceptingOrders => 'Тапсырыс қабылдайды';
+
+  @override
+  String get acceptingOrdersOff => 'Сіз іздеуде уақытша жасырылғансыз';
+
+  @override
+  String get acceptingOrdersOn => 'Клиенттер өтінім жібере алады';
+
+  @override
+  String get acceptingOrdersToggle => 'Тапсырыс қабылдаймын';
+
+  @override
+  String get add => 'Қосу';
+
+  @override
+  String get addEquipment => 'Техника қосу';
+
+  @override
+  String get addService => 'Қызмет қосу';
+
+  @override
+  String get address => 'Мекенжай';
+
+  @override
+  String get addressLandmark => 'Мекенжай немесе бағдар (міндетті емес)';
+
+  @override
+  String get addressLandmarkHint => 'Мысалы: Абай к-сі, 10';
+
+  @override
+  String get addressNotSpecified => 'Мекенжай көрсетілмеген';
+
+  @override
+  String get aiAssistant => 'AI-көмекші';
+
+  @override
+  String get allOrders => 'Барлық тапсырыстар';
+
+  @override
+  String get allServicesAdded => 'Барлық қолжетімді қызметтер қосылған.';
+
+  @override
+  String get amountDue => 'Төленетін сома';
+
+  @override
+  String get analysisResult => 'Талдау нәтижесі';
+
+  @override
+  String get analyze => 'Талдау';
+
+  @override
+  String get appTitle => 'Qolqanat';
+
+  @override
+  String get areaSqm => 'Ауданы (м²)';
+
+  @override
+  String get areaSqmComma => 'Ауданы, м²';
+
+  @override
+  String areaValue(String area) {
+    return '$area м²';
+  }
+
+  @override
+  String get back => 'Артқа';
+
+  @override
+  String get basedOnOffers => 'Ұсыныстар негізінде';
+
+  @override
+  String get basedOnOrders => 'Тапсырыстар негізінде';
+
+  @override
+  String get basics => 'Негізгі';
+
+  @override
+  String get basicsHint => 'Мұны клиенттер профиліңізде көреді.';
+
+  @override
+  String get brandModel => 'Бренд/үлгі';
+
+  @override
+  String builtYear(String year) {
+    return 'Салынған жылы: $year';
+  }
+
+  @override
+  String get calculate => 'Есептеу';
+
+  @override
+  String get camera => 'Камера';
+
+  @override
+  String get cancel => 'Болдырмау';
+
+  @override
+  String get cancelAction => 'Болдырмау';
+
+  @override
+  String get cancelOrder => 'Тапсырысты болдырмау';
+
+  @override
+  String get cancelOrderConfirm => 'Тапсырысты болдырмайсыз ба?';
+
+  @override
+  String get cancelReason => 'Болдырмау себебі';
+
+  @override
+  String get categories => 'Санаттар';
+
+  @override
+  String categoriesLoadError(String error) {
+    return 'Санаттарды жүктеу мүмкін болмады: $error';
+  }
+
+  @override
+  String get categoriesNotFound => 'Санаттар табылмады.';
+
+  @override
+  String get category => 'Санат';
+
+  @override
+  String categoryLabel(String name) {
+    return 'Санат: $name';
+  }
+
+  @override
+  String get changeLocation => 'Қаланы немесе мекенжайды өзгерту';
+
+  @override
+  String get chat => 'Чат';
+
+  @override
+  String get chatEmptySubtitle => 'Алғашқы хабарламаны жазыңыз.';
+
+  @override
+  String get chatEmptyTitle => 'Әзірге хабарлама жоқ';
+
+  @override
+  String get chatUnavailable => 'Чат әзірге қолжетімсіз';
+
+  @override
+  String get choosePhotoFirst => 'Алдымен фото таңдаңыз';
+
+  @override
+  String get cityAlmaty => 'Алматы';
+
+  @override
+  String get cityAstana => 'Астана';
+
+  @override
+  String get cityKyzylorda => 'Қызылорда';
+
+  @override
+  String get cityNotSpecified => 'Қала көрсетілмеген';
+
+  @override
+  String get citySheetHint =>
+      'Осы қалада жұмыс істейтін мамандарды көрсетеміз.';
+
+  @override
+  String get comment => 'Түсініктеме';
+
+  @override
+  String get commentOptional => 'Түсініктеме (міндетті емес)';
+
+  @override
+  String get completeOrder => 'Тапсырысты аяқтау';
+
+  @override
+  String get confidence => 'Сенімділік';
+
+  @override
+  String get configure => 'Баптау';
+
+  @override
+  String get confirmOrder => 'Тапсырысты растау';
+
+  @override
+  String get continueAsGuest => 'Кірмей жалғастыру';
+
+  @override
+  String get continueWithGoogle => 'Google арқылы кіру';
+
+  @override
+  String get conversationsEmpty => 'Әзірге хабарламалар жоқ';
+
+  @override
+  String get createAccount => 'Аккаунт ашу';
+
+  @override
+  String customerLabel(String name) {
+    return 'Клиент: $name';
+  }
+
+  @override
+  String get customerOrders => 'Клиенттердің тапсырыстары';
+
+  @override
+  String get dashboardAccepting => 'Сіз тапсырыс қабылдап жатырсыз';
+
+  @override
+  String get dashboardAcceptingHint => 'Клиенттер сізге өтінім жібере алады.';
+
+  @override
+  String get dashboardActive => 'Белсенді';
+
+  @override
+  String get dashboardCompleted => 'Аяқталды';
+
+  @override
+  String get dashboardNew => 'Жаңа';
+
+  @override
+  String get dashboardNewRequests => 'Жаңа өтінімдер';
+
+  @override
+  String get dashboardNoRequests =>
+      'Әзірге жаңа өтінім жоқ. Клиент тапсырыс бергенде, ол осында пайда болады.';
+
+  @override
+  String get dashboardNotAccepting => 'Тапсырыс қабылдау өшірулі';
+
+  @override
+  String get dashboardNotAcceptingHint =>
+      'Дайын болғанда профильде қолжетімділікті қосыңыз.';
+
+  @override
+  String get dashboardSubtitle => 'Мұнда тек қазір маңызды нәрселер.';
+
+  @override
+  String get date => 'Күні';
+
+  @override
+  String get decline => 'Қабылдамау';
+
+  @override
+  String get declineRequestConfirm => 'Өтінімді қабылдамайсыз ба?';
+
+  @override
+  String get declineRequestHint => 'Клиент тапсырыстың болдырылмағанын көреді.';
+
+  @override
+  String get declinedByProvider => 'Маман қабылдамады';
+
+  @override
+  String get defaultAddress => 'Әдепкі мекенжай';
+
+  @override
+  String get delete => 'Жою';
+
+  @override
+  String get deleteOfferConfirm => 'Ұсынысты жоясыз ба?';
+
+  @override
+  String get deleteOfferHint =>
+      'Белсенді тапсырыс бар кезде ұсынысты жоюға болмайды.';
+
+  @override
+  String get deletePhoto => 'Фотоны жою';
+
+  @override
+  String get describeProblemHint => 'Мәселені сипаттаңыз...';
+
+  @override
+  String get description => 'Сипаттама';
+
+  @override
+  String get descriptionOptional => 'Сипаттама (міндетті емес)';
+
+  @override
+  String get detectedObject => 'Нысан';
+
+  @override
+  String get displayName => 'Аты немесе атауы';
+
+  @override
+  String dueDate(String date) {
+    return 'Мерзімі: $date';
+  }
+
+  @override
+  String get edit => 'Өзгерту';
+
+  @override
+  String get editProfile => 'Профильді өңдеу';
+
+  @override
+  String get emergencyWarning =>
+      '⚠️ Апаттық жағдай болуы мүмкін. Қауіп болса, апаттық қызметке хабарласыңыз.';
+
+  @override
+  String get equipment => 'Техника';
+
+  @override
+  String get equipmentAndWarranty => 'Техника және кепілдіктер';
+
+  @override
+  String equipmentCount(int count) {
+    return '$count техника';
+  }
+
+  @override
+  String get equipmentNameHint => 'Атауы (мысалы, Кондиционер)';
+
+  @override
+  String get errorConnection =>
+      'Сервермен байланыс жоқ. Интернет қосылымын тексеріңіз.';
+
+  @override
+  String get errorGeneric =>
+      'Сұрауды орындау мүмкін болмады. Қайталап көріңіз.';
+
+  @override
+  String get errorGoogleFailed =>
+      'Google арқылы кіру сәтсіз аяқталды. Қайталап көріңіз.';
+
+  @override
+  String get errorGoogleNoToken => 'Google кіру токенін қайтармады.';
+
+  @override
+  String get errorGoogleNotConfigured =>
+      'Бұл нұсқада Google арқылы кіру бапталмаған.';
+
+  @override
+  String get errorNoTokens => 'Сервер авторизация токендерін қайтармады.';
+
+  @override
+  String errorPrefixed(String error) {
+    return 'Қате: $error';
+  }
+
+  @override
+  String get errorServer => 'Сервер қатесі. Сәл кейінірек қайталап көріңіз.';
+
+  @override
+  String get errorSessionExpired => 'Сессия аяқталды. Қайта кіріңіз.';
+
+  @override
+  String get errorTimeout =>
+      'Сервер тым ұзақ жауап беріп жатыр. Интернетті тексеріп, қайталап көріңіз.';
+
+  @override
+  String get errorUnauthorized => 'Email немесе құпиясөз қате.';
+
+  @override
+  String get estimateDisclaimer =>
+      'Бұл алдын ала бағалау, оферта да, соңғы баға да емес.';
+
+  @override
+  String get experienceYearsLabel => 'Тәжірибе (жыл)';
+
+  @override
+  String get extraCosts => 'Қосымша шығындар';
+
+  @override
+  String get factors => 'Факторлар:';
+
+  @override
+  String get filterAccepted => 'Расталған';
+
+  @override
+  String get filterAll => 'Барлығы';
+
+  @override
+  String get filterCancelled => 'Болдырылмаған';
+
+  @override
+  String get filterCompleted => 'Аяқталған';
+
+  @override
+  String get filterInProgress => 'Орындалуда';
+
+  @override
+  String get filterPending => 'Күтуде';
+
+  @override
+  String get findService => 'Қызмет табу';
+
+  @override
+  String get findServiceInCategory => 'Осы санаттағы қызметті табу';
+
+  @override
+  String get firstName => 'Аты';
+
+  @override
+  String get gallery => 'Галерея';
+
+  @override
+  String get guestBecomeProvider => 'Мен маманмын: қызмет ұсыну';
+
+  @override
+  String get guestChatsMessage => 'Маманмен чат тапсырыс бергенде ашылады.';
+
+  @override
+  String get guestChatsTitle => 'Хат алмасу кіргеннен кейін қолжетімді';
+
+  @override
+  String get guestOrdersMessage =>
+      'Тапсырыс беру және оның күйін бақылау үшін аккаунт қажет. Мамандарды онсыз да қарауға болады.';
+
+  @override
+  String get guestOrdersTitle => 'Тапсырыстар кіргеннен кейін көрінеді';
+
+  @override
+  String get guestProfileMessage =>
+      'Қызмет тапсырыс беру, мамандармен хат алмасу және пікір қалдыру үшін кіріңіз.';
+
+  @override
+  String get guestProfileTitle => 'Сіз қонақ ретінде қарап отырсыз';
+
+  @override
+  String get haveAccount => 'Аккаунтыңыз бар ма? ';
+
+  @override
+  String get helloFallback => 'маман';
+
+  @override
+  String helloName(String name) {
+    return 'Сәлеметсіз бе, $name';
+  }
+
+  @override
+  String get homeHeadline => 'Үй қызметтері\nбір жерде';
+
+  @override
+  String get homeSearchHint => 'Қызметті немесе маманды табу';
+
+  @override
+  String get homeServicesPro => 'Үй шебері';
+
+  @override
+  String get homeSubheadline =>
+      'Мамандарды баға, пікір және тәжірибе бойынша салыстырыңыз.';
+
+  @override
+  String get hoursOptional => 'Сағат саны (міндетті емес)';
+
+  @override
+  String kmFromYou(String km) {
+    return 'сізден $km км';
+  }
+
+  @override
+  String get labor => 'Жұмыс';
+
+  @override
+  String get lastName => 'Тегі';
+
+  @override
+  String get leaveReview => 'Пікір қалдыру';
+
+  @override
+  String get locationDetect => 'Орналасқан жерімді анықтау';
+
+  @override
+  String get locationDetecting => 'Анықтап жатырмыз...';
+
+  @override
+  String get locationErrorDenied =>
+      'Геолокацияға рұқсат берілмеді. Қала бойынша іздеуге болады.';
+
+  @override
+  String get locationErrorDeniedForever =>
+      'Геолокацияға рұқсат телефон баптауларында тыйым салынған. Сол жерден рұқсат етіңіз немесе қала бойынша іздеңіз.';
+
+  @override
+  String get locationErrorFailed =>
+      'Орналасқан жерді анықтау мүмкін болмады. Қайталап көріңіз немесе қала бойынша іздеңіз.';
+
+  @override
+  String get locationErrorServiceDisabled =>
+      'Құрылғыда геолокация өшірулі. Оны қосыңыз немесе қаланы таңдаңыз.';
+
+  @override
+  String get locationFound => 'Орналасқан жер анықталды';
+
+  @override
+  String get locationMine => 'Менің орналасқан жерім';
+
+  @override
+  String get locationPickedPoint => 'Таңдалған нүкте';
+
+  @override
+  String get locationPreciseHint =>
+      'Мамандарды қашықтық бойынша көру үшін орналасқан жеріңізді анықтаңыз. Онсыз таңдалған қаланың барлық мамандарын көрсетеміз.';
+
+  @override
+  String get locationPreciseTitle => 'Маған жақын жерден іздеу';
+
+  @override
+  String get locationReset => 'Тазалау';
+
+  @override
+  String get locationScreenTitle => 'Қала және мекенжай';
+
+  @override
+  String get loginSubtitle =>
+      'Тапсырыс беру және мамандармен хат алмасу үшін кіріңіз.';
+
+  @override
+  String get loginSubtitleForAction =>
+      'Жалғастыру үшін кіріңіз немесе аккаунт ашыңыз. Кіргеннен кейін сізді қайтарамыз.';
+
+  @override
+  String get loginTitle => 'Аккаунтқа кіру';
+
+  @override
+  String get logout => 'Шығу';
+
+  @override
+  String get logoutConfirm => 'Аккаунттан шығасыз ба?';
+
+  @override
+  String get maintenance => 'Қызмет көрсету';
+
+  @override
+  String get maintenanceHistory => 'Қызмет көрсету тарихы';
+
+  @override
+  String get maintenanceRecord => 'Қызмет көрсету жазбасы';
+
+  @override
+  String get maintenanceWorkHint => 'Жұмыс (мысалы, Кондиционерді тазалау)';
+
+  @override
+  String get mapHint =>
+      'Профильді ашу үшін төмендегі тізімнен маманды таңдаңыз.';
+
+  @override
+  String mapLoadError(String error) {
+    return 'Картаны жүктеу мүмкін болмады: $error';
+  }
+
+  @override
+  String get mapLoading => 'Карта жүктелуде...';
+
+  @override
+  String get mapSdkMissing =>
+      'Бұл нұсқада 2GIS картасы бапталмаған. Мамандар тізімі жұмыс істейді.';
+
+  @override
+  String get mapSearchHint => 'Маманды іздеу...';
+
+  @override
+  String get mapTitle => 'Мамандар картасы';
+
+  @override
+  String get mapUnavailable => 'Карта уақытша қолжетімсіз';
+
+  @override
+  String get markAllRead => 'Барлығын оқылды деу';
+
+  @override
+  String get matchingPros => 'Сәйкес мамандар';
+
+  @override
+  String get matchingProsColon => 'Сәйкес мамандар:';
+
+  @override
+  String get materials => 'Материалдар';
+
+  @override
+  String get messageHint => 'Хабарлама...';
+
+  @override
+  String get messages => 'Хабарламалар';
+
+  @override
+  String get myOrders => 'Менің тапсырыстарым';
+
+  @override
+  String get navChats => 'Чаттар';
+
+  @override
+  String get navHome => 'Басты бет';
+
+  @override
+  String get navOrders => 'Тапсырыстар';
+
+  @override
+  String get navProfile => 'Профиль';
+
+  @override
+  String get navSearch => 'Іздеу';
+
+  @override
+  String get navWorkspace => 'Кабинет';
+
+  @override
+  String get needsInspection => 'Қарап шығу қажет';
+
+  @override
+  String get newProperty => 'Жаңа нысан';
+
+  @override
+  String get no => 'Жоқ';
+
+  @override
+  String get noAccount => 'Аккаунт жоқ па? ';
+
+  @override
+  String get noProperties => 'Нысандар жоқ';
+
+  @override
+  String get noPropertiesHint =>
+      'Тұрғын үй паспортын, техниканы және еске салғыштарды жүргізу үшін пәтерді немесе үйді қосыңыз.';
+
+  @override
+  String get noReviews => 'Пікір жоқ';
+
+  @override
+  String get notSpecifiedF => 'Көрсетілмеген';
+
+  @override
+  String get notSpecifiedM => 'Көрсетілмеген';
+
+  @override
+  String get notifications => 'Хабарландырулар';
+
+  @override
+  String get notificationsEmpty => 'Әзірге хабарландыру жоқ';
+
+  @override
+  String get notificationsEmptySubtitle =>
+      'Мұнда тапсырыстар мен хабарламалар бойынша жаңалықтар болады.';
+
+  @override
+  String get offerDescription => 'Ұсыныс сипаттамасы';
+
+  @override
+  String get open => 'Ашу';
+
+  @override
+  String get orderAddressHint => 'Қала, көше, үй, пәтер';
+
+  @override
+  String get orderAddressRequired => 'Мекенжайды көрсетіңіз';
+
+  @override
+  String get orderAfterConfirm =>
+      'Растағаннан кейін тапсырыс «Менің тапсырыстарым» бөлімінде пайда болады.';
+
+  @override
+  String get orderCheckout => 'Тапсырысты рәсімдеу';
+
+  @override
+  String get orderComment => 'Тапсырысқа түсініктеме';
+
+  @override
+  String get orderCommentHint =>
+      'Тапсырманы сипаттаңыз: не істеу керек және қашан ыңғайлы';
+
+  @override
+  String get orderCreated => 'Тапсырыс жасалды';
+
+  @override
+  String orderNumber(int id) {
+    return '№$id тапсырыс';
+  }
+
+  @override
+  String get orderService => 'Қызметке тапсырыс беру';
+
+  @override
+  String get orderStatusUpdated => 'Тапсырыс күйі жаңартылды';
+
+  @override
+  String get ordersEmpty => 'Әзірге тапсырыс жоқ';
+
+  @override
+  String get ordersEmptyCustomer =>
+      'Қызметті таңдап, алғашқы тапсырысыңызды беріңіз.';
+
+  @override
+  String get ordersEmptyProvider =>
+      'Клиент тапсырыс бергенде, ол осында пайда болады.';
+
+  @override
+  String get password => 'Құпиясөз';
+
+  @override
+  String get passwordRepeat => 'Құпиясөзді қайталаңыз';
+
+  @override
+  String get payment => 'Төлем';
+
+  @override
+  String get paymentAwaiting => 'Төлемді күтуде';
+
+  @override
+  String get paymentCash => 'Маманға қолма-қол';
+
+  @override
+  String get paymentCashHint => 'Орындалғанда төлеу';
+
+  @override
+  String get paymentMethod => 'Төлем тәсілі';
+
+  @override
+  String get paymentMethodSaved => 'Төлем тәсілі сақталды';
+
+  @override
+  String get paymentPaidTest => 'Төленді (сынақ)';
+
+  @override
+  String get paymentPayTest => 'Сынақ төлемін жасау';
+
+  @override
+  String get paymentSaveMethod => 'Төлем тәсілін сақтау';
+
+  @override
+  String get paymentTestCard => 'Сынақ картасы';
+
+  @override
+  String get paymentTestCardHint => 'Сәтті төлемді имитациялау';
+
+  @override
+  String get paymentTestDone => 'Сынақ төлемі орындалды';
+
+  @override
+  String get paymentTestNotice =>
+      'Бұл сынақ төлем модулі. Нақты банк карталары қабылданбайды, қаражат шешілмейді.';
+
+  @override
+  String get perHour => 'сағатына';
+
+  @override
+  String get perHourTitle => 'Сағатына';
+
+  @override
+  String get perService => 'қызмет үшін';
+
+  @override
+  String get perServiceTitle => 'Қызмет үшін';
+
+  @override
+  String get perSquareMeter => 'м² үшін';
+
+  @override
+  String get perSquareMeterTitle => 'м² үшін';
+
+  @override
+  String get phone => 'Телефон';
+
+  @override
+  String get photo => 'Фото';
+
+  @override
+  String get photoAnalysis => 'Фото-талдау';
+
+  @override
+  String get photoProblemAnalysis => 'Мәселені фото арқылы талдау';
+
+  @override
+  String get photosOptional => 'Фото (міндетті емес)';
+
+  @override
+  String get popularServices => 'Танымал қызметтер';
+
+  @override
+  String get portfolio => 'Портфолио';
+
+  @override
+  String get portfolioEmpty => 'Әзірге фото жоқ.';
+
+  @override
+  String get portfolioHint => 'Орындалған жұмыстардың суреттерін қосыңыз.';
+
+  @override
+  String get portfolioLimit => 'Портфолиоға 12 фотоға дейін қосуға болады.';
+
+  @override
+  String get possibleCauses => 'Ықтимал себептер:';
+
+  @override
+  String get possibleProblem => 'Ықтимал мәселе';
+
+  @override
+  String get preliminaryEstimate => 'Алдын ала бағалау';
+
+  @override
+  String get price => 'Құны';
+
+  @override
+  String get priceByAgreement => 'Келісім бойынша';
+
+  @override
+  String get priceEstimate => 'Құнын бағалау';
+
+  @override
+  String get priceEstimateIntro =>
+      'Маркетплейс деректері мен тапсырма параметрлеріне негізделген алдын ала бағалау. Жария оферта емес.';
+
+  @override
+  String get priceFixed => 'Тұрақты баға';
+
+  @override
+  String priceFrom(String price) {
+    return '$price бастап';
+  }
+
+  @override
+  String get priceNegotiable => 'Бағасы келісімді';
+
+  @override
+  String get priceOnRequest => 'Бағасы сұрау бойынша';
+
+  @override
+  String get priceTenge => 'Бағасы (₸)';
+
+  @override
+  String get priceUnit => 'Өлшем бірлігі';
+
+  @override
+  String get profileAndServices => 'Профиль және қызметтер';
+
+  @override
+  String get profileAndServicesHint =>
+      'Сипаттаманы, бағаларды және қолжетімділікті жаңартыңыз.';
+
+  @override
+  String get profileAppMode => 'Қолданба режимі';
+
+  @override
+  String get profileBecomeProvider => 'Маман болу';
+
+  @override
+  String get profileMyHome => 'Менің үйім';
+
+  @override
+  String get profilePersonalData => 'Жеке деректер';
+
+  @override
+  String get profileProviderProfile => 'Маман профилі';
+
+  @override
+  String get profileSaved => 'Профиль сақталды';
+
+  @override
+  String get profileSwitchToCustomer => 'Клиент режиміне ауысу';
+
+  @override
+  String get promoBadge => 'Үй үшін';
+
+  @override
+  String get promoTitle => 'Тазалық пен жайлылық\nартық әуресіз';
+
+  @override
+  String get property => 'Нысан';
+
+  @override
+  String get propertyNameHint => 'Атауы (мысалы, Менің пәтерім)';
+
+  @override
+  String get prosEmptyCategory =>
+      'Сіздің қалаңызда бұл санат бойынша әзірге мамандар жоқ.';
+
+  @override
+  String get prosEmptyCityHint =>
+      'Бұл қалада әзірге мамандар аз. Басқа қаланы таңдап көріңіз немесе кейінірек кіріңіз.';
+
+  @override
+  String get prosEmptyNearbyHint =>
+      'Радиусты үлкейтіп немесе мекенжайды өзгертіп көріңіз.';
+
+  @override
+  String get prosEmptyService =>
+      'Сіздің қалаңызда бұл қызметті көрсететін мамандар әзірге жоқ.';
+
+  @override
+  String get prosEmptyTitle => 'Мамандар табылмады.';
+
+  @override
+  String get prosForService => 'Осы қызметке арналған мамандар';
+
+  @override
+  String get prosInCategory => 'Осы санаттағы мамандар';
+
+  @override
+  String get prosInCity => 'Сіздің қалаңыздағы мамандар';
+
+  @override
+  String get prosNearby => 'Жақын маңдағы мамандар';
+
+  @override
+  String providerLabel(String name) {
+    return 'Маман: $name';
+  }
+
+  @override
+  String get providerNoServices => 'Маман әзірге қызмет қоспаған.';
+
+  @override
+  String get providerServicesEmpty =>
+      'Әзірге қызметтер жоқ. Алғашқы қызметті қосыңыз, тапсырыс алудың басты қадамы осы.';
+
+  @override
+  String get qolqanatPro => 'Qolqanat маманы';
+
+  @override
+  String get quantity => 'Саны';
+
+  @override
+  String radiusKm(int km) {
+    return '$km км';
+  }
+
+  @override
+  String ratingOutOf5(int rating) {
+    return '5-тен $rating';
+  }
+
+  @override
+  String get reasonOptional => 'Себебі (міндетті емес)';
+
+  @override
+  String get record => 'Жазба';
+
+  @override
+  String recordsCount(int count) {
+    return '$count жазба';
+  }
+
+  @override
+  String get register => 'Тіркелу';
+
+  @override
+  String get registerIWant => 'Мен қалаймын:';
+
+  @override
+  String get registerRoleCustomer => 'Қызмет тапсырыс беру';
+
+  @override
+  String get registerRoleProvider => 'Қызмет ұсыну';
+
+  @override
+  String get registerSubtitle =>
+      'Рөлді таңдаңыз: қызмет тапсырыс беру немесе тапсырыс қабылдау.';
+
+  @override
+  String get registerTitle => 'Qolqanat аккаунтын ашыңыз';
+
+  @override
+  String get registration => 'Тіркелу';
+
+  @override
+  String get reminder => 'Еске салғыш';
+
+  @override
+  String remindersCount(int count) {
+    return '$count еске салғыш';
+  }
+
+  @override
+  String get retry => 'Қайталау';
+
+  @override
+  String get reviewCommentHint => 'Не ұнады немесе нені жақсартуға болады?';
+
+  @override
+  String get reviewHelpsOthers =>
+      'Сіздің бағаңыз басқа клиенттерге маман таңдауға көмектеседі.';
+
+  @override
+  String get reviewHowWasIt => 'Тапсырыс қалай өтті?';
+
+  @override
+  String get reviewSubmit => 'Пікір жіберу';
+
+  @override
+  String get reviewThanks => 'Пікіріңізге рахмет!';
+
+  @override
+  String get reviews => 'Пікірлер';
+
+  @override
+  String reviewsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count пікір',
+      zero: 'пікір жоқ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewsEmpty => 'Әзірге пікір жоқ.';
+
+  @override
+  String get reviewsLoadError => 'Пікірлерді жүктеу мүмкін болмады.';
+
+  @override
+  String get roleCustomer => 'Клиент';
+
+  @override
+  String get roleProvider => 'Маман';
+
+  @override
+  String roomsValue(String rooms) {
+    return '$rooms бөлме';
+  }
+
+  @override
+  String get safeActions => 'Қауіпсіз әрекеттер:';
+
+  @override
+  String get safeFirstActions => 'Қауіпсіз алғашқы әрекеттер:';
+
+  @override
+  String get save => 'Сақтау';
+
+  @override
+  String get searchRadius => 'Іздеу радиусы';
+
+  @override
+  String get seeAll => 'Барлығы';
+
+  @override
+  String get selectService => 'Қызметті таңдаңыз';
+
+  @override
+  String get service => 'Қызмет';
+
+  @override
+  String get serviceArea => 'Шығу ауданы / мекенжай';
+
+  @override
+  String serviceExperience(int years) {
+    return 'Қызмет бойынша тәжірибе: $years жыл';
+  }
+
+  @override
+  String get serviceExperienceOptional =>
+      'Осы қызмет бойынша тәжірибе (жыл, міндетті емес)';
+
+  @override
+  String get serviceNoDescription => 'Толығырақ маманнан сұраңыз.';
+
+  @override
+  String get serviceOptional => 'Қызмет (міндетті емес)';
+
+  @override
+  String get servicePriceDisclaimer =>
+      'Бағаларды мамандардың өздері көрсетеді. Соңғы құн мен төлем тәсілін жұмыс басталғанға дейін маманмен келісесіз.';
+
+  @override
+  String get services => 'Қызметтер';
+
+  @override
+  String get servicesAndPrices => 'Қызметтер мен бағалар';
+
+  @override
+  String get servicesAndPricesHint =>
+      'Клиенттер тапсырыс бере алуы үшін қызметтер қосыңыз.';
+
+  @override
+  String get servicesEmptyCategory =>
+      'Бұл санатта әзірге белсенді қызметтер жоқ.';
+
+  @override
+  String get servicesEmptyTitle => 'Әзірге қызметтер жоқ';
+
+  @override
+  String get servicesNotFound => 'Қызметтер табылмады.';
+
+  @override
+  String get settingsCity => 'Қала';
+
+  @override
+  String get settingsLanguage => 'Тіл';
+
+  @override
+  String get signIn => 'Кіру';
+
+  @override
+  String get signInToOrder => 'Кіріп, тапсырыс беру';
+
+  @override
+  String skillsLabel(String skills) {
+    return 'Дағдылар: $skills';
+  }
+
+  @override
+  String get smartPriceEstimate => 'Бағаны ақылды бағалау';
+
+  @override
+  String get sortDefault => 'Әдепкі бойынша';
+
+  @override
+  String get sortRating => 'Рейтинг бойынша';
+
+  @override
+  String get sorting => 'Сұрыптау';
+
+  @override
+  String get startWork => 'Жұмысты бастау';
+
+  @override
+  String get statusAccepted => 'Расталды';
+
+  @override
+  String get statusCancelled => 'Болдырылмады';
+
+  @override
+  String get statusCompleted => 'Аяқталды';
+
+  @override
+  String get statusHistory => 'Күйлер тарихы';
+
+  @override
+  String get statusHistoryEmpty =>
+      'Тарих тапсырыс өзгергеннен кейін пайда болады.';
+
+  @override
+  String get statusInProgress => 'Орындалуда';
+
+  @override
+  String get statusPaid => 'Төленді';
+
+  @override
+  String get statusPaymentFailed => 'Төлем қатесі';
+
+  @override
+  String get statusPending => 'Растауды күтуде';
+
+  @override
+  String get statusRefunded => 'Қайтарылды';
+
+  @override
+  String get subcategories => 'Ішкі санаттар';
+
+  @override
+  String subcategoriesError(String error) {
+    return 'Ішкі санаттарды жүктеу мүмкін болмады: $error';
+  }
+
+  @override
+  String get taskDescription => 'Тапсырма сипаттамасы';
+
+  @override
+  String get temporarilyUnavailable => 'Уақытша қолжетімсіз';
+
+  @override
+  String get time => 'Уақыты';
+
+  @override
+  String get upcomingReminders => 'Жақын еске салғыштар';
+
+  @override
+  String get uploadProblemPhoto => 'Мәселенің фотосын жүктеңіз';
+
+  @override
+  String get urgency => 'Шұғылдығы';
+
+  @override
+  String get validationEmail => 'Дұрыс email енгізіңіз';
+
+  @override
+  String get validationFirstName => 'Атыңызды енгізіңіз';
+
+  @override
+  String get validationLastName => 'Тегіңізді енгізіңіз';
+
+  @override
+  String get validationPasswordMin6 =>
+      'Құпиясөз кемінде 6 таңбадан тұруы керек';
+
+  @override
+  String get validationPasswordMin8 => 'Кемінде 8 таңба';
+
+  @override
+  String get validationPasswordsMismatch => 'Құпиясөздер сәйкес емес';
+
+  @override
+  String get validationPhone => 'Дұрыс телефон нөмірін енгізіңіз';
+
+  @override
+  String get validationPrice => 'Дұрыс бағаны көрсетіңіз';
+
+  @override
+  String get visionDescriptionHint =>
+      'Мысалы: раковина астындағы құбыр ағып тұр';
+
+  @override
+  String get visionIntro =>
+      'AI ықтимал мәселені анықтап, маман ұсынады. Нәтиже алдын ала.';
+
+  @override
+  String get warrantyNotSpecified => 'Кепілдік көрсетілмеген';
+
+  @override
+  String warrantyUntil(String date) {
+    return 'Кепілдік $date дейін';
+  }
+
+  @override
+  String get welcomeChooseCity => 'Қаланы таңдаңыз';
+
+  @override
+  String get welcomeCity => 'Сіздің қалаңыз';
+
+  @override
+  String get welcomeCityHint =>
+      'Қаланы басты экранда кез келген уақытта ауыстыруға болады.';
+
+  @override
+  String get welcomeHaveAccount => 'Менде аккаунт бар';
+
+  @override
+  String get welcomeLanguage => 'Тіл';
+
+  @override
+  String get welcomeStart => 'Бастау';
+
+  @override
+  String get welcomeSubtitle =>
+      'Мамандарды, бағалар мен пікірлерді тіркелмей-ақ қараңыз. Аккаунт тек тапсырыс бергенде керек болады.';
+
+  @override
+  String get welcomeTitle => 'Үйге қажетті шеберлер қасыңызда';
+
+  @override
+  String get whatToDo => 'Не істеу керек';
+
+  @override
+  String get writeMessage => 'Жазу';
+
+  @override
+  String yearsExperience(int years) {
+    return '$years жыл тәжірибе';
+  }
+
+  @override
+  String get yes => 'Иә';
+}

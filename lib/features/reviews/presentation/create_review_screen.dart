@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/reviews_repository.dart';
+import '../../../l10n/l10n.dart';
 
 class CreateReviewScreen extends ConsumerStatefulWidget {
   final int orderId;
@@ -42,7 +43,7 @@ class _CreateReviewScreenState extends ConsumerState<CreateReviewScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Спасибо за отзыв!')));
+        ).showSnackBar(SnackBar(content: Text(context.l10n.reviewThanks)));
         context.pop();
       }
     } catch (e) {
@@ -59,18 +60,18 @@ class _CreateReviewScreenState extends ConsumerState<CreateReviewScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Оставить отзыв')),
+      appBar: AppBar(title: Text(context.l10n.leaveReview)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
-            'Как прошёл заказ?',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+          Text(
+            context.l10n.reviewHowWasIt,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Ваша оценка поможет другим клиентам выбрать специалиста.',
-            style: TextStyle(color: AppColors.muted),
+          Text(
+            context.l10n.reviewHelpsOthers,
+            style: const TextStyle(color: AppColors.muted),
           ),
           const SizedBox(height: 20),
           Row(
@@ -89,7 +90,7 @@ class _CreateReviewScreenState extends ConsumerState<CreateReviewScreen> {
           ),
           Center(
             child: Text(
-              '$_rating из 5',
+              context.l10n.ratingOutOf5(_rating),
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
@@ -97,10 +98,10 @@ class _CreateReviewScreenState extends ConsumerState<CreateReviewScreen> {
           TextField(
             controller: _text,
             maxLines: 5,
-            decoration: const InputDecoration(
-              labelText: 'Комментарий (необязательно)',
+            decoration: InputDecoration(
+              labelText: context.l10n.commentOptional,
               alignLabelWithHint: true,
-              hintText: 'Что понравилось или что можно улучшить?',
+              hintText: context.l10n.reviewCommentHint,
             ),
           ),
           const SizedBox(height: 24),
@@ -115,7 +116,7 @@ class _CreateReviewScreenState extends ConsumerState<CreateReviewScreen> {
                       color: Colors.white,
                     ),
                   )
-                : const Text('Отправить отзыв'),
+                : Text(context.l10n.reviewSubmit),
           ),
         ],
       ),

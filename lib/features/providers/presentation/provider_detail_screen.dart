@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/location/cities.dart';
+import '../../auth/data/auth_controller.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../../core/network/api_client.dart';
 import '../data/providers_repository.dart';
 import '../../reviews/data/reviews_repository.dart';
+import '../../../l10n/l10n.dart';
 
 class ProviderDetailScreen extends ConsumerWidget {
   final int providerId;
@@ -17,7 +20,7 @@ class ProviderDetailScreen extends ConsumerWidget {
     final reviewsAsync = ref.watch(providerReviewsProvider(providerId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Специалист')),
+      appBar: AppBar(title: Text(context.l10n.roleProvider)),
       body: providerAsync.when(
         loading: () => const LoadingView(),
         error: (error, _) => ErrorView(
@@ -59,7 +62,7 @@ class ProviderDetailScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          p.services.isNotEmpty ? p.services.first.categoryName : 'Специалист Qolqanat',
+                          p.services.isNotEmpty ? p.services.first.categoryName : context.l10n.qolqanatPro,
                           style: const TextStyle(color: AppColors.muted, fontSize: 14),
                         ),
                         const SizedBox(height: 10),
@@ -68,9 +71,9 @@ class ProviderDetailScreen extends ConsumerWidget {
                           runSpacing: 8,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            _Meta(icon: Icons.star_rounded, iconColor: const Color(0xFFE3A008), text: '${p.ratingAvg.toStringAsFixed(1)} (${p.reviewsCount} отзывов)'),
-                            _Meta(icon: Icons.work_outline_rounded, text: '${p.experienceYears} лет опыта'),
-                            _Meta(icon: Icons.location_on_outlined, text: p.city.isNotEmpty ? p.city : 'Кызылорда'),
+                            _Meta(icon: Icons.star_rounded, iconColor: const Color(0xFFE3A008), text: '${p.ratingAvg.toStringAsFixed(1)} · ${context.l10n.reviewsCount(p.reviewsCount)}'),
+                            if (p.experienceYears > 0) _Meta(icon: Icons.work_outline_rounded, text: context.l10n.yearsExperience(p.experienceYears)),
+                            _Meta(icon: Icons.location_on_outlined, text: p.city.isNotEmpty ? (cityFromApiName(p.city)?.localizedName(context.l10n) ?? p.city) : context.l10n.cityNotSpecified),
                           ],
                         ),
                       ],
@@ -85,12 +88,12 @@ class ProviderDetailScreen extends ConsumerWidget {
                 Text(p.description, style: const TextStyle(fontSize: 15, height: 1.55, color: AppColors.inkSoft)),
               ],
               const SizedBox(height: 28),
-              const _SectionLabel(title: 'Услуги и цены'),
+              _SectionLabel(title: context.l10n.servicesAndPrices),
               const SizedBox(height: 6),
               if (!hasServices)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 14),
-                  child: Text('Специалист пока не добавил услуги.', style: TextStyle(color: AppColors.muted)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: Text(context.l10n.providerNoServices, style: const TextStyle(color: AppColors.muted)),
                 )
               else
                 ...p.services.map((s) => InkWell(
@@ -114,20 +117,20 @@ class ProviderDetailScreen extends ConsumerWidget {
                       ),
                     )),
               const SizedBox(height: 28),
-              const _SectionLabel(title: 'Отзывы'),
+              _SectionLabel(title: context.l10n.reviews),
               const SizedBox(height: 4),
               reviewsAsync.when(
                 loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 20), child: LoadingView()),
                 error: (e, _) => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Row(children: [
-                    Expanded(child: Text('Не удалось загрузить отзывы.', style: TextStyle(color: AppColors.muted))),
-                    TextButton(onPressed: () => ref.invalidate(providerReviewsProvider(providerId)), child: const Text('Повторить')),
+                    Expanded(child: Text(context.l10n.reviewsLoadError, style: const TextStyle(color: AppColors.muted))),
+                    TextButton(onPressed: () => ref.invalidate(providerReviewsProvider(providerId)), child: Text(context.l10n.retry)),
                   ]),
                 ),
                 data: (reviews) {
                   if (reviews.isEmpty) {
-                    return const Padding(padding: EdgeInsets.symmetric(vertical: 14), child: Text('Пока нет отзывов.', style: TextStyle(color: AppColors.muted)));
+                    return Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text(context.l10n.reviewsEmpty, style: const TextStyle(color: AppColors.muted)));
                   }
                   return Column(
                     children: reviews.take(5).map((r) => Container(
@@ -159,7 +162,7 @@ class ProviderDetailScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
                   child: ElevatedButton(
                     onPressed: () => context.push('/create-order?providerId=${p.id}&serviceId=${p.services.first.serviceId}'),
-                    child: const Text('Заказать услугу'),
+                    child: Text(ref.watch(authControllerProvider.select((s) => s.isAuthenticated)) ? context.l10n.orderService : context.l10n.signInToOrder),
                   ),
                 ),
               ),
@@ -195,7 +198,7 @@ class _AvailabilityPill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(20)),
-        child: Text(available ? 'Принимает заказы' : 'Временно недоступен', style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+        child: Text(available ? context.l10n.acceptingOrders : context.l10n.temporarilyUnavailable, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
       ),
     );
   }

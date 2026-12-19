@@ -4,6 +4,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../data/notifications_repository.dart';
+import '../../../l10n/l10n.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -13,19 +14,19 @@ class NotificationsScreen extends ConsumerWidget {
     final async = ref.watch(notificationsProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Уведомления'),
+        title: Text(context.l10n.notifications),
         actions: [
           TextButton(onPressed: () async {
             await ref.read(notificationsRepositoryProvider).markAllRead();
             ref.invalidate(notificationsProvider);
-          }, child: const Text('Прочитать все'))
+          }, child: Text(context.l10n.markAllRead))
         ],
       ),
       body: async.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(message: friendlyApiError(e), onRetry: () => ref.invalidate(notificationsProvider)),
         data: (items) {
-          if (items.isEmpty) return const EmptyView(icon: Icons.notifications_none_outlined, title: 'Уведомлений пока нет', subtitle: 'Здесь будут новости по заказам и сообщениям.');
+          if (items.isEmpty) return EmptyView(icon: Icons.notifications_none_outlined, title: context.l10n.notificationsEmpty, subtitle: context.l10n.notificationsEmptySubtitle);
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(notificationsProvider),
             child: ListView.separated(

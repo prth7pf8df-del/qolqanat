@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../auth/data/auth_controller.dart';
 import '../data/chat_repository.dart';
+import '../../../l10n/l10n.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   final int conversationId;
@@ -104,7 +105,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 : _error != null
                     ? ErrorView(message: _error!, onRetry: _load)
                     : _messages.isEmpty
-                        ? const EmptyView(icon: Icons.forum_outlined, title: 'Пока нет сообщений', subtitle: 'Напишите первое сообщение.')
+                        ? EmptyView(icon: Icons.forum_outlined, title: context.l10n.chatEmptyTitle, subtitle: context.l10n.chatEmptySubtitle)
                         : ListView.builder(
                             controller: _scroll,
                             padding: const EdgeInsets.all(16),
@@ -140,7 +141,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               child: Row(children: [
                 Expanded(child: TextField(
                   controller: _ctrl,
-                  decoration: const InputDecoration(hintText: 'Сообщение...'),
+                  decoration: InputDecoration(hintText: context.l10n.messageHint),
                   onSubmitted: (_) => _send(),
                 )),
                 const SizedBox(width: 8),

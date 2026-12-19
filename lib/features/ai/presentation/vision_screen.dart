@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/ai_repository.dart';
+import '../../../l10n/l10n.dart';
 
 class VisionScreen extends ConsumerStatefulWidget {
   const VisionScreen({super.key});
@@ -31,7 +32,7 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
 
   Future<void> _analyze() async {
     if (_image == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Сначала выберите фото')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.choosePhotoFirst)));
       return;
     }
     setState(() { _loading = true; _result = null; _providers = []; });
@@ -52,34 +53,34 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
   Widget build(BuildContext context) {
     final r = _result;
     return Scaffold(
-      appBar: AppBar(title: const Text('Фото-анализ проблемы')),
+      appBar: AppBar(title: Text(context.l10n.photoProblemAnalysis)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('Загрузите фото проблемы', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(context.l10n.uploadProblemPhoto, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
           const SizedBox(height: 6),
-          const Text('AI определит возможную проблему и предложит специалиста. Результат предварительный.', style: TextStyle(color: AppColors.muted)),
+          Text(context.l10n.visionIntro, style: const TextStyle(color: AppColors.muted)),
           const SizedBox(height: 16),
           if (_image != null)
             ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.file(File(_image!.path), height: 220, fit: BoxFit.cover)),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: OutlinedButton.icon(onPressed: () => _pick(ImageSource.camera), icon: const Icon(Icons.photo_camera_outlined), label: const Text('Камера'))),
+            Expanded(child: OutlinedButton.icon(onPressed: () => _pick(ImageSource.camera), icon: const Icon(Icons.photo_camera_outlined), label: Text(context.l10n.camera))),
             const SizedBox(width: 10),
-            Expanded(child: OutlinedButton.icon(onPressed: () => _pick(ImageSource.gallery), icon: const Icon(Icons.photo_library_outlined), label: const Text('Галерея'))),
+            Expanded(child: OutlinedButton.icon(onPressed: () => _pick(ImageSource.gallery), icon: const Icon(Icons.photo_library_outlined), label: Text(context.l10n.gallery))),
           ]),
           const SizedBox(height: 14),
-          TextField(controller: _text, maxLines: 3, decoration: const InputDecoration(labelText: 'Описание (необязательно)', hintText: 'Например: течёт труба под раковиной')),
+          TextField(controller: _text, maxLines: 3, decoration: InputDecoration(labelText: context.l10n.descriptionOptional, hintText: context.l10n.visionDescriptionHint)),
           const SizedBox(height: 16),
-          ElevatedButton(onPressed: _loading ? null : _analyze, child: _loading ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Анализировать')),
+          ElevatedButton(onPressed: _loading ? null : _analyze, child: _loading ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Text(context.l10n.analyze)),
           const SizedBox(height: 20),
           if (r != null) ...[
             Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Результат анализа', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              Text(context.l10n.analysisResult, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               const SizedBox(height: 10),
-              _row('Объект', r['detected_object']),
-              _row('Возможная проблема', r['possible_problem']),
-              _row('Категория', r['recommended_category']),
+              _row(context.l10n.detectedObject, r['detected_object']),
+              _row(context.l10n.possibleProblem, r['possible_problem']),
+              _row(context.l10n.category, r['recommended_category']),
               if ((r['recommended_category_slug'] ?? '').toString().isNotEmpty)
                 Align(
                   alignment: Alignment.centerLeft,
@@ -88,24 +89,24 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
                       '/category/${r['recommended_category_slug']}?name=${Uri.encodeComponent(r['recommended_category']?.toString() ?? '')}',
                     ),
                     icon: const Icon(Icons.search_rounded),
-                    label: const Text('Найти услугу этой категории'),
+                    label: Text(context.l10n.findServiceInCategory),
                   ),
                 ),
-              _row('Срочность', r['urgency']),
-              _row('Уверенность', '${((r['confidence'] ?? 0) * 100).round()}%'),
+              _row(context.l10n.urgency, r['urgency']),
+              _row(context.l10n.confidence, '${((r['confidence'] ?? 0) * 100).round()}%'),
               if ((r['possible_causes'] as List?)?.isNotEmpty == true) ...[
-                const SizedBox(height: 8), const Text('Возможные причины:', style: TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 8), Text(context.l10n.possibleCauses, style: const TextStyle(fontWeight: FontWeight.w600)),
                 ...((r['possible_causes'] as List).map((e) => Text('• $e', style: const TextStyle(color: AppColors.muted)))),
               ],
               if ((r['safe_initial_actions'] as List?)?.isNotEmpty == true) ...[
-                const SizedBox(height: 8), const Text('Безопасные первые действия:', style: TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 8), Text(context.l10n.safeFirstActions, style: const TextStyle(fontWeight: FontWeight.w600)),
                 ...((r['safe_initial_actions'] as List).map((e) => Text('• $e', style: const TextStyle(color: AppColors.muted)))),
               ],
               if ((r['disclaimer'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(r['disclaimer'].toString(), style: const TextStyle(fontSize: 12, color: AppColors.muted))),
             ]))),
             const SizedBox(height: 12),
             if (_providers.isNotEmpty) ...[
-              const Text('Подходящие специалисты', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              Text(context.l10n.matchingPros, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               ..._providers.map((p) {
                 final m = (p as Map).cast<String, dynamic>();

@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../auth/data/auth_controller.dart';
 import '../../orders/data/orders_repository.dart';
+import '../../../l10n/l10n.dart';
 
 class ProviderDashboardScreen extends ConsumerWidget {
   const ProviderDashboardScreen({super.key});
@@ -15,14 +16,14 @@ class ProviderDashboardScreen extends ConsumerWidget {
     final user = ref.watch(authControllerProvider).user;
     final allAsync = ref.watch(myOrdersProvider('provider:all'));
     final pendingAsync = ref.watch(myOrdersProvider('provider:pending'));
-    final name = (user?.firstName.trim().isNotEmpty == true) ? user!.firstName.trim() : 'специалист';
+    final name = (user?.firstName.trim().isNotEmpty == true) ? user!.firstName.trim() : context.l10n.helloFallback;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Кабинет'),
+        title: Text(context.l10n.navWorkspace),
         actions: [
           IconButton(
-            tooltip: 'Уведомления',
+            tooltip: context.l10n.notifications,
             onPressed: () => context.push('/notifications'),
             icon: const Icon(Icons.notifications_none_rounded),
           ),
@@ -37,9 +38,9 @@ class ProviderDashboardScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           children: [
-            Text('Здравствуйте, $name', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+            Text(context.l10n.helloName(name), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
             const SizedBox(height: 6),
-            const Text('Здесь — только то, что важно прямо сейчас.', style: TextStyle(color: AppColors.muted, fontSize: 14)),
+            Text(context.l10n.dashboardSubtitle, style: const TextStyle(color: AppColors.muted, fontSize: 14)),
             const SizedBox(height: 20),
 
             _StatusCard(
@@ -57,11 +58,11 @@ class ProviderDashboardScreen extends ConsumerWidget {
                 final completed = orders.where((o) => o.status == 'completed').length;
                 return Row(
                   children: [
-                    Expanded(child: _MetricTile(label: 'Новые', value: '$pending', emphasis: pending > 0)),
+                    Expanded(child: _MetricTile(label: context.l10n.dashboardNew, value: '$pending', emphasis: pending > 0)),
                     const SizedBox(width: 10),
-                    Expanded(child: _MetricTile(label: 'Активные', value: '$active')),
+                    Expanded(child: _MetricTile(label: context.l10n.dashboardActive, value: '$active')),
                     const SizedBox(width: 10),
-                    Expanded(child: _MetricTile(label: 'Завершено', value: '$completed')),
+                    Expanded(child: _MetricTile(label: context.l10n.dashboardCompleted, value: '$completed')),
                   ],
                 );
               },
@@ -73,8 +74,8 @@ class ProviderDashboardScreen extends ConsumerWidget {
 
             Row(
               children: [
-                const Expanded(child: Text('Новые заявки', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
-                TextButton(onPressed: () => context.push('/orders'), child: const Text('Все заказы')),
+                Expanded(child: Text(context.l10n.dashboardNewRequests, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+                TextButton(onPressed: () => context.push('/orders'), child: Text(context.l10n.allOrders)),
               ],
             ),
             const SizedBox(height: 4),
@@ -87,7 +88,7 @@ class ProviderDashboardScreen extends ConsumerWidget {
                   return Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
-                    child: const Text('Новых заявок пока нет. Когда клиент оформит заказ, он появится здесь.', style: TextStyle(color: AppColors.muted, height: 1.45)),
+                    child: Text(context.l10n.dashboardNoRequests, style: const TextStyle(color: AppColors.muted, height: 1.45)),
                   );
                 }
                 return Column(
@@ -125,16 +126,16 @@ class ProviderDashboardScreen extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Отклонить заявку?'),
-        content: const Text('Клиент увидит, что заказ отменён.'),
+        title: Text(context.l10n.declineRequestConfirm),
+        content: Text(context.l10n.declineRequestHint),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Назад')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Отклонить')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.back)),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.l10n.decline)),
         ],
       ),
     );
     if (ok == true && context.mounted) {
-      await _updateStatus(context, ref, orderId, 'cancelled', note: 'Отклонено специалистом');
+      await _updateStatus(context, ref, orderId, 'cancelled', note: context.l10n.declinedByProvider);
     }
   }
 }
@@ -156,13 +157,13 @@ class _StatusCard extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(isAvailable ? 'Вы принимаете заказы' : 'Приём заказов выключен', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+              Text(isAvailable ? context.l10n.dashboardAccepting : context.l10n.dashboardNotAccepting, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
               const SizedBox(height: 2),
-              Text(isAvailable ? 'Клиенты могут отправлять вам заявки.' : 'Включите доступность в профиле, когда будете готовы.', style: const TextStyle(color: AppColors.muted, fontSize: 13, height: 1.35)),
+              Text(isAvailable ? context.l10n.dashboardAcceptingHint : context.l10n.dashboardNotAcceptingHint, style: const TextStyle(color: AppColors.muted, fontSize: 13, height: 1.35)),
             ]),
           ),
           const SizedBox(width: 8),
-          TextButton(onPressed: onManage, child: const Text('Настроить')),
+          TextButton(onPressed: onManage, child: Text(context.l10n.configure)),
         ],
       ),
     );
@@ -207,7 +208,7 @@ class _RequestCard extends StatelessWidget {
           onTap: onOpen,
           child: Row(
             children: [
-              Expanded(child: Text(order.serviceName.isNotEmpty ? order.serviceName : 'Заказ #${order.id}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+              Expanded(child: Text(order.serviceName.isNotEmpty ? order.serviceName : context.l10n.orderNumber(order.id), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
               Text(formatPrice(order.price), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
               const SizedBox(width: 4),
               const Icon(Icons.chevron_right_rounded, color: AppColors.muted, size: 20),
@@ -227,9 +228,9 @@ class _RequestCard extends StatelessWidget {
         const SizedBox(height: 12),
         Row(
           children: [
-            Expanded(child: ElevatedButton(onPressed: onAccept, child: const Text('Принять'))),
+            Expanded(child: ElevatedButton(onPressed: onAccept, child: Text(context.l10n.accept))),
             const SizedBox(width: 10),
-            Expanded(child: OutlinedButton(onPressed: onDecline, child: const Text('Отклонить'))),
+            Expanded(child: OutlinedButton(onPressed: onDecline, child: Text(context.l10n.decline))),
           ],
         ),
       ]),
@@ -252,11 +253,11 @@ class _ProfileHint extends StatelessWidget {
           children: [
             const Icon(Icons.person_outline_rounded, color: AppColors.primary),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Профиль и услуги', style: TextStyle(fontWeight: FontWeight.w600)),
-                SizedBox(height: 2),
-                Text('Обновите описание, цены и доступность.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text(context.l10n.profileAndServices, style: const TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(context.l10n.profileAndServicesHint, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
@@ -277,7 +278,7 @@ class _InlineError extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(children: [
         Expanded(child: Text(message, style: const TextStyle(color: AppColors.muted))),
-        TextButton(onPressed: onRetry, child: const Text('Повторить')),
+        TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
       ]),
     );
   }

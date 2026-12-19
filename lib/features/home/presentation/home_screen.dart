@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
@@ -9,6 +9,9 @@ import '../../catalog/data/catalog_repository.dart';
 import '../../location/data/location_controller.dart';
 import '../../providers/data/providers_repository.dart';
 import '../../auth/data/auth_models.dart';
+import 'app_shell.dart';
+import '../../auth/data/auth_controller.dart';
+import '../../../l10n/l10n.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -36,9 +39,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ...selectedLocation.toProviderParams(),
     };
     final providersAsync = ref.watch(providersListProvider(ProviderQuery(providerParams)));
-    final location = selectedLocation.address.trim().isNotEmpty
-        ? selectedLocation.address.trim()
-        : selectedLocation.label;
+    final l10n = context.l10n;
+    final lang = Localizations.localeOf(context).languageCode;
+    final location = selectedLocation.label(l10n);
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -69,11 +72,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const Expanded(
                     child: Text('Qolqanat', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: AppColors.primary)),
                   ),
-                  IconButton(
-                    onPressed: () => context.push('/notifications'),
-                    icon: const Icon(Icons.notifications_none_rounded),
-                    style: IconButton.styleFrom(backgroundColor: AppColors.surfaceMuted, foregroundColor: AppColors.text),
-                  ),
+                  if (ref.watch(authControllerProvider.select((s) => s.isAuthenticated)))
+                    IconButton(
+                      onPressed: () => context.push('/notifications'),
+                      tooltip: l10n.notifications,
+                      icon: const Icon(Icons.notifications_none_rounded),
+                      style: IconButton.styleFrom(backgroundColor: AppColors.surfaceMuted, foregroundColor: AppColors.text),
+                    )
+                  else
+                    TextButton(
+                      onPressed: () => context.push('/login'),
+                      child: Text(l10n.signIn),
+                    ),
                 ],
               ),
               const SizedBox(height: 14),
@@ -88,15 +98,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: Text(location, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppColors.muted, fontWeight: FontWeight.w500)),
                     ),
                     const SizedBox(width: 4),
-                    Text('${selectedLocation.radiusKm.toInt()} км', style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600)),
+                    if (selectedLocation.hasCoordinates)
+                      Text(l10n.radiusKm(selectedLocation.radiusKm.toInt()), style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600)),
                     const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.muted),
                   ],
                 ),
               ),
               const SizedBox(height: 18),
-              const Text('Домашние услуги\nв одном месте', style: TextStyle(fontSize: 32, height: 1.15, fontWeight: FontWeight.w800, letterSpacing: -1.0, color: AppColors.text)),
+              Text(l10n.homeHeadline, style: const TextStyle(fontSize: 32, height: 1.15, fontWeight: FontWeight.w800, letterSpacing: -1.0, color: AppColors.text)),
               const SizedBox(height: 8),
-              const Text('Найдите проверенного специалиста рядом с вами.', style: TextStyle(fontSize: 15, color: AppColors.muted, height: 1.4)),
+              Text(l10n.homeSubheadline, style: const TextStyle(fontSize: 15, color: AppColors.muted, height: 1.4)),
               const SizedBox(height: 20),
               TextField(
                 controller: _search,
@@ -104,7 +115,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
                 onSubmitted: (v) => setState(() => _query = v.trim().toLowerCase()),
                 decoration: InputDecoration(
-                  hintText: 'Найти услугу или специалиста',
+                  hintText: l10n.homeSearchHint,
                   prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primary),
                   suffixIcon: _query.isEmpty
                       ? null
@@ -119,15 +130,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
 
               const SizedBox(height: 28),
-              _SectionHeader(title: 'Категории', action: 'Все', onAction: () => context.go('/catalog')),
+              _SectionHeader(title: l10n.categories, action: l10n.seeAll, onAction: () => context.push('/categories')),
               const SizedBox(height: 14),
               categoriesAsync.when(
                 loading: () => const _LoadingBlock(height: 180),
                 error: (e, _) => _InlineRetry(message: friendlyApiError(e), onRetry: () => ref.invalidate(categoriesProvider)),
                 data: (all) {
                   final roots = all.where((c) => c.parentId == null).toList();
-                  final filtered = _query.isEmpty ? roots : roots.where((c) => c.name.toLowerCase().contains(_query)).toList();
-                  if (filtered.isEmpty) return const Text('Категории не найдены.', style: TextStyle(color: AppColors.muted));
+                  final filtered = _query.isEmpty ? roots : roots.where((c) => c.localizedName(lang).toLowerCase().contains(_query) || c.name.toLowerCase().contains(_query)).toList();
+                  if (filtered.isEmpty) return Text(l10n.categoriesNotFound, style: const TextStyle(color: AppColors.muted));
                   final shown = filtered.take(9).toList();
                   return GridView.builder(
                     shrinkWrap: true,
@@ -137,7 +148,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     itemBuilder: (context, i) {
                       final c = shown[i];
                       return InkWell(
-                        onTap: () => context.push('/category/${c.slug}', extra: c.name),
+                        onTap: () => context.push('/category/${c.slug}', extra: c.localizedName(lang)),
                         borderRadius: BorderRadius.circular(14),
                         child: Column(children: [
                           Expanded(
@@ -149,7 +160,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          Text(c.name, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, height: 1.25, color: AppColors.text)),
+                          Text(c.localizedName(lang), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, height: 1.25, color: AppColors.text)),
                         ]),
                       );
                     },
@@ -158,16 +169,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
 
               const SizedBox(height: 28),
-              _PromoBanner(onTap: () => context.go('/catalog')),
+              _PromoBanner(onTap: () => context.push('/categories')),
               const SizedBox(height: 28),
-              _SectionHeader(title: 'Популярные услуги', action: 'Смотреть все', onAction: () => context.go('/catalog')),
+              _SectionHeader(title: l10n.popularServices, action: l10n.seeAll, onAction: () => context.push('/categories')),
               const SizedBox(height: 14),
               servicesAsync.when(
                 loading: () => const _LoadingBlock(height: 210),
                 error: (e, _) => _InlineRetry(message: friendlyApiError(e), onRetry: () => ref.invalidate(servicesProvider(null))),
                 data: (all) {
-                  final items = (_query.isEmpty ? all : all.where((s) => s.name.toLowerCase().contains(_query) || s.categoryName.toLowerCase().contains(_query)).toList()).take(10).toList();
-                  if (items.isEmpty) return const Text('Услуги не найдены.', style: TextStyle(color: AppColors.muted));
+                  final items = (_query.isEmpty ? all : all.where((s) => s.localizedName(lang).toLowerCase().contains(_query) || s.name.toLowerCase().contains(_query) || s.categoryName.toLowerCase().contains(_query)).toList()).take(10).toList();
+                  if (items.isEmpty) return Text(l10n.servicesNotFound, style: const TextStyle(color: AppColors.muted));
                   return SizedBox(
                     height: 240,
                     child: ListView.separated(
@@ -189,9 +200,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 child: ServiceArtwork(assetPath: s.imageAsset, width: 170, height: 140, fit: BoxFit.cover, borderRadius: 16),
                               ),
                               const SizedBox(height: 10),
-                              Text(s.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.3)),
+                              Text(s.localizedName(lang), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.3)),
                               const SizedBox(height: 4),
-                              Text(s.pricingType == 'fixed' && s.basePrice > 0 ? 'от ${formatPrice(s.basePrice)}' : 'Цена по запросу', style: const TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w700)),
+                              Text(s.pricingType == 'fixed' && s.basePrice > 0 ? l10n.priceFrom(formatPrice(s.basePrice)) : l10n.priceOnRequest, style: const TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w700)),
                             ]),
                           ),
                         );
@@ -202,7 +213,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
 
               const SizedBox(height: 28),
-              _SectionHeader(title: 'Специалисты рядом', action: 'Все', onAction: () => context.go('/catalog')),
+              _SectionHeader(
+                title: selectedLocation.hasCoordinates ? l10n.prosNearby : l10n.prosInCity,
+                action: l10n.seeAll,
+                onAction: () => ref.read(shellTabProvider.notifier).state = ShellTab.search,
+              ),
               const SizedBox(height: 14),
               providersAsync.when(
                 loading: () => const _LoadingBlock(height: 120),
@@ -214,11 +229,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(color: AppColors.surfaceMuted, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Text('Специалисты не найдены рядом.', style: TextStyle(fontWeight: FontWeight.w600)),
+                        Text(l10n.prosEmptyTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
                         const SizedBox(height: 6),
-                        const Text('Попробуйте увеличить радиус или изменить адрес.', style: TextStyle(color: AppColors.muted, height: 1.4)),
+                        Text(selectedLocation.hasCoordinates ? l10n.prosEmptyNearbyHint : l10n.prosEmptyCityHint, style: const TextStyle(color: AppColors.muted, height: 1.4)),
                         const SizedBox(height: 8),
-                        TextButton(onPressed: () => context.push('/address-select'), child: const Text('Изменить адрес или радиус')),
+                        TextButton(onPressed: () => context.push('/address-select'), child: Text(l10n.changeLocation)),
                       ]),
                     );
                   }
@@ -256,28 +271,33 @@ class _PromoBanner extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
-        height: 170,
+        // Grows with the text: Kazakh and English lines run longer than
+        // Russian, and large system fonts must not clip the button.
+        constraints: const BoxConstraints(minHeight: 170),
         decoration: BoxDecoration(color: AppColors.softGreen, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
         clipBehavior: Clip.antiAlias,
-        child: Row(children: [
-          Expanded(
-            flex: 6,
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)), child: const Text('Для дома', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary))),
+        child: LayoutBuilder(builder: (context, constraints) {
+          final imageWidth = constraints.maxWidth * 5 / 11;
+          return Stack(children: [
+            Positioned(
+              top: 0,
+              bottom: 0,
+              right: 0,
+              width: imageWidth,
+              child: Image.asset('assets/images/services/banners/home_renovation.jpg', fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: AppColors.softGreen, child: const Icon(Icons.home_work_outlined, size: 56, color: AppColors.secondary))),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, 20, imageWidth + 16, 20),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)), child: Text(context.l10n.promoBadge, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary))),
                 const SizedBox(height: 12),
-                const Text('Чистота и комфорт\nбез лишних забот', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, height: 1.2, color: AppColors.text, letterSpacing: -0.3)),
+                Text(context.l10n.promoTitle, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, height: 1.2, color: AppColors.text, letterSpacing: -0.3)),
                 const SizedBox(height: 12),
-                Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(10)), child: const Text('Найти услугу', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13))),
+                Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(10)), child: Text(context.l10n.findService, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13))),
               ]),
             ),
-          ),
-          Expanded(
-            flex: 5,
-            child: Image.asset('assets/images/services/banners/home_renovation.jpg', fit: BoxFit.cover, height: double.infinity, errorBuilder: (_, __, ___) => Container(color: AppColors.softGreen, child: const Icon(Icons.home_work_outlined, size: 56, color: AppColors.secondary))),
-          ),
-        ]),
+          ]);
+        }),
       ),
     );
   }
@@ -313,17 +333,17 @@ class _ProviderRow extends StatelessWidget {
                   if (p.isVerified) ...[const SizedBox(width: 4), const Icon(Icons.verified_rounded, size: 16, color: AppColors.primary)],
                 ]),
                 const SizedBox(height: 3),
-                Text(p.services.isNotEmpty ? p.services.first.categoryName : (p.city.isNotEmpty ? p.city : 'Специалист'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                Text(p.services.isNotEmpty ? p.services.first.categoryName : (p.city.isNotEmpty ? p.city : context.l10n.roleProvider), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
                 const SizedBox(height: 6),
                 Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.star_rounded, size: 15, color: Color(0xFFE3A008)), const SizedBox(width: 3), Text(p.ratingAvg.toStringAsFixed(1), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)), Text(' (${p.reviewsCount})', style: const TextStyle(fontSize: 12, color: AppColors.muted))]),
-                  if (p.experienceYears > 0) Text('${p.experienceYears} лет опыта', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                  if (p.distanceKm != null) Text('${p.distanceKm!.toStringAsFixed(p.distanceKm! < 10 ? 1 : 0)} км от вас', style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600)),
+                  if (p.experienceYears > 0) Text(context.l10n.yearsExperience(p.experienceYears), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  if (p.distanceKm != null) Text(context.l10n.kmFromYou(p.distanceKm!.toStringAsFixed(p.distanceKm! < 10 ? 1 : 0)), style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600)),
                 ]),
               ]),
             ),
             const SizedBox(width: 8),
-            Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: AppColors.softGreen, borderRadius: BorderRadius.circular(10)), child: const Text('Открыть', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12))),
+            Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: AppColors.softGreen, borderRadius: BorderRadius.circular(10)), child: Text(context.l10n.open, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12))),
           ]),
         ),
       ),
@@ -346,7 +366,7 @@ class _InlineRetry extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(children: [Expanded(child: Text(message, style: const TextStyle(color: AppColors.muted))), TextButton(onPressed: onRetry, child: const Text('Повторить'))]),
+      child: Row(children: [Expanded(child: Text(message, style: const TextStyle(color: AppColors.muted))), TextButton(onPressed: onRetry, child: Text(context.l10n.retry))]),
     );
   }
 }

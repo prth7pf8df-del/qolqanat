@@ -7,6 +7,8 @@ import '../../../core/widgets/common_widgets.dart';
 import '../../../core/widgets/service_artwork.dart';
 import '../data/catalog_repository.dart';
 import '../../providers/data/providers_repository.dart';
+import '../../location/data/location_controller.dart';
+import '../../../l10n/l10n.dart';
 
 class CategoryServicesScreen extends ConsumerWidget {
   final String slug;
@@ -22,7 +24,12 @@ class CategoryServicesScreen extends ConsumerWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final servicesAsync = ref.watch(servicesProvider(slug));
     final categoriesAsync = ref.watch(categoriesProvider);
-    final providerQuery = ProviderQuery({'category': slug});
+    final l10n = context.l10n;
+    final location = ref.watch(locationControllerProvider);
+    final providerQuery = ProviderQuery({
+      'category': slug,
+      ...location.toProviderParams(),
+    });
     final providersAsync = ref.watch(providersListProvider(providerQuery));
     final currentCategory = categoriesAsync.valueOrNull
         ?.where((category) => category.slug == slug)
@@ -64,7 +71,7 @@ class CategoryServicesScreen extends ConsumerWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SectionTitle(title: '????????????'),
+                  SectionTitle(title: l10n.subcategories),
                   const SizedBox(height: 9),
                   SizedBox(
                     height: 120,
@@ -91,17 +98,17 @@ class CategoryServicesScreen extends ConsumerWidget {
             loading: () => const SizedBox.shrink(),
             error: (error, _) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Text('?? ??????? ????????? ????????????: ${friendlyApiError(error)}', style: const TextStyle(color: AppColors.muted)),
+              child: Text(l10n.subcategoriesError(friendlyApiError(error)), style: const TextStyle(color: AppColors.muted)),
             ),
           ),
-          const SectionTitle(title: '??????'),
+          SectionTitle(title: l10n.services),
           const SizedBox(height: 8),
           servicesAsync.when(
             data: (services) => services.isEmpty
-                ? const EmptyView(
+                ? EmptyView(
                     icon: Icons.home_repair_service_outlined,
-                    title: '????? ???? ???',
-                    subtitle: '? ???? ????????? ???? ??? ????????? ?????.',
+                    title: l10n.servicesEmptyTitle,
+                    subtitle: l10n.servicesEmptyCategory,
                   )
                 : Column(
                     children: services
@@ -114,8 +121,8 @@ class CategoryServicesScreen extends ConsumerWidget {
                                   ? s.categoryName
                                   : s.localizedDescription(locale),
                               price: s.pricingType == 'fixed' && s.basePrice > 0
-                                  ? '?? ${formatPrice(s.basePrice)}'
-                                  : '???? ?? ???????',
+                                  ? l10n.priceFrom(formatPrice(s.basePrice))
+                                  : l10n.priceOnRequest,
                               imageAsset: s.imageAsset.isNotEmpty
                                   ? s.imageAsset
                                   : (serviceArtwork(name: s.name, slug: s.slug) ?? s.iconAsset),
@@ -139,15 +146,14 @@ class CategoryServicesScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const SectionTitle(title: '??????????? ? ???? ?????????'),
+          SectionTitle(title: l10n.prosInCategory),
           const SizedBox(height: 8),
           providersAsync.when(
             data: (providers) => providers.isEmpty
-                ? const EmptyView(
+                ? EmptyView(
                     icon: Icons.person_search_outlined,
-                    title: '???????????? ???? ???',
-                    subtitle:
-                        '????? ?????????????? ??????????? ??????? ??? ??????, ??? ???????? ?????.',
+                    title: l10n.prosEmptyTitle,
+                    subtitle: l10n.prosEmptyCategory,
                   )
                 : Column(
                     children: providers
@@ -157,14 +163,14 @@ class CategoryServicesScreen extends ConsumerWidget {
                             child: SpecialistCard(
                               name: p.displayName,
                               specialty: p.description.isEmpty
-                                  ? '?????????? ?? ????'
+                                  ? l10n.homeServicesPro
                                   : p.description,
                               rating: p.reviewsCount > 0
                                   ? p.ratingAvg.toStringAsFixed(1)
-                                  : '??? ???????',
+                                  : l10n.noReviews,
                               location: p.city.isNotEmpty
                                   ? p.city
-                                  : '?????????',
+                                  : location.city.localizedName(l10n),
                               imageUrl: p.avatar,
                               onTap: () => context.push('/provider/${p.id}'),
                             ),

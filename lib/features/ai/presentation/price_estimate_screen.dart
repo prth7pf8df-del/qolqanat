@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../location/data/location_controller.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../data/ai_repository.dart';
+import '../../../l10n/l10n.dart';
 
 class PriceEstimateScreen extends ConsumerStatefulWidget {
   const PriceEstimateScreen({super.key});
@@ -34,7 +36,7 @@ class _PriceEstimateScreenState extends ConsumerState<PriceEstimateScreen> {
         if (_area.text.trim().isNotEmpty) 'area_sqm': double.tryParse(_area.text.trim()),
         if (_qty.text.trim().isNotEmpty) 'quantity': double.tryParse(_qty.text.trim()),
         if (_hours.text.trim().isNotEmpty) 'estimated_hours': double.tryParse(_hours.text.trim()),
-        'region': 'Кызылорда',
+        'region': ref.read(locationControllerProvider).city.apiName,
       });
       setState(() => _result = res);
     } catch (e) {
@@ -49,30 +51,30 @@ class _PriceEstimateScreenState extends ConsumerState<PriceEstimateScreen> {
     final cats = ref.watch(categoriesProvider);
     final services = ref.watch(servicesProvider(null));
     return Scaffold(
-      appBar: AppBar(title: const Text('Оценка стоимости')),
+      appBar: AppBar(title: Text(context.l10n.priceEstimate)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('Умная оценка цены', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+          Text(context.l10n.smartPriceEstimate, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
           const SizedBox(height: 6),
-          const Text('Предварительная оценка на основе данных маркетплейса и параметров задачи. Не является публичной офертой.', style: TextStyle(color: AppColors.muted)),
+          Text(context.l10n.priceEstimateIntro, style: const TextStyle(color: AppColors.muted)),
           const SizedBox(height: 16),
           cats.when(
             data: (list) => DropdownButtonFormField<int>(
               initialValue: _categoryId,
-              decoration: const InputDecoration(labelText: 'Категория'),
+              decoration: InputDecoration(labelText: context.l10n.category),
               items: list.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
               onChanged: (v) => setState(() { _categoryId = v; _serviceId = null; }),
             ),
             loading: () => const LinearProgressIndicator(),
-            error: (e, _) => Text('Ошибка загрузки категорий: $e'),
+            error: (e, _) => Text(context.l10n.categoriesLoadError(friendlyApiError(e))),
           ),
           const SizedBox(height: 12),
           services.when(
             data: (list) {
               return DropdownButtonFormField<int>(
                 initialValue: _serviceId,
-                decoration: const InputDecoration(labelText: 'Услуга (необязательно)'),
+                decoration: InputDecoration(labelText: context.l10n.serviceOptional),
                 items: list.map((s) => DropdownMenuItem(value: s.id, child: Text('${s.categoryName}: ${s.name}'))).toList(),
                 onChanged: (v) => setState(() => _serviceId = v),
               );
@@ -81,17 +83,17 @@ class _PriceEstimateScreenState extends ConsumerState<PriceEstimateScreen> {
             error: (_, _) => const SizedBox.shrink(),
           ),
           const SizedBox(height: 12),
-          TextField(controller: _desc, maxLines: 3, decoration: const InputDecoration(labelText: 'Описание задачи')),
+          TextField(controller: _desc, maxLines: 3, decoration: InputDecoration(labelText: context.l10n.taskDescription)),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: TextField(controller: _area, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Площадь (м²)'))),
+            Expanded(child: TextField(controller: _area, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: context.l10n.areaSqm))),
             const SizedBox(width: 10),
-            Expanded(child: TextField(controller: _qty, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Кол-во'))),
+            Expanded(child: TextField(controller: _qty, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: context.l10n.quantity))),
           ]),
           const SizedBox(height: 12),
-          TextField(controller: _hours, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Оценка часов (необязательно)')),
+          TextField(controller: _hours, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: context.l10n.hoursOptional)),
           const SizedBox(height: 16),
-          ElevatedButton(onPressed: _loading ? null : _submit, child: _loading ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Рассчитать')),
+          ElevatedButton(onPressed: _loading ? null : _submit, child: _loading ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Text(context.l10n.calculate)),
           const SizedBox(height: 20),
           if (_result != null) _EstimateResult(result: _result!),
         ],
@@ -107,22 +109,22 @@ class _EstimateResult extends StatelessWidget {
   Widget build(BuildContext context) {
     final factors = (result['factors'] as List? ?? []);
     return Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('Предварительная оценка', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+      Text(context.l10n.preliminaryEstimate, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
       const SizedBox(height: 8),
       Text('${_n(result['min_price'])} – ${_n(result['max_price'])} ₸', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.primary)),
       const SizedBox(height: 8),
-      _line('Работа', '${_n(result['labor_cost'])} ₸'),
-      _line('Материалы', '${_n(result['materials_cost'])} ₸'),
-      _line('Доп. расходы', '${_n(result['additional_costs'])} ₸'),
-      _line('Нужен осмотр', result['needs_inspection'] == true ? 'Да' : 'Нет'),
-      _line('Основано на заказах', '${result['based_on_orders_count'] ?? 0}'),
-      _line('Основано на предложениях', '${result['based_on_providers_count'] ?? 0}'),
+      _line(context.l10n.labor, '${_n(result['labor_cost'])} ₸'),
+      _line(context.l10n.materials, '${_n(result['materials_cost'])} ₸'),
+      _line(context.l10n.extraCosts, '${_n(result['additional_costs'])} ₸'),
+      _line(context.l10n.needsInspection, result['needs_inspection'] == true ? context.l10n.yes : context.l10n.no),
+      _line(context.l10n.basedOnOrders, '${result['based_on_orders_count'] ?? 0}'),
+      _line(context.l10n.basedOnOffers, '${result['based_on_providers_count'] ?? 0}'),
       const SizedBox(height: 10),
-      const Text('Факторы:', style: TextStyle(fontWeight: FontWeight.w600)),
+      Text(context.l10n.factors, style: const TextStyle(fontWeight: FontWeight.w600)),
       const SizedBox(height: 4),
       ...factors.map((f) => Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• $f', style: const TextStyle(color: AppColors.muted, height: 1.35)))),
       const SizedBox(height: 8),
-      const Text('Это предварительная оценка, не оферта и не финальная цена.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+      Text(context.l10n.estimateDisclaimer, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
     ])));
   }
   Widget _line(String k, String v) => Padding(padding: const EdgeInsets.only(bottom: 4), child: Row(children: [Expanded(child: Text(k, style: const TextStyle(color: AppColors.muted))), Text(v, style: const TextStyle(fontWeight: FontWeight.w600))]));

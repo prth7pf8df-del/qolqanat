@@ -22,6 +22,51 @@ import '../../features/ai/presentation/vision_screen.dart';
 import '../../features/ai/presentation/price_estimate_screen.dart';
 import '../../features/home/presentation/my_home_screen.dart';
 import '../../features/location/presentation/address_select_screen.dart';
+import '../../features/catalog/presentation/categories_screen.dart';
+import '../../features/onboarding/data/onboarding_controller.dart';
+import '../../features/onboarding/presentation/welcome_screen.dart';
+import '../../l10n/l10n.dart';
+
+/// Screens a guest can open without an account: discovery only. Everything
+/// else needs an identifiable customer and sends the guest to sign in,
+/// then back to where they were.
+const _publicPrefixes = [
+  '/home',
+  '/categories',
+  '/category/',
+  '/service/',
+  '/provider/',
+  '/address-select',
+];
+
+bool isPublicLocation(String location) =>
+    _publicPrefixes.any((p) => location == p || location.startsWith(p));
+
+/// Pure redirect rules, kept separate from GoRouter so they can be tested.
+String? resolveRedirect({
+  required bool initialized,
+  required bool loggedIn,
+  required bool onboarded,
+  required String location,
+  required String fullUri,
+  String? from,
+}) {
+  final goingAuth = location == '/login' || location == '/register';
+  final goingSplash = location == '/splash';
+  final goingWelcome = location == '/welcome';
+
+  if (!initialized) return goingSplash ? null : '/splash';
+  if (loggedIn) {
+    if (goingAuth || goingSplash || goingWelcome) {
+      return (from != null && from.startsWith('/')) ? from : '/home';
+    }
+    return null;
+  }
+  if (!onboarded && !goingWelcome && !goingAuth) return '/welcome';
+  if (onboarded && (goingSplash || goingWelcome)) return '/home';
+  if (goingAuth || goingWelcome || isPublicLocation(location)) return null;
+  return Uri(path: '/login', queryParameters: {'from': fullUri}).toString();
+}
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _RouterRefreshNotifier();
@@ -31,33 +76,45 @@ final routerProvider = Provider<GoRouter>((ref) {
       refresh.bump();
     }
   });
+  ref.listen<bool>(onboardingControllerProvider, (_, _) => refresh.bump());
   final router = GoRouter(
     refreshListenable: refresh,
     initialLocation: '/splash',
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
-      final initialized = auth.initialized;
-      final loggedIn = auth.isAuthenticated;
-      final loc = state.matchedLocation;
-      final goingAuth = loc == '/login' || loc == '/register';
-      final goingSplash = loc == '/splash';
-
-      if (!initialized) return '/splash';
-      if (!loggedIn && !goingAuth) return '/login';
-      if (loggedIn && (goingAuth || goingSplash)) return '/home';
-      return null;
+      return resolveRedirect(
+        initialized: auth.initialized,
+        loggedIn: auth.isAuthenticated,
+        onboarded: ref.read(onboardingControllerProvider),
+        location: state.matchedLocation,
+        fullUri: state.uri.toString(),
+        from: state.uri.queryParameters['from'],
+      );
     },
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
-      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-      GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+      GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
+      GoRoute(
+        path: '/login',
+        builder: (_, s) => LoginScreen(from: s.uri.queryParameters['from']),
+      ),
+      GoRoute(
+        path: '/register',
+        builder: (_, s) => RegisterScreen(
+          from: s.uri.queryParameters['from'],
+          initialRole: s.uri.queryParameters['role'],
+        ),
+      ),
+      GoRoute(path: '/categories', builder: (_, _) => const CategoriesScreen()),
       GoRoute(path: '/home', builder: (_, _) => const AppShell()),
       GoRoute(path: '/address-select', builder: (_, _) => const AddressSelectScreen()),
       GoRoute(
         path: '/category/:slug',
-        builder: (_, s) => CategoryServicesScreen(
+        builder: (context, s) => CategoryServicesScreen(
           slug: s.pathParameters['slug']!,
-          name: s.uri.queryParameters['name'] ?? 'Категория',
+          name:
+              s.uri.queryParameters['name'] ??
+              (s.extra is String ? s.extra as String : context.l10n.category),
         ),
       ),
       GoRoute(
@@ -88,9 +145,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/chat/:id',
-        builder: (_, s) => ChatScreen(
+        builder: (context, s) => ChatScreen(
           conversationId: int.parse(s.pathParameters['id']!),
-          title: s.uri.queryParameters['title'] ?? 'Чат',
+          title: s.uri.queryParameters['title'] ?? context.l10n.chat,
         ),
       ),
       GoRoute(

@@ -4,9 +4,14 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/network/api_client.dart';
 import '../data/auth_controller.dart';
+import '../../../l10n/l10n.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.from});
+
+  /// Where to return after signing in (a protected screen the guest tried
+  /// to open). Handled by the router redirect.
+  final String? from;
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
@@ -61,7 +66,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: 24),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton(
+                        onPressed: () => context.canPop()
+                            ? context.pop()
+                            : context.go('/home'),
+                        child: Text(context.l10n.continueAsGuest),
+                      ),
+                    ),
                     Row(
                       children: [
                         ClipRRect(
@@ -86,9 +99,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ],
                     ),
                     const SizedBox(height: 28),
-                    const Text(
-                      'Вход в аккаунт',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.loginTitle,
+                      style: const TextStyle(
                         fontSize: 30,
                         fontWeight: FontWeight.w800,
                         color: AppColors.text,
@@ -96,9 +109,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Войдите, чтобы найти специалиста или управлять заказами.',
-                      style: TextStyle(color: AppColors.muted, fontSize: 15, height: 1.4),
+                    Text(
+                      widget.from != null
+                          ? context.l10n.loginSubtitleForAction
+                          : context.l10n.loginSubtitle,
+                      style: const TextStyle(color: AppColors.muted, fontSize: 15, height: 1.4),
                     ),
                     const SizedBox(height: 28),
                     if (_error != null)
@@ -124,7 +139,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         prefixIcon: Icon(Icons.email_outlined),
                       ),
                       validator: (v) => (v == null || !v.contains('@'))
-                          ? 'Введите корректный email'
+                          ? context.l10n.validationEmail
                           : null,
                     ),
                     const SizedBox(height: 14),
@@ -132,7 +147,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       controller: _password,
                       obscureText: _obscure,
                       decoration: InputDecoration(
-                        labelText: 'Пароль',
+                        labelText: context.l10n.password,
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
                           icon: Icon(
@@ -144,7 +159,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                       validator: (v) => (v == null || v.length < 6)
-                          ? 'Пароль должен быть не короче 6 символов'
+                          ? context.l10n.validationPasswordMin6
                           : null,
                     ),
                     const SizedBox(height: 24),
@@ -159,27 +174,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text('Войти'),
+                          : Text(context.l10n.signIn),
                     ),
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
                       onPressed: loading ? null : _googleSignIn,
                       icon: const Icon(Icons.g_mobiledata_rounded, size: 24),
-                      label: Text(_googleLabel(Localizations.localeOf(context).languageCode)),
+                      label: Text(context.l10n.continueWithGoogle),
                     ),
                     const SizedBox(height: 20),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
-                          'Нет аккаунта? ',
-                          style: TextStyle(color: AppColors.muted),
+                        Text(
+                          context.l10n.noAccount,
+                          style: const TextStyle(color: AppColors.muted),
                         ),
                         GestureDetector(
-                          onTap: () => context.go('/register'),
-                          child: const Text(
-                            'Зарегистрироваться',
-                            style: TextStyle(
+                          onTap: () => context.pushReplacement(
+                            Uri(
+                              path: '/register',
+                              queryParameters: {'from': ?widget.from},
+                            ).toString(),
+                          ),
+                          child: Text(
+                            context.l10n.register,
+                            style: const TextStyle(
                               color: AppColors.primary,
                               fontWeight: FontWeight.w700,
                             ),
@@ -198,9 +218,3 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 }
-
-String _googleLabel(String languageCode) => switch (languageCode) {
-  'kk' => 'Google арқылы кіру',
-  'en' => 'Continue with Google',
-  _ => 'Войти через Google',
-};

@@ -78,34 +78,125 @@ void main() {
     expect(container.read(authControllerProvider).isAuthenticated, isFalse);
   });
 
-  test('saved access token restores profile and logout clears session', () async {
-    final storage = _MemoryTokenStorage()
-      ..access = 'saved-access'
-      ..refresh = 'saved-refresh';
+  test(
+    'saved access token restores profile and logout clears session',
+    () async {
+      final storage = _MemoryTokenStorage()
+        ..access = 'saved-access'
+        ..refresh = 'saved-refresh';
+      final adapter = _AuthAdapter();
+      final client = ApiClient(
+        storage,
+        client: Dio(BaseOptions(baseUrl: 'https://test.invalid/api'))
+          ..httpClientAdapter = adapter,
+      );
+      final container = ProviderContainer(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(storage),
+          apiClientProvider.overrideWithValue(client),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final auth = container.read(authControllerProvider.notifier);
+      await auth.init();
+      // The app opens before the network answers.
+      expect(container.read(authControllerProvider).initialized, isTrue);
+      await auth.sessionRestored;
+      expect(
+        container.read(authControllerProvider).user?.email,
+        'person@example.com',
+      );
+      expect(adapter.paths, ['/auth/me/']);
+      expect(storage.cachedUser, contains('person@example.com'));
+
+      await container.read(authControllerProvider.notifier).logout();
+      expect(container.read(authControllerProvider).isAuthenticated, isFalse);
+      expect(storage.access, isNull);
+      expect(storage.refresh, isNull);
+      expect(storage.cachedUser, isNull);
+    },
+  );
+
+  test('a guest with no saved session starts without any request', () async {
+    final storage = _MemoryTokenStorage();
     final adapter = _AuthAdapter();
-    final client = ApiClient(storage, client: Dio(BaseOptions(
-      baseUrl: 'https://test.invalid/api',
-    ))..httpClientAdapter = adapter);
-    final container = ProviderContainer(overrides: [
-      tokenStorageProvider.overrideWithValue(storage),
-      apiClientProvider.overrideWithValue(client),
-    ]);
+    final container = _container(storage, adapter);
     addTearDown(container.dispose);
 
     await container.read(authControllerProvider.notifier).init();
-    expect(container.read(authControllerProvider).user?.email, 'person@example.com');
-    expect(adapter.paths, ['/auth/me/']);
-
-    await container.read(authControllerProvider.notifier).logout();
-    expect(container.read(authControllerProvider).isAuthenticated, isFalse);
-    expect(storage.access, isNull);
-    expect(storage.refresh, isNull);
+    final state = container.read(authControllerProvider);
+    expect(state.initialized, isTrue);
+    expect(state.isAuthenticated, isFalse);
+    expect(adapter.paths, isEmpty);
   });
+
+  test(
+    'a cached profile opens the app instantly and survives being offline',
+    () async {
+      final storage = _MemoryTokenStorage()
+        ..access = 'saved-access'
+        ..refresh = 'saved-refresh'
+        ..cachedUser = jsonEncode({
+          'id': 9,
+          'email': 'cached@example.com',
+          'username': 'cached',
+          'active_role': 'provider',
+          'is_provider': true,
+        });
+      final adapter = _AuthAdapter(offline: true);
+      final container = _container(storage, adapter);
+      addTearDown(container.dispose);
+
+      final auth = container.read(authControllerProvider.notifier);
+      await auth.init();
+      expect(
+        container.read(authControllerProvider).user?.email,
+        'cached@example.com',
+      );
+      expect(
+        container.read(authControllerProvider).user?.activeRole,
+        'provider',
+      );
+
+      await auth.sessionRestored;
+      // No network: still signed in with the cached profile, tokens kept.
+      expect(
+        container.read(authControllerProvider).user?.email,
+        'cached@example.com',
+      );
+      expect(storage.access, 'saved-access');
+    },
+  );
+}
+
+ProviderContainer _container(
+  _MemoryTokenStorage storage,
+  _AuthAdapter adapter,
+) {
+  final client = ApiClient(
+    storage,
+    client: Dio(BaseOptions(baseUrl: 'https://test.invalid/api'))
+      ..httpClientAdapter = adapter,
+  );
+  return ProviderContainer(
+    overrides: [
+      tokenStorageProvider.overrideWithValue(storage),
+      apiClientProvider.overrideWithValue(client),
+    ],
+  );
 }
 
 class _MemoryTokenStorage extends TokenStorage {
   String? access;
   String? refresh;
+  String? cachedUser;
+
+  @override
+  Future<String?> getCachedUser() async => cachedUser;
+
+  @override
+  Future<void> saveCachedUser(String json) async => cachedUser = json;
 
   @override
   Future<void> saveTokens({
@@ -126,12 +217,14 @@ class _MemoryTokenStorage extends TokenStorage {
   Future<void> clear() async {
     access = null;
     refresh = null;
+    cachedUser = null;
   }
 }
 
 class _AuthAdapter implements HttpClientAdapter {
-  _AuthAdapter({this.loginStatus = 200});
+  _AuthAdapter({this.loginStatus = 200, this.offline = false});
   final int loginStatus;
+  final bool offline;
   final paths = <String>[];
 
   @override
@@ -141,6 +234,12 @@ class _AuthAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     paths.add(options.path);
+    if (offline) {
+      throw DioException.connectionError(
+        requestOptions: options,
+        reason: 'offline',
+      );
+    }
     final status = options.path == '/auth/login/' ? loginStatus : 200;
     final body = options.path == '/auth/me/'
         ? {

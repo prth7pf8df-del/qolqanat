@@ -3,6 +3,7 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/network/api_client.dart';
 import '../../auth/data/auth_controller.dart';
+import '../../../l10n/l10n.dart';
 
 class ConversationModel {
   final int id;
@@ -31,8 +32,8 @@ class ConversationModel {
       id: j['id'],
       orderId: j['order_id'] ?? j['order'] ?? 0,
       otherName: isCustomer
-          ? (providerName.isNotEmpty ? providerName : 'Специалист')
-          : (customerName.isNotEmpty ? customerName : 'Клиент'),
+          ? (providerName.isNotEmpty ? providerName : AppL10n.current.roleProvider)
+          : (customerName.isNotEmpty ? customerName : AppL10n.current.roleCustomer),
       lastMessage: last?['text']?.toString(),
       lastMessageAt: last?['created_at']?.toString(),
       unreadCount: j['unread_count'] ?? 0,
