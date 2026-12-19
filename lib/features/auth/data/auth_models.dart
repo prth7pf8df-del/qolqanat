@@ -9,6 +9,8 @@ class AppUser {
   final String activeRole; // customer/provider
   final bool isCustomer;
   final bool isProvider;
+  /// False for Google-only accounts, which confirm deletion without a password.
+  final bool hasPassword;
   final ProviderProfile? providerProfile;
   final CustomerProfile? customerProfile;
 
@@ -22,6 +24,7 @@ class AppUser {
     required this.activeRole,
     required this.isCustomer,
     required this.isProvider,
+    this.hasPassword = true,
     this.avatar,
     this.providerProfile,
     this.customerProfile,
@@ -43,6 +46,7 @@ class AppUser {
         activeRole: j['active_role'] ?? 'customer',
         isCustomer: j['is_customer'] ?? true,
         isProvider: j['is_provider'] ?? false,
+        hasPassword: j['has_password'] ?? true,
         providerProfile: j['provider_profile'] != null
             ? ProviderProfile.fromJson(j['provider_profile'] as Map<String, dynamic>)
             : null,

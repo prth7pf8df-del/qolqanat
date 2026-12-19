@@ -775,6 +775,48 @@ abstract class AppLocalizations {
   /// **'Удалить'**
   String get delete;
 
+  /// No description provided for @deleteAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить аккаунт'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профиль, адреса, история AI и уведомления будут удалены, профиль специалиста скрыт. Заказы и переписка останутся у второй стороны без вашего имени и телефона. Отменить это нельзя.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я понимаю, что аккаунт нельзя будет восстановить'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт удалён'**
+  String get deleteAccountDone;
+
+  /// No description provided for @deleteAccountPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите пароль для подтверждения'**
+  String get deleteAccountPassword;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить аккаунт навсегда?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountWrongPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный пароль'**
+  String get deleteAccountWrongPassword;
+
   /// No description provided for @deleteOfferConfirm.
   ///
   /// In ru, this message translates to:

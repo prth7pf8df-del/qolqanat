@@ -368,6 +368,29 @@ class AppLocalizationsKk extends AppLocalizations {
   String get delete => 'Жою';
 
   @override
+  String get deleteAccount => 'Аккаунтты жою';
+
+  @override
+  String get deleteAccountBody =>
+      'Профиль, мекенжайлар, AI тарихы мен хабарландырулар жойылады, маман профилі жасырылады. Тапсырыстар мен хат алмасу екінші тарапта сіздің атыңыз бен телефоныңызсыз қалады. Мұны қайтару мүмкін емес.';
+
+  @override
+  String get deleteAccountConfirm =>
+      'Аккаунтты қалпына келтіру мүмкін емесін түсінемін';
+
+  @override
+  String get deleteAccountDone => 'Аккаунт жойылды';
+
+  @override
+  String get deleteAccountPassword => 'Растау үшін құпиясөзді енгізіңіз';
+
+  @override
+  String get deleteAccountTitle => 'Аккаунтты біржола жою керек пе?';
+
+  @override
+  String get deleteAccountWrongPassword => 'Құпиясөз қате';
+
+  @override
   String get deleteOfferConfirm => 'Ұсынысты жоясыз ба?';
 
   @override

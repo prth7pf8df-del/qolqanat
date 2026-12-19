@@ -78,6 +78,12 @@ class ProviderProfileWriteSerializer(serializers.ModelSerializer):
 
 class UserSerializer(serializers.ModelSerializer):
     customer_profile = CustomerProfileSerializer(read_only=True)
+    # False for Google-only accounts: they confirm deletion without a password.
+    has_password = serializers.SerializerMethodField()
+
+    def get_has_password(self, obj):
+        return obj.has_usable_password()
+
     provider_profile = ProviderProfileSerializer(read_only=True)
     avatar = serializers.ImageField(required=False, allow_null=True)
 
@@ -85,9 +91,10 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             'id', 'email', 'username', 'first_name', 'last_name', 'phone', 'avatar',
-            'active_role', 'is_customer', 'is_provider', 'customer_profile', 'provider_profile'
+            'active_role', 'is_customer', 'is_provider', 'customer_profile', 'provider_profile',
+            'has_password',
         ]
-        read_only_fields = ['id', 'email', 'is_customer', 'is_provider']
+        read_only_fields = ['id', 'email', 'is_customer', 'is_provider', 'has_password']
 
 
 class RegisterSerializer(serializers.ModelSerializer):

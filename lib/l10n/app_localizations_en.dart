@@ -367,6 +367,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete => 'Delete';
 
   @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountBody =>
+      'Your profile, addresses, AI history and notifications are deleted and your pro profile is hidden. Orders and chats stay with the other side without your name or phone. This can\'t be undone.';
+
+  @override
+  String get deleteAccountConfirm =>
+      'I understand the account can\'t be restored';
+
+  @override
+  String get deleteAccountDone => 'Account deleted';
+
+  @override
+  String get deleteAccountPassword => 'Enter your password to confirm';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account for good?';
+
+  @override
+  String get deleteAccountWrongPassword => 'Wrong password';
+
+  @override
   String get deleteOfferConfirm => 'Delete this offer?';
 
   @override

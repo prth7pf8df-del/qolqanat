@@ -275,6 +275,17 @@ class AuthController extends StateNotifier<AuthState> {
     state = const AuthState(initialized: true);
   }
 
+  /// Deletes the account on the server, then clears the local session.
+  /// Throws the DioException from the server (400 = wrong password).
+  Future<void> deleteAccount({String? password}) async {
+    await _api.dio.delete(
+      '/auth/me/',
+      data: password != null ? {'password': password} : {'confirm': true},
+    );
+    await _storage.clear();
+    state = const AuthState(initialized: true);
+  }
+
   Future<void> refreshMe() async {
     try {
       final res = await _api.dio.get('/auth/me/');
