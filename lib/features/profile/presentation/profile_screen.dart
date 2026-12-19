@@ -205,6 +205,7 @@ class _GuestProfile extends StatelessWidget {
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.white,
+                          backgroundColor: Colors.transparent,
                           side: const BorderSide(color: Color(0x66FFFFFF)),
                         ),
                         onPressed: () => context.push('/register'),

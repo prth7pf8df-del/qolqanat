@@ -65,15 +65,25 @@ class CategoryTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: QType.label.copyWith(
-                          color: Colors.white,
-                          fontSize: 13.5,
-                          height: 1.2,
-                        ),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          // Long single words (Кондиционеры, Kazakh compounds)
+                          // shrink instead of breaking mid-word.
+                          var style = QType.label.copyWith(color: Colors.white, fontSize: 13.5, height: 1.2);
+                          final scale = MediaQuery.textScalerOf(context);
+                          for (final word in title.split(RegExp(r'\s+'))) {
+                            final tp = TextPainter(
+                              text: TextSpan(text: word, style: style),
+                              textDirection: TextDirection.ltr,
+                              textScaler: scale,
+                              maxLines: 1,
+                            )..layout();
+                            if (tp.width > constraints.maxWidth * 0.97) {
+                              style = style.copyWith(fontSize: (style.fontSize! * constraints.maxWidth * 0.94 / tp.width).clamp(9.0, 13.5));
+                            }
+                          }
+                          return Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: style);
+                        },
                       ),
                       if (subtitle != null)
                         Text(
@@ -112,14 +122,14 @@ class ServiceTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            QPhoto(source: servicePhoto(service), height: 124, width: double.infinity),
+            QPhoto(source: servicePhoto(service), height: 120, width: double.infinity),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    height: 38,
+                    height: MediaQuery.textScalerOf(context).scale(38),
                     child: Text(
                       service.localizedName(lang),
                       maxLines: 2,

@@ -218,7 +218,7 @@ class QSectionHeader extends StatelessWidget {
     this.subtitle,
     this.action,
     this.onAction,
-    this.padding = const EdgeInsets.symmetric(horizontal: QSpace.page),
+    this.padding = const EdgeInsets.fromLTRB(QSpace.page, 28, QSpace.page, 12),
   });
 
   final String title;
@@ -232,7 +232,7 @@ class QSectionHeader extends StatelessWidget {
     return Padding(
       padding: padding,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: Column(
@@ -623,7 +623,7 @@ class QNavBar extends StatelessWidget {
           children: [
             for (var i = 0; i < items.length; i++)
               Expanded(
-                flex: i == index ? 2 : 1,
+                flex: i == index ? 5 : 2,
                 child: Semantics(
                   selected: i == index,
                   button: true,
@@ -657,6 +657,7 @@ class QNavBar extends StatelessWidget {
                               Flexible(
                                 child: Text(
                                   items[i].label,
+                                  textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.1),
                                   maxLines: 1,
                                   overflow: TextOverflow.fade,
                                   softWrap: false,

@@ -142,7 +142,7 @@ class HomeScreen extends ConsumerWidget {
                       );
                     }
                     return SizedBox(
-                      height: 222,
+                      height: 172 + MediaQuery.textScalerOf(context).scale(60),
                       child: ListView.separated(
                         padding: const EdgeInsets.fromLTRB(QSpace.page, 0, QSpace.page, 8),
                         scrollDirection: Axis.horizontal,
@@ -447,25 +447,24 @@ class _ProBanner extends StatelessWidget {
     return QCard(
       onTap: onTap,
       padding: EdgeInsets.zero,
-      child: SizedBox(
-        height: 168,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 168),
         child: Stack(
-          fit: StackFit.expand,
           children: [
-            const QPhoto(source: Photos.proBanner),
-            const DecoratedBox(
+            const Positioned.fill(child: QPhoto(source: Photos.proBanner)),
+            const Positioned.fill(child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [Color(0xF0123D2B), Color(0x99123D2B), Color(0x00123D2B)],
                   stops: [0, 0.55, 1],
                 ),
               ),
-            ),
+            )),
             Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(l10n.proBannerTitle, style: QType.titleL.copyWith(color: Colors.white)),
                   const SizedBox(height: 6),
