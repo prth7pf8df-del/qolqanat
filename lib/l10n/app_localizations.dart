@@ -181,6 +181,12 @@ abstract class AppLocalizations {
   /// **'Добавить технику'**
   String get addEquipment;
 
+  /// No description provided for @addFirstService.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить первую услугу'**
+  String get addFirstService;
+
   /// No description provided for @addService.
   ///
   /// In ru, this message translates to:
@@ -552,6 +558,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Выбрать специалиста'**
   String get choosePro;
+
+  /// No description provided for @chooseService.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите услугу'**
+  String get chooseService;
 
   /// No description provided for @cityAlmaty.
   ///
@@ -942,6 +954,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Это предварительная оценка, не оферта и не финальная цена.'**
   String get estimateDisclaimer;
+
+  /// No description provided for @exactAddress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точный адрес'**
+  String get exactAddress;
 
   /// No description provided for @experienceYearsLabel.
   ///
@@ -1495,6 +1513,12 @@ abstract class AppLocalizations {
   /// **'Не указан'**
   String get notSpecifiedM;
 
+  /// No description provided for @nothingFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не нашлось'**
+  String get nothingFound;
+
   /// No description provided for @notifications.
   ///
   /// In ru, this message translates to:
@@ -1848,6 +1872,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Фото (необязательно)'**
   String get photosOptional;
+
+  /// No description provided for @pickOnMap.
+  ///
+  /// In ru, this message translates to:
+  /// **'Указать точку на карте'**
+  String get pickOnMap;
+
+  /// No description provided for @pickOnMapHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Двигайте карту, чтобы метка встала на ваш адрес.'**
+  String get pickOnMapHint;
+
+  /// No description provided for @pickThisPoint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать эту точку'**
+  String get pickThisPoint;
+
+  /// No description provided for @pointOnMapChange.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите, чтобы изменить'**
+  String get pointOnMapChange;
+
+  /// No description provided for @pointOnMapSet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точка на карте выбрана'**
+  String get pointOnMapSet;
+
+  /// No description provided for @pointOnMapWhy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без точки вас не будет видно на карте'**
+  String get pointOnMapWhy;
 
   /// No description provided for @popularServices.
   ///
@@ -2413,6 +2473,12 @@ abstract class AppLocalizations {
   /// **'Радиус поиска'**
   String get searchRadius;
 
+  /// No description provided for @searchServiceHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти услугу'**
+  String get searchServiceHint;
+
   /// No description provided for @searchTitle.
   ///
   /// In ru, this message translates to:
@@ -2467,6 +2533,12 @@ abstract class AppLocalizations {
   /// **'Опыт этой услуги (лет, необязательно)'**
   String get serviceExperienceOptional;
 
+  /// No description provided for @serviceHidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыта'**
+  String get serviceHidden;
+
   /// No description provided for @serviceNoDescription.
   ///
   /// In ru, this message translates to:
@@ -2484,6 +2556,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Цены указывают сами специалисты. Итоговую стоимость и способ оплаты вы согласуете со специалистом перед началом работы.'**
   String get servicePriceDisclaimer;
+
+  /// No description provided for @serviceShown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Видна клиентам'**
+  String get serviceShown;
 
   /// No description provided for @services.
   ///
@@ -2940,6 +3018,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Когда удобно'**
   String get whenConvenient;
+
+  /// No description provided for @workAddress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Где вы работаете'**
+  String get workAddress;
+
+  /// No description provided for @workAddressHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точный адрес и точка на карте: по ним клиенты видят вас на карте и расстояние до вас.'**
+  String get workAddressHint;
 
   /// No description provided for @writeMessage.
   ///

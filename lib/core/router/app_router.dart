@@ -19,6 +19,7 @@ import '../../features/providers/presentation/provider_profile_edit_screen.dart'
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/ai/presentation/assistant_screen.dart';
 import '../../features/ai/presentation/vision_screen.dart';
+import '../../features/location/presentation/pick_location_screen.dart';
 import '../../features/ai/presentation/price_estimate_screen.dart';
 import '../../features/home/presentation/my_home_screen.dart';
 import '../../features/location/presentation/address_select_screen.dart';
@@ -179,6 +180,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, s) => AssistantScreen(conversationId: int.tryParse(s.uri.queryParameters['id'] ?? '')),
       ),
       GoRoute(path: '/vision', builder: (_, _) => const VisionScreen()),
+      GoRoute(
+        path: '/pick-location',
+        builder: (_, s) => PickLocationScreen(
+          lat: double.tryParse(s.uri.queryParameters['lat'] ?? ''),
+          lng: double.tryParse(s.uri.queryParameters['lng'] ?? ''),
+        ),
+      ),
       GoRoute(
         path: '/price-estimate',
         builder: (_, _) => const PriceEstimateScreen(),

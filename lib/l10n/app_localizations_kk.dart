@@ -52,6 +52,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get addEquipment => 'Техника қосу';
 
   @override
+  String get addFirstService => 'Алғашқы қызметті қосу';
+
+  @override
   String get addService => 'Қызмет қосу';
 
   @override
@@ -250,6 +253,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get choosePro => 'Маман таңдау';
+
+  @override
+  String get chooseService => 'Қызметті таңдаңыз';
 
   @override
   String get cityAlmaty => 'Алматы';
@@ -464,6 +470,9 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get estimateDisclaimer =>
       'Бұл алдын ала бағалау, оферта да, соңғы баға да емес.';
+
+  @override
+  String get exactAddress => 'Нақты мекенжай';
 
   @override
   String get experienceYearsLabel => 'Тәжірибе (жыл)';
@@ -761,6 +770,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get notSpecifiedM => 'Көрсетілмеген';
 
   @override
+  String get nothingFound => 'Ештеңе табылмады';
+
+  @override
   String get notifications => 'Хабарландырулар';
 
   @override
@@ -948,6 +960,25 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get photosOptional => 'Фото (міндетті емес)';
+
+  @override
+  String get pickOnMap => 'Картадан нүктені көрсету';
+
+  @override
+  String get pickOnMapHint =>
+      'Белгі мекенжайыңызға тұратындай картаны жылжытыңыз.';
+
+  @override
+  String get pickThisPoint => 'Осы нүктені таңдау';
+
+  @override
+  String get pointOnMapChange => 'Өзгерту үшін басыңыз';
+
+  @override
+  String get pointOnMapSet => 'Картадағы нүкте таңдалды';
+
+  @override
+  String get pointOnMapWhy => 'Нүктесіз сіз картада көрінбейсіз';
 
   @override
   String get popularServices => 'Танымал қызметтер';
@@ -1268,6 +1299,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get searchRadius => 'Іздеу радиусы';
 
   @override
+  String get searchServiceHint => 'Қызметті іздеу';
+
+  @override
   String get searchTitle => 'Іздеу';
 
   @override
@@ -1298,6 +1332,9 @@ class AppLocalizationsKk extends AppLocalizations {
       'Осы қызмет бойынша тәжірибе (жыл, міндетті емес)';
 
   @override
+  String get serviceHidden => 'Жасырылған';
+
+  @override
   String get serviceNoDescription => 'Толығырақ маманнан сұраңыз.';
 
   @override
@@ -1306,6 +1343,9 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get servicePriceDisclaimer =>
       'Бағаларды мамандардың өздері көрсетеді. Соңғы құн мен төлем тәсілін жұмыс басталғанға дейін маманмен келісесіз.';
+
+  @override
+  String get serviceShown => 'Клиенттерге көрінеді';
 
   @override
   String get services => 'Қызметтер';
@@ -1551,6 +1591,13 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get whenConvenient => 'Қашан ыңғайлы';
+
+  @override
+  String get workAddress => 'Қай жерде жұмыс істейсіз';
+
+  @override
+  String get workAddressHint =>
+      'Нақты мекенжай мен картадағы нүкте: клиенттер сізді картадан және қашықтықты солар арқылы көреді.';
 
   @override
   String get writeMessage => 'Жазу';
