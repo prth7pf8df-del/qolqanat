@@ -167,6 +167,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get call => 'Позвонить';
 
   @override
+  String callConfirmTitle(String name) {
+    return 'Позвонить: $name?';
+  }
+
+  @override
   String get callFailed => 'Не удалось открыть звонок';
 
   @override
@@ -269,6 +274,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get conversationsEmpty => 'Сообщений пока нет';
+
+  @override
+  String get copyNumber => 'Скопировать номер';
 
   @override
   String get createAccount => 'Создать аккаунт';
@@ -920,6 +928,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get phone => 'Телефон';
 
   @override
+  String get phoneCopied => 'Номер скопирован';
+
+  @override
   String get photo => 'Фото';
 
   @override
@@ -963,6 +974,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get priceByAgreement => 'По договорённости';
+
+  @override
+  String get priceByPhoto => 'Узнать примерную цену по фото';
+
+  @override
+  String get priceByPhotoHint =>
+      'Сфотографируйте проблему: AI определит работу, а цену посчитаем по ценам мастеров';
 
   @override
   String get priceEstimate => 'Оценка стоимости';

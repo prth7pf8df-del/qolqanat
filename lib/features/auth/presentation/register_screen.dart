@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../ds/tokens.dart';
 import '../../../core/network/api_client.dart';
 import '../data/auth_controller.dart';
+import 'after_auth.dart';
 import '../../location/data/location_controller.dart';
 import '../../../l10n/l10n.dart';
 
@@ -47,6 +48,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _error = null);
+    final leave = authExit(context, ref, widget.from);
     try {
       final email = _email.text.trim();
       final username = email.contains('@') ? email.split('@').first : email;
@@ -69,6 +71,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             .read(authControllerProvider.notifier)
             .updateProfile(city: city.apiName);
       } catch (_) {}
+      leave();
     } catch (e) {
       if (mounted) setState(() => _error = friendlyApiError(e));
     }
@@ -76,8 +79,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   Future<void> _googleSignIn() async {
     setState(() => _error = null);
+    final leave = authExit(context, ref, widget.from);
     try {
       await ref.read(authControllerProvider.notifier).loginWithGoogle();
+      leave();
     } catch (error) {
       if (mounted) setState(() => _error = friendlyApiError(error));
     }

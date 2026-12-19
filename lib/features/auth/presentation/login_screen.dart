@@ -6,6 +6,7 @@ import '../../../ds/logo.dart';
 import '../../../ds/tokens.dart';
 import '../../../core/network/api_client.dart';
 import '../data/auth_controller.dart';
+import 'after_auth.dart';
 import '../../../l10n/l10n.dart';
 
 const _c = QColors.light;
@@ -37,10 +38,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _error = null);
+    final leave = authExit(context, ref, widget.from);
     try {
       await ref
           .read(authControllerProvider.notifier)
           .login(email: _email.text.trim(), password: _password.text);
+      leave();
     } catch (e) {
       if (mounted) setState(() => _error = friendlyApiError(e));
     }
@@ -48,8 +51,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _googleSignIn() async {
     setState(() => _error = null);
+    final leave = authExit(context, ref, widget.from);
     try {
       await ref.read(authControllerProvider.notifier).loginWithGoogle();
+      leave();
     } catch (error) {
       if (mounted) setState(() => _error = friendlyApiError(error));
     }

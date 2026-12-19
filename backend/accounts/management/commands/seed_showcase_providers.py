@@ -3,6 +3,7 @@
     python manage.py seed_showcase_providers            # add or refresh
     python manage.py seed_showcase_providers --dry-run  # show the plan only
     python manage.py seed_showcase_providers --remove   # delete them all
+    python manage.py seed_showcase_providers --phones   # give them demo phones
 
 Every account it creates uses an @showcase.qolqanat.invalid email, has no
 usable password and no reviews, so they are easy to find and remove before
@@ -82,11 +83,26 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument('--remove', action='store_true')
         parser.add_argument('--dry-run', action='store_true')
+        parser.add_argument('--phones', action='store_true',
+                            help='Only set demo Kazakhstan phone numbers on existing showcase accounts.')
 
     @transaction.atomic
-    def handle(self, *args, remove=False, dry_run=False, **options):
+    def handle(self, *args, remove=False, dry_run=False, phones=False, **options):
         User = get_user_model()
         existing = User.objects.filter(email__endswith='@' + DOMAIN)
+        if phones:
+            # Demo numbers in the +7 700 000 00 xx block, one per account,
+            # in a stable order so re-running gives the same result.
+            n = 0
+            for i, user in enumerate(existing.order_by('email'), start=1):
+                number = f'+7 700 000 00 {i:02d}'
+                self.stdout.write(f'{user.email}: {number}')
+                if not dry_run:
+                    user.phone = number
+                    user.save(update_fields=['phone'])
+                n += 1
+            self.stdout.write(f'{"Would set" if dry_run else "Set"} {n} demo phones.')
+            return
         if remove:
             n = existing.count()
             if not dry_run:

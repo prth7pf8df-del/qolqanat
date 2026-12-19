@@ -12,6 +12,9 @@ import '../../../ds/tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../data/ai_repository.dart';
 import 'ai_widgets.dart';
+import 'price_estimate_screen.dart' show PriceEstimateResult;
+import '../../catalog/data/catalog_repository.dart';
+import '../../location/data/location_controller.dart';
 
 class VisionScreen extends ConsumerStatefulWidget {
   const VisionScreen({super.key});
@@ -26,6 +29,8 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
   bool _loading = false;
   Map<String, dynamic>? _result;
   List<dynamic> _providers = [];
+  Map<String, dynamic>? _estimate;
+  bool _estimating = false;
 
   @override
   void dispose() {
@@ -53,6 +58,7 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
       _loading = true;
       _result = null;
       _providers = [];
+      _estimate = null;
     });
     try {
       final res = await ref
@@ -82,6 +88,35 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
         ).showSnackBar(SnackBar(content: Text(friendlyApiError(e))));
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _estimatePrice() async {
+    final r = _result;
+    if (r == null) return;
+    setState(() => _estimating = true);
+    try {
+      final slug = '${r['recommended_category_slug'] ?? ''}';
+      int? categoryId;
+      if (slug.isNotEmpty) {
+        final cats = await ref.read(categoriesProvider.future);
+        categoryId = cats.where((c) => c.slug == slug).firstOrNull?.id;
+      }
+      final description = [
+        '${r['detected_object'] ?? ''}',
+        '${r['possible_problem'] ?? ''}',
+        _text.text.trim(),
+      ].where((e) => e.trim().isNotEmpty).join('. ');
+      final res = await ref.read(aiRepositoryProvider).createPriceEstimate({
+        'category_id': ?categoryId,
+        'description': description,
+        'region': ref.read(locationControllerProvider).city.apiName,
+      });
+      setState(() => _estimate = res);
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyApiError(e))));
+    } finally {
+      if (mounted) setState(() => _estimating = false);
     }
   }
 
@@ -204,6 +239,17 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
           if (r != null) ...[
             const SizedBox(height: 24),
             _VisionResult(key: _resultKey, r: r),
+            const SizedBox(height: 16),
+            if (_estimate != null)
+              PriceEstimateResult(result: _estimate!)
+            else
+              OutlinedButton.icon(
+                onPressed: _estimating ? null : _estimatePrice,
+                icon: _estimating
+                    ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(LucideIcons.calculator, size: 18),
+                label: Text(l10n.priceByPhoto),
+              ),
             if (_providers.isNotEmpty) ...[
               const SizedBox(height: 20),
               Text(l10n.matchingPros, style: QType.titleM),

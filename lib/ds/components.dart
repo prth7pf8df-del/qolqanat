@@ -668,15 +668,23 @@ class QNavBar extends StatelessWidget {
                           color: i == index ? _c.forest : Colors.transparent,
                           borderRadius: BorderRadius.circular(QRadius.pill),
                         ),
-                        child: Row(
+                        // While a tab shrinks back to an icon its padding is
+                        // still animating, so the icon scales down instead of
+                        // overflowing the narrow slot.
+                        child: i != index
+                            ? FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Icon(items[i].icon, size: 23, color: _c.inkMuted),
+                              )
+                            : Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              i == index ? items[i].activeIcon : items[i].icon,
+                              items[i].activeIcon,
                               size: 23,
-                              color: i == index ? Colors.white : _c.inkMuted,
+                              color: Colors.white,
                             ),
-                            if (i == index) ...[
+                            ...[
                               const SizedBox(width: 8),
                               Flexible(
                                 child: Text(

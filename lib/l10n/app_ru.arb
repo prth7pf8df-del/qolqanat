@@ -64,6 +64,14 @@
   },
   "calculate": "Рассчитать",
   "call": "Позвонить",
+  "callConfirmTitle": "Позвонить: {name}?",
+  "@callConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "callFailed": "Не удалось открыть звонок",
   "camera": "Камера",
   "cancel": "Отмена",
@@ -111,6 +119,7 @@
   "continueAsGuest": "Продолжить без входа",
   "continueWithGoogle": "Войти через Google",
   "conversationsEmpty": "Сообщений пока нет",
+  "copyNumber": "Скопировать номер",
   "createAccount": "Создать аккаунт",
   "customerLabel": "Клиент: {name}",
   "@customerLabel": {
@@ -369,6 +378,7 @@
   "perSquareMeter": "за м²",
   "perSquareMeterTitle": "За м²",
   "phone": "Телефон",
+  "phoneCopied": "Номер скопирован",
   "photo": "Фото",
   "photoAnalysis": "Фото-анализ",
   "photoProblemAnalysis": "Фото-анализ проблемы",
@@ -384,6 +394,8 @@
   "preliminaryEstimate": "Предварительная оценка",
   "price": "Стоимость",
   "priceByAgreement": "По договорённости",
+  "priceByPhoto": "Узнать примерную цену по фото",
+  "priceByPhotoHint": "Сфотографируйте проблему: AI определит работу, а цену посчитаем по ценам мастеров",
   "priceEstimate": "Оценка стоимости",
   "priceEstimateIntro": "Предварительная оценка на основе данных маркетплейса и параметров задачи. Не является публичной офертой.",
   "priceFixed": "Фиксированная цена",

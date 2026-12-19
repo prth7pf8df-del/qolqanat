@@ -166,6 +166,11 @@ class AppLocalizationsKk extends AppLocalizations {
   String get call => 'Қоңырау шалу';
 
   @override
+  String callConfirmTitle(String name) {
+    return '$name нөміріне қоңырау шалу керек пе?';
+  }
+
+  @override
   String get callFailed => 'Қоңырауды ашу мүмкін болмады';
 
   @override
@@ -268,6 +273,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get conversationsEmpty => 'Әзірге хабарламалар жоқ';
+
+  @override
+  String get copyNumber => 'Нөмірді көшіру';
 
   @override
   String get createAccount => 'Аккаунт ашу';
@@ -904,6 +912,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get phone => 'Телефон';
 
   @override
+  String get phoneCopied => 'Нөмір көшірілді';
+
+  @override
   String get photo => 'Фото';
 
   @override
@@ -947,6 +958,13 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get priceByAgreement => 'Келісім бойынша';
+
+  @override
+  String get priceByPhoto => 'Фото бойынша шамамен бағаны білу';
+
+  @override
+  String get priceByPhotoHint =>
+      'Мәселені суретке түсіріңіз: AI жұмысты анықтайды, бағаны шеберлердің бағасы бойынша есептейміз';
 
   @override
   String get priceEstimate => 'Құнын бағалау';

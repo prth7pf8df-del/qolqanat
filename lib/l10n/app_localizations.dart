@@ -397,6 +397,12 @@ abstract class AppLocalizations {
   /// **'Позвонить'**
   String get call;
 
+  /// No description provided for @callConfirmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позвонить: {name}?'**
+  String callConfirmTitle(String name);
+
   /// No description provided for @callFailed.
   ///
   /// In ru, this message translates to:
@@ -594,6 +600,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сообщений пока нет'**
   String get conversationsEmpty;
+
+  /// No description provided for @copyNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать номер'**
+  String get copyNumber;
 
   /// No description provided for @createAccount.
   ///
@@ -1765,6 +1777,12 @@ abstract class AppLocalizations {
   /// **'Телефон'**
   String get phone;
 
+  /// No description provided for @phoneCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер скопирован'**
+  String get phoneCopied;
+
   /// No description provided for @photo.
   ///
   /// In ru, this message translates to:
@@ -1854,6 +1872,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'По договорённости'**
   String get priceByAgreement;
+
+  /// No description provided for @priceByPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Узнать примерную цену по фото'**
+  String get priceByPhoto;
+
+  /// No description provided for @priceByPhotoHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сфотографируйте проблему: AI определит работу, а цену посчитаем по ценам мастеров'**
+  String get priceByPhotoHint;
 
   /// No description provided for @priceEstimate.
   ///
