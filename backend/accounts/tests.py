@@ -376,3 +376,15 @@ class DeleteAccountTests(APITestCase):
         self.assertEqual(self.client.delete('/api/auth/me/', {'confirm': True}, format='json').status_code, 204)
         self.user.refresh_from_db()
         self.assertIsNone(self.user.google_sub)
+
+
+class MediaServingTests(APITestCase):
+    def test_uploaded_files_are_served_without_debug(self):
+        with tempfile.TemporaryDirectory() as media:
+            with open(f'{media}/photo.jpg', 'wb') as f:
+                f.write(b'jpeg')
+            with override_settings(MEDIA_ROOT=media, DEBUG=False):
+                ok = self.client.get('/media/photo.jpg')
+                self.assertEqual(ok.status_code, 200)
+                self.assertEqual(b''.join(ok.streaming_content), b'jpeg')
+                self.assertIn(self.client.get('/media/../settings.py').status_code, (400, 404))

@@ -2,8 +2,13 @@
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
-from django.conf.urls.static import static
+from django.urls import re_path
+from django.views.static import serve as serve_media
 from django.http import JsonResponse
+
+def media(request, path):
+    return serve_media(request, path, document_root=settings.MEDIA_ROOT)
+
 
 def health(_request):
     return JsonResponse({'status': 'ok', 'service': 'qolqanat-api'})
@@ -22,5 +27,8 @@ urlpatterns = [
     path('api/home/', include('home.urls')),
 ]
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Uploaded photos are served by the app itself, in production too: there is
+# no separate file server, and the volume is only reachable from here.
+urlpatterns += [
+    re_path(r'^media/(?P<path>.*)$', media),
+]
