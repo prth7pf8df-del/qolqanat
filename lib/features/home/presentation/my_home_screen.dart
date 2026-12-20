@@ -72,6 +72,8 @@ class MyHomeScreen extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        // Scrolls when the keyboard leaves too little room.
+        scrollable: true,
         title: Text(context.l10n.newProperty),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -91,7 +93,7 @@ class MyHomeScreen extends ConsumerWidget {
             TextField(
               controller: area,
               decoration: InputDecoration(labelText: context.l10n.areaSqmComma),
-              keyboardType: TextInputType.number,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
             ),
           ],
         ),
@@ -114,7 +116,7 @@ class MyHomeScreen extends ConsumerWidget {
         'address': address.text.trim(),
         'property_type': 'apartment',
         if (area.text.trim().isNotEmpty)
-          'area_sqm': double.tryParse(area.text.trim()),
+          'area_sqm': double.tryParse(area.text.trim().replaceAll(',', '.')),
       });
       ref.invalidate(propertiesProvider);
     } catch (e) {
@@ -428,6 +430,8 @@ class _PropertyCard extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        // Scrolls when the keyboard leaves too little room.
+        scrollable: true,
         title: Text(context.l10n.addEquipment),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -484,6 +488,8 @@ class _PropertyCard extends ConsumerWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
+          // Scrolls when the keyboard leaves too little room.
+          scrollable: true,
           title: Text(context.l10n.reminder),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -551,6 +557,8 @@ class _PropertyCard extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        // Scrolls when the keyboard leaves too little room.
+        scrollable: true,
         title: Text(context.l10n.maintenanceRecord),
         content: Column(
           mainAxisSize: MainAxisSize.min,
