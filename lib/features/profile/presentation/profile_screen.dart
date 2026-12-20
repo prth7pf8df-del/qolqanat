@@ -138,6 +138,7 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               _Row(icon: LucideIcons.house, title: l10n.profileMyHome, onTap: () => context.push('/my-home')),
               _Row(icon: LucideIcons.calculator, title: l10n.priceEstimate, onTap: () => context.push('/price-estimate')),
+              _Row(icon: LucideIcons.creditCard, title: l10n.myCards, onTap: () => context.push('/cards')),
             ],
           ),
           const _PreferencesGroup(),

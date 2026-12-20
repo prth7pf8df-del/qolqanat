@@ -23,6 +23,7 @@ class Payment(models.Model):
     ]
 
     order = models.OneToOneField('orders.Order', on_delete=models.CASCADE, related_name='payment')
+    card = models.ForeignKey('payments.SavedCard', on_delete=models.SET_NULL, null=True, blank=True, related_name='payments')
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='payments')
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     platform_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
@@ -58,3 +59,37 @@ class PaymentEvent(models.Model):
     class Meta:
         unique_together = ('provider', 'event_id')
         ordering = ['-processed_at']
+
+
+class SavedCard(models.Model):
+    """A customer's saved card, as a payment provider keeps it.
+
+    The full card number and CVV never reach this server: a real provider
+    tokenises the card on its own secure form and returns a token, and the
+    test provider keeps only what is printed on a receipt (brand, last four
+    digits, expiry). `token` is the provider's handle for charging the card.
+    """
+    BRAND_CHOICES = [
+        ('visa', 'Visa'),
+        ('mastercard', 'Mastercard'),
+        ('mir', 'Мир'),
+        ('unionpay', 'UnionPay'),
+        ('other', 'Другая'),
+    ]
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='saved_cards')
+    provider = models.CharField(max_length=50, default='test')
+    token = models.CharField(max_length=200, blank=True, default='')
+    brand = models.CharField(max_length=20, choices=BRAND_CHOICES, default='other')
+    last4 = models.CharField(max_length=4)
+    exp_month = models.PositiveSmallIntegerField()
+    exp_year = models.PositiveSmallIntegerField()
+    is_default = models.BooleanField(default=False)
+    is_test = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-is_default', '-created_at']
+
+    def __str__(self):
+        return f"{self.get_brand_display()} •••• {self.last4}"

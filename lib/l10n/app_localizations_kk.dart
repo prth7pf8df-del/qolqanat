@@ -49,6 +49,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get add => 'Қосу';
 
   @override
+  String get addCard => 'Карта қосу';
+
+  @override
   String get addEquipment => 'Техника қосу';
 
   @override
@@ -215,6 +218,49 @@ class AppLocalizationsKk extends AppLocalizations {
   String get cancelReason => 'Болдырмау себебі';
 
   @override
+  String get cardAdded => 'Карта қосылды';
+
+  @override
+  String get cardDefault => 'Негізгі';
+
+  @override
+  String get cardDelete => 'Картаны жою';
+
+  @override
+  String get cardDeleteConfirm => 'Бұл картаны жою керек пе?';
+
+  @override
+  String cardExpires(String date) {
+    return '$date дейін';
+  }
+
+  @override
+  String get cardExpiry => 'Жарамдылық мерзімі (АА/ЖЖ)';
+
+  @override
+  String get cardExpiryInvalid => 'Жарамдылық мерзімін тексеріңіз';
+
+  @override
+  String get cardMakeDefault => 'Негізгі ету';
+
+  @override
+  String get cardNumber => 'Карта нөмірі';
+
+  @override
+  String get cardNumberInvalid => 'Карта нөмірін тексеріңіз';
+
+  @override
+  String get cardsEmpty => 'Әзірге карта жоқ';
+
+  @override
+  String get cardsEmptyHint =>
+      'Тапсырыстарды қосымшада төлеу үшін карта қосыңыз.';
+
+  @override
+  String get cardsTestBanner =>
+      'Сынақ режимі. Ақша алынбайды. Карта нөмірі телефоннан шықпайды: тек соңғы 4 цифр мен мерзімі сақталады.';
+
+  @override
   String get categories => 'Санаттар';
 
   @override
@@ -247,6 +293,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get chatUnavailable => 'Чат әзірге қолжетімсіз';
+
+  @override
+  String get chooseCard => 'Картаны таңдаңыз';
 
   @override
   String get choosePhotoFirst => 'Алдымен фото таңдаңыз';
@@ -742,6 +791,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get messages => 'Хабарламалар';
 
   @override
+  String get myCards => 'Менің карталарым';
+
+  @override
   String get myOrders => 'Менің тапсырыстарым';
 
   @override
@@ -897,6 +949,16 @@ class AppLocalizationsKk extends AppLocalizations {
   String get passwordRepeat => 'Құпиясөзді қайталаңыз';
 
   @override
+  String get payByCardNotice =>
+      'Бұл сынақ төлемі: нақты төлем қызметі әлі қосылмаған, картадан ақша алынбайды.';
+
+  @override
+  String get payByCardTest => 'Картамен (сынақ режимі)';
+
+  @override
+  String get payByCardTestHint => 'Қосымшадағы төлемді тексеру, ақша алынбайды';
+
+  @override
   String get payConfirmMethod => 'Төлем тәсілін растау';
 
   @override
@@ -923,6 +985,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get payPaid => 'Төленді';
+
+  @override
+  String get payTest => 'Төлеу (сынақ)';
 
   @override
   String get payment => 'Төлем';

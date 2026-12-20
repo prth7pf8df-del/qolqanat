@@ -50,6 +50,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get add => 'Добавить';
 
   @override
+  String get addCard => 'Добавить карту';
+
+  @override
   String get addEquipment => 'Добавить технику';
 
   @override
@@ -216,6 +219,49 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cancelReason => 'Причина отмены';
 
   @override
+  String get cardAdded => 'Карта добавлена';
+
+  @override
+  String get cardDefault => 'Основная';
+
+  @override
+  String get cardDelete => 'Удалить карту';
+
+  @override
+  String get cardDeleteConfirm => 'Удалить эту карту?';
+
+  @override
+  String cardExpires(String date) {
+    return 'до $date';
+  }
+
+  @override
+  String get cardExpiry => 'Срок действия (ММ/ГГ)';
+
+  @override
+  String get cardExpiryInvalid => 'Проверьте срок действия';
+
+  @override
+  String get cardMakeDefault => 'Сделать основной';
+
+  @override
+  String get cardNumber => 'Номер карты';
+
+  @override
+  String get cardNumberInvalid => 'Проверьте номер карты';
+
+  @override
+  String get cardsEmpty => 'Карт пока нет';
+
+  @override
+  String get cardsEmptyHint =>
+      'Добавьте карту, чтобы оплачивать заказы в приложении.';
+
+  @override
+  String get cardsTestBanner =>
+      'Тестовый режим. Деньги не списываются. Номер карты не покидает телефон: сохраняются только последние 4 цифры и срок действия.';
+
+  @override
   String get categories => 'Категории';
 
   @override
@@ -248,6 +294,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chatUnavailable => 'Чат пока недоступен';
+
+  @override
+  String get chooseCard => 'Выберите карту';
 
   @override
   String get choosePhotoFirst => 'Сначала выберите фото';
@@ -749,6 +798,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get messages => 'Сообщения';
 
   @override
+  String get myCards => 'Мои карты';
+
+  @override
   String get myOrders => 'Мои заказы';
 
   @override
@@ -912,6 +964,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passwordRepeat => 'Повторите пароль';
 
   @override
+  String get payByCardNotice =>
+      'Это тестовая оплата: настоящий платёжный сервис ещё не подключён, и деньги с карты не списываются.';
+
+  @override
+  String get payByCardTest => 'Картой (тестовый режим)';
+
+  @override
+  String get payByCardTestHint =>
+      'Проверка оплаты в приложении, деньги не списываются';
+
+  @override
   String get payConfirmMethod => 'Подтвердить способ оплаты';
 
   @override
@@ -939,6 +1002,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get payPaid => 'Оплачено';
+
+  @override
+  String get payTest => 'Оплатить (тест)';
 
   @override
   String get payment => 'Оплата';

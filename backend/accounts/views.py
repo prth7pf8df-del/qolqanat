@@ -331,7 +331,8 @@ def delete_account(user):
 
     # Data that belongs only to this user.
     for rel in ('addresses', 'device_tokens', 'notifications', 'properties',
-                'assistant_conversations', 'problem_analyses', 'price_estimates'):
+                'assistant_conversations', 'problem_analyses', 'price_estimates',
+                'saved_cards'):
         manager = getattr(user, rel, None)
         if manager is not None:
             manager.all().delete()

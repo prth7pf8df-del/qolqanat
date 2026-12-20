@@ -4,13 +4,13 @@ from decimal import Decimal
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from rest_framework import generics, permissions, status
+from rest_framework import generics, permissions, serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from orders.models import Order
-from .models import Payment, PaymentEvent
-from .serializers import PaymentSerializer, PaymentCreateSerializer
+from .models import Payment, PaymentEvent, SavedCard
+from .serializers import PaymentSerializer, PaymentCreateSerializer, SavedCardSerializer
 from .providers import get_provider
 
 
@@ -22,6 +22,61 @@ class PaymentListView(generics.ListAPIView):
         return Payment.objects.filter(user=self.request.user).select_related('order')
 
 
+MAX_SAVED_CARDS = 5
+
+
+class SavedCardListCreateView(generics.ListCreateAPIView):
+    """The customer's saved cards. Only the test provider exists for now:
+    it stores brand, last four digits and expiry, and nothing is ever charged."""
+    serializer_class = SavedCardSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    pagination_class = None
+
+    def get_queryset(self):
+        return SavedCard.objects.filter(user=self.request.user)
+
+    def perform_create(self, serializer):
+        user = self.request.user
+        cards = SavedCard.objects.filter(user=user)
+        if cards.count() >= MAX_SAVED_CARDS:
+            raise serializers.ValidationError({'detail': f'Можно сохранить не больше {MAX_SAVED_CARDS} карт.'})
+        with transaction.atomic():
+            make_default = serializer.validated_data.get('is_default') or not cards.exists()
+            if make_default:
+                cards.update(is_default=False)
+            serializer.save(
+                user=user, provider='test', is_test=True, is_default=make_default,
+                token=f'test_card_{uuid.uuid4().hex}',
+            )
+
+
+class SavedCardDetailView(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = SavedCardSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    http_method_names = ['get', 'patch', 'delete']
+
+    def get_queryset(self):
+        return SavedCard.objects.filter(user=self.request.user)
+
+    def perform_update(self, serializer):
+        # Only the default flag and expiry can change; the card itself can't.
+        with transaction.atomic():
+            if serializer.validated_data.get('is_default'):
+                SavedCard.objects.filter(user=self.request.user).update(is_default=False)
+            serializer.save()
+
+    def perform_destroy(self, instance):
+        with transaction.atomic():
+            was_default = instance.is_default
+            user = instance.user
+            instance.delete()
+            if was_default:
+                nxt = SavedCard.objects.filter(user=user).first()
+                if nxt:
+                    nxt.is_default = True
+                    nxt.save(update_fields=['is_default'])
+
+
 class PaymentCreateView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -30,6 +85,12 @@ class PaymentCreateView(APIView):
         serializer.is_valid(raise_exception=True)
         order = get_object_or_404(Order, pk=serializer.validated_data['order'], customer=request.user)
         method = serializer.validated_data['method']
+        card = None
+        card_id = serializer.validated_data.get('card')
+        if card_id:
+            card = get_object_or_404(SavedCard, pk=card_id, user=request.user)
+            if method != 'card_test':
+                return Response({'card': 'Карту можно выбрать только для оплаты картой.'}, status=status.HTTP_400_BAD_REQUEST)
         with transaction.atomic():
             existing = Payment.objects.select_for_update().filter(order=order).first()
             if existing:
@@ -58,6 +119,7 @@ class PaymentCreateView(APIView):
                 platform_fee=platform_fee,
                 provider_amount=provider_amount,
                 method=method,
+                card=card,
                 provider='test' if method != 'external_checkout' else 'external',
                 status=Payment.STATUS_PENDING,
                 is_test=(method != 'external_checkout'),
