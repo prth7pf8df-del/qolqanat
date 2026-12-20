@@ -341,7 +341,16 @@ class QBadge extends StatelessWidget {
             Icon(i, size: 13, color: fg),
             const SizedBox(width: 4),
           ],
-          Text(label, style: QType.caption.copyWith(color: fg, fontWeight: FontWeight.w700)),
+          // Shrinks to an ellipsis when the badge has less room than its
+          // label, e.g. «Ожидает подтверждения» on a narrow phone.
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: QType.caption.copyWith(color: fg, fontWeight: FontWeight.w700),
+            ),
+          ),
         ],
       ),
     );

@@ -193,13 +193,18 @@ class _Progress extends StatelessWidget {
             children: [
               for (var i = 0; i < 4; i++)
                 Expanded(
-                  child: Text(
-                    labels[i],
-                    textAlign: i == 0 ? TextAlign.start : i == 3 ? TextAlign.end : TextAlign.center,
-                    style: QType.caption.copyWith(
-                      fontSize: 11,
-                      color: i <= current ? c.ink : c.inkSubtle,
-                      fontWeight: i == current ? FontWeight.w700 : FontWeight.w500,
+                  // One line each; a long word shrinks instead of breaking.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: i == 0 ? Alignment.centerLeft : i == 3 ? Alignment.centerRight : Alignment.center,
+                    child: Text(
+                      labels[i],
+                      maxLines: 1,
+                      style: QType.caption.copyWith(
+                        fontSize: 11,
+                        color: i <= current ? c.ink : c.inkSubtle,
+                        fontWeight: i == current ? FontWeight.w700 : FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
