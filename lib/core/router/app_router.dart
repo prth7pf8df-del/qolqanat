@@ -12,6 +12,7 @@ import '../../features/providers/presentation/provider_detail_screen.dart';
 import '../../features/orders/presentation/create_order_screen.dart';
 import '../../features/orders/presentation/order_detail_screen.dart';
 import '../../features/chat/presentation/chat_screen.dart';
+import '../../features/payments/presentation/cards_screen.dart';
 import '../../features/payments/presentation/payment_screen.dart';
 import '../../features/reviews/presentation/create_review_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
@@ -192,6 +193,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const PriceEstimateScreen(),
       ),
       GoRoute(path: '/my-home', builder: (_, _) => const MyHomeScreen()),
+      GoRoute(path: '/cards', builder: (_, _) => const CardsScreen()),
     ],
   );
   ref.onDispose(() {

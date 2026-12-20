@@ -49,6 +49,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get add => 'Add';
 
   @override
+  String get addCard => 'Add card';
+
+  @override
   String get addEquipment => 'Add an appliance';
 
   @override
@@ -214,6 +217,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelReason => 'Cancellation reason';
 
   @override
+  String get cardAdded => 'Card added';
+
+  @override
+  String get cardDefault => 'Default';
+
+  @override
+  String get cardDelete => 'Remove card';
+
+  @override
+  String get cardDeleteConfirm => 'Remove this card?';
+
+  @override
+  String cardExpires(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String get cardExpiry => 'Expiry (MM/YY)';
+
+  @override
+  String get cardExpiryInvalid => 'Check the expiry date';
+
+  @override
+  String get cardMakeDefault => 'Make default';
+
+  @override
+  String get cardNumber => 'Card number';
+
+  @override
+  String get cardNumberInvalid => 'Check the card number';
+
+  @override
+  String get cardsEmpty => 'No cards yet';
+
+  @override
+  String get cardsEmptyHint => 'Add a card to pay for orders in the app.';
+
+  @override
+  String get cardsTestBanner =>
+      'Test mode. Nothing is charged. The card number never leaves your phone: only the last 4 digits and the expiry are saved.';
+
+  @override
   String get categories => 'Categories';
 
   @override
@@ -246,6 +291,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatUnavailable => 'Chat isn\'t available yet';
+
+  @override
+  String get chooseCard => 'Choose a card';
 
   @override
   String get choosePhotoFirst => 'Choose a photo first';
@@ -745,6 +793,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messages => 'Messages';
 
   @override
+  String get myCards => 'My cards';
+
+  @override
   String get myOrders => 'My orders';
 
   @override
@@ -907,6 +958,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordRepeat => 'Repeat password';
 
   @override
+  String get payByCardNotice =>
+      'This is a test payment: no real payment service is connected yet, and the card is not charged.';
+
+  @override
+  String get payByCardTest => 'By card (test mode)';
+
+  @override
+  String get payByCardTestHint => 'Try paying in the app, nothing is charged';
+
+  @override
   String get payConfirmMethod => 'Confirm payment method';
 
   @override
@@ -933,6 +994,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payPaid => 'Paid';
+
+  @override
+  String get payTest => 'Pay (test)';
 
   @override
   String get payment => 'Payment';

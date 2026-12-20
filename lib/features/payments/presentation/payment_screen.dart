@@ -9,10 +9,11 @@ import '../../../ds/tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../orders/data/orders_repository.dart';
 import '../data/payments_repository.dart';
+import 'cards_screen.dart';
 
-/// Payment for an order. Qolqanat does not process cards yet, so the only
-/// method offered is paying the specialist directly (cash or transfer) after
-/// the job. Nothing here pretends that money was charged.
+/// Payment for an order: directly to the specialist (cash or transfer), or
+/// by a saved card in test mode. No real payment service is connected yet,
+/// so the card option says so and nothing is charged.
 class PaymentScreen extends ConsumerStatefulWidget {
   final int orderId;
   const PaymentScreen({super.key, required this.orderId});
@@ -23,13 +24,22 @@ class PaymentScreen extends ConsumerStatefulWidget {
 class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   bool _loading = false;
   PaymentModel? _saved;
+  String _method = 'cash';
+  int? _cardId;
 
   Future<void> _confirm() async {
+    final byCard = _method == 'card_test';
+    if (byCard && _cardId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.chooseCard)));
+      return;
+    }
     setState(() => _loading = true);
     try {
-      final p = await ref
-          .read(paymentsRepositoryProvider)
-          .create(widget.orderId, 'cash');
+      final repo = ref.read(paymentsRepositoryProvider);
+      var p = await repo.create(widget.orderId, _method, cardId: byCard ? _cardId : null);
+      // Test card payments are confirmed straight away; the server marks
+      // them as test payments with nothing charged.
+      if (byCard) p = await repo.pay(p.id);
       setState(() => _saved = p);
       ref.invalidate(paymentsListProvider);
       if (mounted) {
@@ -133,16 +143,24 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               icon: LucideIcons.handCoins,
               title: l10n.payDirect,
               subtitle: l10n.payDirectHint,
-              selected: true,
+              selected: _method == 'cash',
+              onTap: existing == null ? () => setState(() => _method = 'cash') : null,
             ),
             const SizedBox(height: 10),
             _MethodCard(
               icon: LucideIcons.creditCard,
-              title: l10n.payOnline,
-              subtitle: l10n.payOnlineSoon,
-              selected: false,
-              enabled: false,
+              title: l10n.payByCardTest,
+              subtitle: l10n.payByCardTestHint,
+              selected: _method == 'card_test',
+              onTap: existing == null ? () => setState(() => _method = 'card_test') : null,
             ),
+            if (_method == 'card_test' && existing == null) ...[
+              const SizedBox(height: 14),
+              _CardPicker(
+                selectedId: _cardId,
+                onSelected: (id) => setState(() => _cardId = id),
+              ),
+            ],
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(14),
@@ -157,7 +175,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      l10n.payDirectNotice,
+                      _method == 'card_test' ? l10n.payByCardNotice : l10n.payDirectNotice,
                       style: QType.body.copyWith(color: c.forest),
                     ),
                   ),
@@ -184,7 +202,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                         width: 22,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(l10n.payConfirmMethod),
+                    : Text(_method == 'card_test' ? l10n.payTest : l10n.payConfirmMethod),
               ),
             )
           : null,
@@ -199,12 +217,14 @@ class _MethodCard extends StatelessWidget {
     required this.subtitle,
     required this.selected,
     this.enabled = true,
+    this.onTap,
   });
   final IconData icon;
   final String title;
   final String subtitle;
   final bool selected;
   final bool enabled;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -214,6 +234,9 @@ class _MethodCard extends StatelessWidget {
       enabled: enabled,
       child: Opacity(
         opacity: enabled ? 1 : 0.55,
+        child: GestureDetector(
+        onTap: enabled ? onTap : null,
+        behavior: HitTestBehavior.opaque,
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -262,6 +285,7 @@ class _MethodCard extends StatelessWidget {
             ],
           ),
         ),
+        ),
       ),
     );
   }
@@ -307,6 +331,46 @@ class _StatusCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Saved cards to pay with, preselecting the default one, plus "add card".
+class _CardPicker extends ConsumerWidget {
+  const _CardPicker({required this.selectedId, required this.onSelected});
+  final int? selectedId;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final cardsAsync = ref.watch(savedCardsProvider);
+    return cardsAsync.when(
+      loading: () => const QSkeleton(height: 60, radius: QRadius.md),
+      error: (e, _) => QMessage(compact: true, icon: LucideIcons.wifiOff, title: friendlyApiError(e)),
+      data: (cards) {
+        if (selectedId == null && cards.isNotEmpty) {
+          final pick = cards.firstWhere((c) => c.isDefault, orElse: () => cards.first);
+          WidgetsBinding.instance.addPostFrameCallback((_) => onSelected(pick.id));
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final card in cards) ...[
+              CardTile(card: card, selected: card.id == selectedId, onTap: () => onSelected(card.id)),
+              const SizedBox(height: 8),
+            ],
+            OutlinedButton.icon(
+              icon: const Icon(LucideIcons.plus, size: 18),
+              label: Text(l10n.addCard),
+              onPressed: () async {
+                final card = await showAddCardSheet(context, ref);
+                if (card != null) onSelected(card.id);
+              },
+            ),
+          ],
+        );
+      },
     );
   }
 }

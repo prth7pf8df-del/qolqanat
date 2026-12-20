@@ -13,6 +13,7 @@
   "acceptingOrdersToggle": "Принимаю заказы",
   "account": "Аккаунт",
   "add": "Добавить",
+  "addCard": "Добавить карту",
   "addEquipment": "Добавить технику",
   "addFirstService": "Добавить первую услугу",
   "addService": "Добавить услугу",
@@ -86,6 +87,26 @@
   "cancelOrder": "Отменить заказ",
   "cancelOrderConfirm": "Отменить заказ?",
   "cancelReason": "Причина отмены",
+  "cardAdded": "Карта добавлена",
+  "cardDefault": "Основная",
+  "cardDelete": "Удалить карту",
+  "cardDeleteConfirm": "Удалить эту карту?",
+  "cardExpires": "до {date}",
+  "@cardExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cardExpiry": "Срок действия (ММ/ГГ)",
+  "cardExpiryInvalid": "Проверьте срок действия",
+  "cardMakeDefault": "Сделать основной",
+  "cardNumber": "Номер карты",
+  "cardNumberInvalid": "Проверьте номер карты",
+  "cardsEmpty": "Карт пока нет",
+  "cardsEmptyHint": "Добавьте карту, чтобы оплачивать заказы в приложении.",
+  "cardsTestBanner": "Тестовый режим. Деньги не списываются. Номер карты не покидает телефон: сохраняются только последние 4 цифры и срок действия.",
   "categories": "Категории",
   "categoriesLoadError": "Не удалось загрузить категории: {error}",
   "@categoriesLoadError": {
@@ -110,6 +131,7 @@
   "chatEmptySubtitle": "Напишите первое сообщение.",
   "chatEmptyTitle": "Пока нет сообщений",
   "chatUnavailable": "Чат пока недоступен",
+  "chooseCard": "Выберите карту",
   "choosePhotoFirst": "Сначала выберите фото",
   "choosePro": "Выбрать специалиста",
   "chooseService": "Выберите услугу",
@@ -310,6 +332,7 @@
   "materials": "Материалы",
   "messageHint": "Сообщение...",
   "messages": "Сообщения",
+  "myCards": "Мои карты",
   "myOrders": "Мои заказы",
   "mySavedAddresses": "Мои адреса",
   "navChats": "Чаты",
@@ -372,6 +395,9 @@
   "ordersEmptyProvider": "Когда клиент оформит заказ, он появится здесь.",
   "password": "Пароль",
   "passwordRepeat": "Повторите пароль",
+  "payByCardNotice": "Это тестовая оплата: настоящий платёжный сервис ещё не подключён, и деньги с карты не списываются.",
+  "payByCardTest": "Картой (тестовый режим)",
+  "payByCardTestHint": "Проверка оплаты в приложении, деньги не списываются",
   "payConfirmMethod": "Подтвердить способ оплаты",
   "payDirect": "Специалисту напрямую",
   "payDirectChosen": "Оплата специалисту напрямую",
@@ -381,6 +407,7 @@
   "payOnline": "Картой в приложении",
   "payOnlineSoon": "Скоро появится",
   "payPaid": "Оплачено",
+  "payTest": "Оплатить (тест)",
   "payment": "Оплата",
   "paymentAwaiting": "Ожидает оплаты",
   "paymentCash": "Наличными специалисту",

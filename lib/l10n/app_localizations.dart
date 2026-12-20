@@ -175,6 +175,12 @@ abstract class AppLocalizations {
   /// **'Добавить'**
   String get add;
 
+  /// No description provided for @addCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить карту'**
+  String get addCard;
+
   /// No description provided for @addEquipment.
   ///
   /// In ru, this message translates to:
@@ -487,6 +493,84 @@ abstract class AppLocalizations {
   /// **'Причина отмены'**
   String get cancelReason;
 
+  /// No description provided for @cardAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карта добавлена'**
+  String get cardAdded;
+
+  /// No description provided for @cardDefault.
+  ///
+  /// In ru, this message translates to:
+  /// **'Основная'**
+  String get cardDefault;
+
+  /// No description provided for @cardDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить карту'**
+  String get cardDelete;
+
+  /// No description provided for @cardDeleteConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить эту карту?'**
+  String get cardDeleteConfirm;
+
+  /// No description provided for @cardExpires.
+  ///
+  /// In ru, this message translates to:
+  /// **'до {date}'**
+  String cardExpires(String date);
+
+  /// No description provided for @cardExpiry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок действия (ММ/ГГ)'**
+  String get cardExpiry;
+
+  /// No description provided for @cardExpiryInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте срок действия'**
+  String get cardExpiryInvalid;
+
+  /// No description provided for @cardMakeDefault.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сделать основной'**
+  String get cardMakeDefault;
+
+  /// No description provided for @cardNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер карты'**
+  String get cardNumber;
+
+  /// No description provided for @cardNumberInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте номер карты'**
+  String get cardNumberInvalid;
+
+  /// No description provided for @cardsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карт пока нет'**
+  String get cardsEmpty;
+
+  /// No description provided for @cardsEmptyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте карту, чтобы оплачивать заказы в приложении.'**
+  String get cardsEmptyHint;
+
+  /// No description provided for @cardsTestBanner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тестовый режим. Деньги не списываются. Номер карты не покидает телефон: сохраняются только последние 4 цифры и срок действия.'**
+  String get cardsTestBanner;
+
   /// No description provided for @categories.
   ///
   /// In ru, this message translates to:
@@ -546,6 +630,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Чат пока недоступен'**
   String get chatUnavailable;
+
+  /// No description provided for @chooseCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите карту'**
+  String get chooseCard;
 
   /// No description provided for @choosePhotoFirst.
   ///
@@ -1453,6 +1543,12 @@ abstract class AppLocalizations {
   /// **'Сообщения'**
   String get messages;
 
+  /// No description provided for @myCards.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои карты'**
+  String get myCards;
+
   /// No description provided for @myOrders.
   ///
   /// In ru, this message translates to:
@@ -1741,6 +1837,24 @@ abstract class AppLocalizations {
   /// **'Повторите пароль'**
   String get passwordRepeat;
 
+  /// No description provided for @payByCardNotice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это тестовая оплата: настоящий платёжный сервис ещё не подключён, и деньги с карты не списываются.'**
+  String get payByCardNotice;
+
+  /// No description provided for @payByCardTest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Картой (тестовый режим)'**
+  String get payByCardTest;
+
+  /// No description provided for @payByCardTestHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка оплаты в приложении, деньги не списываются'**
+  String get payByCardTestHint;
+
   /// No description provided for @payConfirmMethod.
   ///
   /// In ru, this message translates to:
@@ -1794,6 +1908,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Оплачено'**
   String get payPaid;
+
+  /// No description provided for @payTest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплатить (тест)'**
+  String get payTest;
 
   /// No description provided for @payment.
   ///
