@@ -32,8 +32,8 @@ class PaymentsRepository {
   }
   /// Only what a receipt shows goes to the server: the full number and CVV
   /// never leave the phone (the server refuses them).
-  Future<SavedCardModel> addCard({required String brand, required String last4, required int expMonth, required int expYear}) async {
-    final res = await _api.dio.post('/payments/cards/', data: {'brand': brand, 'last4': last4, 'exp_month': expMonth, 'exp_year': expYear});
+  Future<SavedCardModel> addCard({required String bank, required String brand, required String last4}) async {
+    final res = await _api.dio.post('/payments/cards/', data: {'bank': bank, 'brand': brand, 'last4': last4});
     return SavedCardModel.fromJson((res.data as Map).cast<String, dynamic>());
   }
   Future<void> makeDefault(int id) => _api.dio.patch('/payments/cards/$id/', data: {'is_default': true});
@@ -41,16 +41,38 @@ class PaymentsRepository {
 }
 
 class SavedCardModel {
-  final int id; final String brand; final String last4; final int expMonth; final int expYear; final bool isDefault; final bool isTest;
-  SavedCardModel({required this.id, required this.brand, required this.last4, required this.expMonth, required this.expYear, required this.isDefault, required this.isTest});
+  final int id; final String bank; final String brand; final String last4; final int? expMonth; final int? expYear; final bool isDefault; final bool isTest;
+  SavedCardModel({required this.id, this.bank = '', required this.brand, required this.last4, this.expMonth, this.expYear, required this.isDefault, required this.isTest});
   factory SavedCardModel.fromJson(Map<String, dynamic> j) => SavedCardModel(
-    id: j['id'], brand: (j['brand'] ?? 'other').toString(), last4: (j['last4'] ?? '').toString(),
-    expMonth: (j['exp_month'] as num?)?.toInt() ?? 0, expYear: (j['exp_year'] as num?)?.toInt() ?? 0,
+    id: j['id'], bank: (j['bank'] ?? '').toString(), brand: (j['brand'] ?? 'other').toString(), last4: (j['last4'] ?? '').toString(),
+    expMonth: (j['exp_month'] as num?)?.toInt(), expYear: (j['exp_year'] as num?)?.toInt(),
     isDefault: j['is_default'] == true, isTest: j['is_test'] != false,
   );
-  String get expiry => '${expMonth.toString().padLeft(2, '0')}/${(expYear % 100).toString().padLeft(2, '0')}';
+  /// 'MM/YY', or null for cards saved without an expiry.
+  String? get expiry => expMonth == null || expYear == null
+      ? null
+      : '${expMonth.toString().padLeft(2, '0')}/${(expYear! % 100).toString().padLeft(2, '0')}';
+  /// The bank's own name, or null for "other bank" and cards without one.
+  String? get bankName => kzBanks[bank];
   String get brandName => const {'visa': 'Visa', 'mastercard': 'Mastercard', 'mir': 'Мир', 'unionpay': 'UnionPay'}[brand] ?? 'Card';
 }
+
+/// Banks in Kazakhstan that issue cards, by the code the server keeps.
+/// Their names are the same in every language; "other" is translated.
+const kzBanks = <String, String>{
+  'kaspi': 'Kaspi Bank',
+  'halyk': 'Halyk Bank',
+  'freedom': 'Freedom Bank',
+  'jusan': 'Jusan Bank',
+  'forte': 'ForteBank',
+  'bcc': 'Bank CenterCredit',
+  'homecredit': 'Home Credit Bank',
+  'bereke': 'Bereke Bank',
+  'eurasian': 'Eurasian Bank',
+  'otbasy': 'Otbasy Bank',
+  'rbk': 'Bank RBK',
+  'altyn': 'Altyn Bank',
+};
 
 /// Card brand from the first digits, or 'other'.
 String cardBrandOf(String digits) {

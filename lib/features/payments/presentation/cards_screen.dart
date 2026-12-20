@@ -171,7 +171,9 @@ class CardTile extends StatelessWidget {
                       spacing: 8,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text(l10n.cardExpires(card.expiry), style: QType.caption.copyWith(color: _c.inkMuted)),
+                        Text(card.bankName ?? l10n.bankOther, style: QType.caption.copyWith(color: _c.inkMuted)),
+                        if (card.expiry != null)
+                          Text(l10n.cardExpires(card.expiry!), style: QType.caption.copyWith(color: _c.inkMuted)),
                         if (card.isDefault) QBadge(label: l10n.cardDefault, kind: QBadgeKind.neutral),
                       ],
                     ),
@@ -188,8 +190,8 @@ class CardTile extends StatelessWidget {
   }
 }
 
-/// Asks for the number and expiry, checks them on the phone, and sends only
-/// the brand, last four digits and expiry. Returns the saved card.
+/// Asks for the bank and the card number, checks the number on the phone,
+/// and sends only the bank, brand and last four digits. Returns the card.
 Future<SavedCardModel?> showAddCardSheet(BuildContext context, WidgetRef ref) {
   return showModalBottomSheet<SavedCardModel>(
     context: context,
@@ -211,7 +213,8 @@ class _AddCardSheet extends ConsumerStatefulWidget {
 class _AddCardSheetState extends ConsumerState<_AddCardSheet> {
   final _form = GlobalKey<FormState>();
   final _number = TextEditingController();
-  final _expiry = TextEditingController();
+  String? _bank;
+  bool _bankMissing = false;
   bool _saving = false;
 
   @override
@@ -219,34 +222,22 @@ class _AddCardSheetState extends ConsumerState<_AddCardSheet> {
     // Clear the number from memory as soon as the sheet closes.
     _number.clear();
     _number.dispose();
-    _expiry.dispose();
     super.dispose();
   }
 
   String get _digits => _number.text.replaceAll(RegExp(r'\D'), '');
 
-  (int, int)? _parseExpiry() {
-    final m = RegExp(r'^(\d{2})/(\d{2})$').firstMatch(_expiry.text.trim());
-    if (m == null) return null;
-    final month = int.parse(m.group(1)!);
-    final year = 2000 + int.parse(m.group(2)!);
-    if (month < 1 || month > 12) return null;
-    final now = DateTime.now();
-    if (year < now.year || (year == now.year && month < now.month) || year > now.year + 20) return null;
-    return (month, year);
-  }
-
   Future<void> _save() async {
-    if (!_form.currentState!.validate()) return;
-    final exp = _parseExpiry()!;
+    final numberOk = _form.currentState!.validate();
+    setState(() => _bankMissing = _bank == null);
+    if (!numberOk || _bank == null) return;
     setState(() => _saving = true);
     try {
       final digits = _digits;
       final card = await ref.read(paymentsRepositoryProvider).addCard(
+            bank: _bank!,
             brand: cardBrandOf(digits),
             last4: digits.substring(digits.length - 4),
-            expMonth: exp.$1,
-            expYear: exp.$2,
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.cardAdded)));
@@ -274,23 +265,39 @@ class _AddCardSheetState extends ConsumerState<_AddCardSheet> {
               const SizedBox(height: 12),
               const TestModeBanner(),
               const SizedBox(height: 16),
+              Text(l10n.chooseBank, style: QType.titleS),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final e in [...kzBanks.entries, MapEntry('other', l10n.bankOther)])
+                    ChoiceChip(
+                      label: Text(e.value),
+                      selected: _bank == e.key,
+                      onSelected: (_) => setState(() {
+                        _bank = e.key;
+                        _bankMissing = false;
+                      }),
+                    ),
+                ],
+              ),
+              if (_bankMissing) ...[
+                const SizedBox(height: 6),
+                Text(l10n.chooseBankError, style: QType.caption.copyWith(color: _c.danger)),
+              ],
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _number,
-                autofocus: true,
                 keyboardType: TextInputType.number,
                 autofillHints: const [AutofillHints.creditCardNumber],
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(19), _CardNumberFormatter()],
-                decoration: InputDecoration(labelText: l10n.cardNumber, prefixIcon: const Icon(LucideIcons.creditCard, size: 20)),
+                decoration: InputDecoration(
+                  labelText: l10n.cardNumber,
+                  hintText: '0000 0000 0000 0000',
+                  prefixIcon: const Icon(LucideIcons.creditCard, size: 20),
+                ),
                 validator: (_) => luhnValid(_digits) ? null : l10n.cardNumberInvalid,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _expiry,
-                keyboardType: TextInputType.number,
-                autofillHints: const [AutofillHints.creditCardExpirationDate],
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(4), _ExpiryFormatter()],
-                decoration: InputDecoration(labelText: l10n.cardExpiry, hintText: '12/29', prefixIcon: const Icon(LucideIcons.calendar, size: 20)),
-                validator: (_) => _parseExpiry() == null ? l10n.cardExpiryInvalid : null,
               ),
               const SizedBox(height: 20),
               FilledButton(
@@ -319,16 +326,6 @@ class _CardNumberFormatter extends TextInputFormatter {
       b.write(d[i]);
     }
     final t = b.toString();
-    return TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
-  }
-}
-
-/// "1229" → "12/29". Runs after digitsOnly.
-class _ExpiryFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
-    final d = newValue.text.replaceAll('/', '');
-    final t = d.length > 2 ? '${d.substring(0, 2)}/${d.substring(2)}' : d;
     return TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
   }
 }

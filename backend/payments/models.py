@@ -66,9 +66,25 @@ class SavedCard(models.Model):
 
     The full card number and CVV never reach this server: a real provider
     tokenises the card on its own secure form and returns a token, and the
-    test provider keeps only what is printed on a receipt (brand, last four
-    digits, expiry). `token` is the provider's handle for charging the card.
+    test provider keeps only what is printed on a receipt (bank, brand, last
+    four digits, expiry if given). `token` is the provider's handle for
+    charging the card.
     """
+    BANK_CHOICES = [
+        ('kaspi', 'Kaspi Bank'),
+        ('halyk', 'Halyk Bank'),
+        ('freedom', 'Freedom Bank'),
+        ('jusan', 'Jusan Bank'),
+        ('forte', 'ForteBank'),
+        ('bcc', 'Bank CenterCredit'),
+        ('homecredit', 'Home Credit Bank'),
+        ('bereke', 'Bereke Bank'),
+        ('eurasian', 'Eurasian Bank'),
+        ('otbasy', 'Otbasy Bank'),
+        ('rbk', 'Bank RBK'),
+        ('altyn', 'Altyn Bank'),
+        ('other', 'Другой банк'),
+    ]
     BRAND_CHOICES = [
         ('visa', 'Visa'),
         ('mastercard', 'Mastercard'),
@@ -80,10 +96,11 @@ class SavedCard(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='saved_cards')
     provider = models.CharField(max_length=50, default='test')
     token = models.CharField(max_length=200, blank=True, default='')
+    bank = models.CharField(max_length=20, choices=BANK_CHOICES, blank=True, default='')
     brand = models.CharField(max_length=20, choices=BRAND_CHOICES, default='other')
     last4 = models.CharField(max_length=4)
-    exp_month = models.PositiveSmallIntegerField()
-    exp_year = models.PositiveSmallIntegerField()
+    exp_month = models.PositiveSmallIntegerField(null=True, blank=True)
+    exp_year = models.PositiveSmallIntegerField(null=True, blank=True)
     is_default = models.BooleanField(default=False)
     is_test = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

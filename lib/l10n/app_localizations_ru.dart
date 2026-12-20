@@ -164,6 +164,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get back => 'Назад';
 
   @override
+  String get bankOther => 'Другой банк';
+
+  @override
   String get basedOnOffers => 'Основано на предложениях';
 
   @override
@@ -259,7 +262,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cardsTestBanner =>
-      'Тестовый режим. Деньги не списываются. Номер карты не покидает телефон: сохраняются только последние 4 цифры и срок действия.';
+      'Тестовый режим. Деньги не списываются. Номер карты не покидает телефон: сохраняются только банк и последние 4 цифры.';
 
   @override
   String get categories => 'Категории';
@@ -294,6 +297,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chatUnavailable => 'Чат пока недоступен';
+
+  @override
+  String get chooseBank => 'Ваш банк';
+
+  @override
+  String get chooseBankError => 'Выберите банк';
 
   @override
   String get chooseCard => 'Выберите карту';

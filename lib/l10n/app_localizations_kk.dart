@@ -163,6 +163,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get back => 'Артқа';
 
   @override
+  String get bankOther => 'Басқа банк';
+
+  @override
   String get basedOnOffers => 'Ұсыныстар негізінде';
 
   @override
@@ -258,7 +261,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get cardsTestBanner =>
-      'Сынақ режимі. Ақша алынбайды. Карта нөмірі телефоннан шықпайды: тек соңғы 4 цифр мен мерзімі сақталады.';
+      'Сынақ режимі. Ақша алынбайды. Карта нөмірі телефоннан шықпайды: тек банк пен соңғы 4 цифр сақталады.';
 
   @override
   String get categories => 'Санаттар';
@@ -293,6 +296,12 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get chatUnavailable => 'Чат әзірге қолжетімсіз';
+
+  @override
+  String get chooseBank => 'Сіздің банкіңіз';
+
+  @override
+  String get chooseBankError => 'Банкті таңдаңыз';
 
   @override
   String get chooseCard => 'Картаны таңдаңыз';

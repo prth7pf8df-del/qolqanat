@@ -162,6 +162,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get back => 'Back';
 
   @override
+  String get bankOther => 'Other bank';
+
+  @override
   String get basedOnOffers => 'Based on offers';
 
   @override
@@ -256,7 +259,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardsTestBanner =>
-      'Test mode. Nothing is charged. The card number never leaves your phone: only the last 4 digits and the expiry are saved.';
+      'Test mode. Nothing is charged. The card number never leaves your phone: only the bank and the last 4 digits are saved.';
 
   @override
   String get categories => 'Categories';
@@ -291,6 +294,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatUnavailable => 'Chat isn\'t available yet';
+
+  @override
+  String get chooseBank => 'Your bank';
+
+  @override
+  String get chooseBankError => 'Choose a bank';
 
   @override
   String get chooseCard => 'Choose a card';

@@ -43,6 +43,14 @@ class SavedCardTests(APITestCase):
         self.assertEqual(self.client.delete(f"/api/payments/cards/{second.data['id']}/").status_code, 204)
         self.assertTrue(SavedCard.objects.get(pk=first.data['id']).is_default)
 
+    def test_bank_and_number_only_is_enough(self):
+        r = self.client.post('/api/payments/cards/', {'bank': 'kaspi', 'brand': 'visa', 'last4': '4242'}, format='json')
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual(r.json()['bank'], 'kaspi')
+        self.assertIsNone(r.json()['exp_month'])
+        bad = self.client.post('/api/payments/cards/', {'bank': 'nobank', 'last4': '1111'}, format='json')
+        self.assertEqual(bad.status_code, 400)
+
     def test_full_number_and_cvv_are_refused(self):
         self.assertEqual(self.add(number='4242424242424242').status_code, 400)
         self.assertEqual(self.add(cvv='123').status_code, 400)

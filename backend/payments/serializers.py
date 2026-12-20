@@ -31,7 +31,7 @@ FORBIDDEN_CARD_FIELDS = ('number', 'pan', 'card_number', 'cvv', 'cvc', 'cvv2', '
 class SavedCardSerializer(serializers.ModelSerializer):
     class Meta:
         model = SavedCard
-        fields = ['id', 'brand', 'last4', 'exp_month', 'exp_year', 'is_default', 'is_test', 'provider', 'created_at']
+        fields = ['id', 'bank', 'brand', 'last4', 'exp_month', 'exp_year', 'is_default', 'is_test', 'provider', 'created_at']
         read_only_fields = ['id', 'is_test', 'provider', 'created_at']
 
     def to_internal_value(self, data):
@@ -49,7 +49,7 @@ class SavedCardSerializer(serializers.ModelSerializer):
         return value
 
     def validate_exp_month(self, value):
-        if not 1 <= value <= 12:
+        if value is not None and not 1 <= value <= 12:
             raise serializers.ValidationError('Месяц от 1 до 12.')
         return value
 
@@ -59,6 +59,8 @@ class SavedCardSerializer(serializers.ModelSerializer):
         if year is not None and year < 100:
             year += 2000
             attrs['exp_year'] = year
+        if (month is None) != (year is None):
+            raise serializers.ValidationError({'exp_year': 'Укажите месяц и год вместе.'})
         if month and year:
             today = datetime.date.today()
             if (year, month) < (today.year, today.month):
