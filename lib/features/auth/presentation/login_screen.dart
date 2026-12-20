@@ -186,8 +186,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       label: Text(context.l10n.continueWithGoogle),
                     ),
                     const SizedBox(height: 20),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Wrap(
+                      // Wrap: on narrow phones with large text the link moves to the next line.
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           context.l10n.noAccount,

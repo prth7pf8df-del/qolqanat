@@ -256,8 +256,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   label: Text(context.l10n.continueWithGoogle),
                 ),
                 const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  // Wrap: on narrow phones with large text the link moves to the next line.
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       context.l10n.haveAccount,

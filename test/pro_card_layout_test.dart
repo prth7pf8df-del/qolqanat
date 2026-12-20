@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qolqanat/core/theme/app_theme.dart';
@@ -7,6 +10,13 @@ import 'package:qolqanat/features/auth/data/auth_models.dart';
 import 'package:qolqanat/l10n/app_localizations.dart';
 
 void main() {
+  // Real font metrics: the default test font draws every glyph as a square
+  // and makes text far wider than on a phone.
+  setUpAll(() async {
+    final font = FontLoader('Onest')
+      ..addFont(Future.value(ByteData.sublistView(File('assets/fonts/Onest-Variable.ttf').readAsBytesSync())));
+    await font.load();
+  });
   for (final count in [0, 128]) {
     for (final loc in ['ru', 'kk', 'en']) {
       testWidgets('procard 360dp x1.3 $loc reviews=$count', (t) async {

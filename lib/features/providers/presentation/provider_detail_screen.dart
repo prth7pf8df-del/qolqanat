@@ -239,7 +239,8 @@ class ProviderDetailScreen extends ConsumerWidget {
                           child: OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                             icon: const Icon(LucideIcons.phone, size: 19),
-                            label: Text(l10n.call),
+                            // Shrinks instead of breaking the word on narrow phones.
+                            label: FittedBox(fit: BoxFit.scaleDown, child: Text(l10n.call, maxLines: 1)),
                             onPressed: () => _confirmCall(context, p.displayName, p.phone!.trim()),
                           ),
                         ),
@@ -249,7 +250,8 @@ class ProviderDetailScreen extends ConsumerWidget {
                         child: FilledButton.icon(
                           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                           icon: const Icon(LucideIcons.messageCircle, size: 19),
-                          label: Text(l10n.writeToPro),
+                          // Shrinks instead of breaking the word on narrow phones.
+                          label: FittedBox(fit: BoxFit.scaleDown, child: Text(l10n.writeToPro, maxLines: 1)),
                           // Guests are sent to sign in by the router and come back here.
                           onPressed: () => order(active.first),
                         ),
