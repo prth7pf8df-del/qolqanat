@@ -2479,6 +2479,18 @@ abstract class AppLocalizations {
   /// **'Как прошёл заказ?'**
   String get reviewHowWasIt;
 
+  /// No description provided for @reviewNeedsOrderBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отзыв можно оставить, когда этот специалист выполнит ваш заказ. Так все отзывы в приложении настоящие.'**
+  String get reviewNeedsOrderBody;
+
+  /// No description provided for @reviewNeedsOrderTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отзыв после заказа'**
+  String get reviewNeedsOrderTitle;
+
   /// No description provided for @reviewPhotosHint.
   ///
   /// In ru, this message translates to:
@@ -2490,6 +2502,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Фото до и после'**
   String get reviewPhotosTitle;
+
+  /// No description provided for @reviewSignInFirst.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите, чтобы оставить отзыв'**
+  String get reviewSignInFirst;
 
   /// No description provided for @reviewSubmit.
   ///

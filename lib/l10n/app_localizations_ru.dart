@@ -1335,11 +1335,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get reviewHowWasIt => 'Как прошёл заказ?';
 
   @override
+  String get reviewNeedsOrderBody =>
+      'Отзыв можно оставить, когда этот специалист выполнит ваш заказ. Так все отзывы в приложении настоящие.';
+
+  @override
+  String get reviewNeedsOrderTitle => 'Отзыв после заказа';
+
+  @override
   String get reviewPhotosHint =>
       'Покажите, как было и как стало. Так другим проще выбрать мастера';
 
   @override
   String get reviewPhotosTitle => 'Фото до и после';
+
+  @override
+  String get reviewSignInFirst => 'Войдите, чтобы оставить отзыв';
 
   @override
   String get reviewSubmit => 'Отправить отзыв';

@@ -1295,11 +1295,21 @@ class AppLocalizationsKk extends AppLocalizations {
   String get reviewHowWasIt => 'Тапсырыс қалай өтті?';
 
   @override
+  String get reviewNeedsOrderBody =>
+      'Бұл маман тапсырысыңызды орындағанда пікір қалдыруға болады. Осылайша қосымшадағы барлық пікір шынайы.';
+
+  @override
+  String get reviewNeedsOrderTitle => 'Тапсырыстан кейін пікір';
+
+  @override
   String get reviewPhotosHint =>
       'Жұмысқа дейін және кейін қандай болғанын көрсетіңіз. Басқаларға шебер таңдау оңай болады';
 
   @override
   String get reviewPhotosTitle => 'Дейінгі және кейінгі фото';
+
+  @override
+  String get reviewSignInFirst => 'Пікір қалдыру үшін кіріңіз';
 
   @override
   String get reviewSubmit => 'Пікір жіберу';

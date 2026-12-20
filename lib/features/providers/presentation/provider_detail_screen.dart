@@ -12,7 +12,9 @@ import '../../../ds/components.dart';
 import '../../../ds/marketplace.dart';
 import '../../../ds/tokens.dart';
 import '../../../l10n/l10n.dart';
+import '../../auth/data/auth_controller.dart';
 import '../../auth/data/auth_models.dart';
+import '../../orders/data/orders_repository.dart';
 import '../../reviews/data/reviews_repository.dart';
 import '../data/providers_repository.dart';
 
@@ -198,7 +200,14 @@ class ProviderDetailScreen extends ConsumerWidget {
                   ),
                 ),
               ],
-              SliverToBoxAdapter(child: QSectionHeader(title: l10n.reviews)),
+              SliverToBoxAdapter(
+                child: QSectionHeader(
+                  title: l10n.reviews,
+                  // Not on your own page as a pro.
+                  action: ref.watch(authControllerProvider).user?.providerProfile?.id == p.id ? null : l10n.leaveReview,
+                  onAction: () => _leaveReview(context, ref, p),
+                ),
+              ),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
                 sliver: reviewsAsync.when(
@@ -504,4 +513,61 @@ class _PortfolioViewerState extends State<_PortfolioViewer> {
       ),
     );
   }
+}
+
+/// Opens the review form for this pro's most recent completed order of the
+/// customer that has no review yet. Reviews need a real completed order, so
+/// without one it explains that instead.
+Future<void> _leaveReview(BuildContext context, WidgetRef ref, ProviderProfile p) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final user = ref.read(authControllerProvider).user;
+  if (user == null) {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.reviewSignInFirst)));
+    context.push('/login?from=${Uri.encodeComponent('/provider/${p.id}')}');
+    return;
+  }
+  List<OrderModel> done = const [];
+  try {
+    done = await ref.read(ordersRepositoryProvider).getMyOrders(status: 'completed', asProvider: false);
+  } catch (_) {}
+  if (!context.mounted) return;
+  final order = done.where((o) => o.providerId == p.id && !o.hasReview).firstOrNull;
+  if (order != null) {
+    await context.push('/review/${order.id}?providerId=${p.id}');
+    ref.invalidate(providerReviewsProvider(p.id));
+    ref.invalidate(providerDetailProvider(p.id));
+    return;
+  }
+  await showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(QSpace.page, 0, QSpace.page, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.reviewNeedsOrderTitle, style: QType.titleL),
+            const SizedBox(height: 8),
+            Text(l10n.reviewNeedsOrderBody, style: QType.body.copyWith(color: _c.inkMuted)),
+            const SizedBox(height: 18),
+            if (p.isAvailable && p.services.any((s) => s.isActive))
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    final s = p.services.firstWhere((s) => s.isActive);
+                    context.push('/create-order?providerId=${p.id}&serviceId=${s.serviceId}');
+                  },
+                  child: Text(l10n.requestTitle),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
