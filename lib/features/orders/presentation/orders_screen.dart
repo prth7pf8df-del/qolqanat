@@ -124,7 +124,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> with SingleTickerPr
                                       ),
                                     ),
                                     const SizedBox(width: 8),
-                                    StatusChip(status: o.status),
+                                    Flexible(child: StatusChip(status: o.status)),
                                   ],
                                 ),
                                 const SizedBox(height: 4),
