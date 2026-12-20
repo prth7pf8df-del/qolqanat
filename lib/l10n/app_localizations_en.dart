@@ -1319,11 +1319,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewHowWasIt => 'How did it go?';
 
   @override
+  String get reviewNeedsOrderBody =>
+      'You can review this pro once they\'ve completed your order. That keeps every review in the app genuine.';
+
+  @override
+  String get reviewNeedsOrderTitle => 'Review after an order';
+
+  @override
   String get reviewPhotosHint =>
       'Show how it was and how it turned out. It helps others choose a specialist';
 
   @override
   String get reviewPhotosTitle => 'Before and after photos';
+
+  @override
+  String get reviewSignInFirst => 'Sign in to leave a review';
 
   @override
   String get reviewSubmit => 'Submit review';
