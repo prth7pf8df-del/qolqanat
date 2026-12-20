@@ -391,6 +391,12 @@ abstract class AppLocalizations {
   /// **'Назад'**
   String get back;
 
+  /// No description provided for @bankOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другой банк'**
+  String get bankOther;
+
   /// No description provided for @basedOnOffers.
   ///
   /// In ru, this message translates to:
@@ -568,7 +574,7 @@ abstract class AppLocalizations {
   /// No description provided for @cardsTestBanner.
   ///
   /// In ru, this message translates to:
-  /// **'Тестовый режим. Деньги не списываются. Номер карты не покидает телефон: сохраняются только последние 4 цифры и срок действия.'**
+  /// **'Тестовый режим. Деньги не списываются. Номер карты не покидает телефон: сохраняются только банк и последние 4 цифры.'**
   String get cardsTestBanner;
 
   /// No description provided for @categories.
@@ -630,6 +636,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Чат пока недоступен'**
   String get chatUnavailable;
+
+  /// No description provided for @chooseBank.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваш банк'**
+  String get chooseBank;
+
+  /// No description provided for @chooseBankError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите банк'**
+  String get chooseBankError;
 
   /// No description provided for @chooseCard.
   ///

@@ -216,14 +216,14 @@ class _MethodCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.selected,
-    this.enabled = true,
     this.onTap,
   });
   final IconData icon;
   final String title;
   final String subtitle;
   final bool selected;
-  final bool enabled;
+  // Once a payment exists the other method is shown dimmed.
+  bool get enabled => onTap != null || selected;
   final VoidCallback? onTap;
 
   @override
