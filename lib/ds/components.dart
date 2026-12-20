@@ -371,7 +371,16 @@ class QRating extends StatelessWidget {
         children: [
           Icon(LucideIcons.sparkles, size: 14, color: _c.accent),
           const SizedBox(width: 4),
-          Text(l10n.newPro, style: QType.caption.copyWith(color: muted, fontWeight: FontWeight.w600)),
+          // Flexible: on narrow phones with large text the card leaves
+          // less room than the label needs.
+          Flexible(
+            child: Text(
+              l10n.newPro,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: QType.caption.copyWith(color: muted, fontWeight: FontWeight.w600),
+            ),
+          ),
         ],
       );
     }
@@ -385,7 +394,14 @@ class QRating extends StatelessWidget {
           style: QType.label.copyWith(color: fg, fontSize: 13),
         ),
         const SizedBox(width: 4),
-        Text('(${l10n.reviewsCount(count)})', style: QType.caption.copyWith(color: muted)),
+        Flexible(
+          child: Text(
+            '(${l10n.reviewsCount(count)})',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: QType.caption.copyWith(color: muted),
+          ),
+        ),
       ],
     );
   }
