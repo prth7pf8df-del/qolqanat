@@ -25,11 +25,22 @@ abstract final class ShellTab {
   static const profile = 4;
 }
 
-class AppShell extends ConsumerWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  /// Tabs opened so far. A tab is built the first time it is opened, not
+  /// at start-up, so launching the app doesn't load the map and every
+  /// tab's data at once. Opened tabs stay alive and keep their scroll.
+  final _opened = <int>{};
+  (bool, bool)? _mode;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final user = ref.watch(authControllerProvider).user;
     final isGuest = user == null;
@@ -83,6 +94,12 @@ class AppShell extends ConsumerWidget {
     }
 
     final safeIndex = index >= pages.length ? 0 : index;
+    final mode = (isProviderMode, isGuest);
+    if (mode != _mode) {
+      _mode = mode;
+      _opened.clear();
+    }
+    _opened.add(safeIndex);
 
     return Scaffold(
       extendBody: true,
@@ -91,9 +108,12 @@ class AppShell extends ConsumerWidget {
         duration: const Duration(milliseconds: 220),
         switchInCurve: Curves.easeOutCubic,
         child: IndexedStack(
-          key: ValueKey((isProviderMode, isGuest)),
+          key: ValueKey(mode),
           index: safeIndex,
-          children: pages,
+          children: [
+            for (var i = 0; i < pages.length; i++)
+              _opened.contains(i) ? pages[i] : const SizedBox.shrink(),
+          ],
         ),
       ),
       bottomNavigationBar: QNavBar(

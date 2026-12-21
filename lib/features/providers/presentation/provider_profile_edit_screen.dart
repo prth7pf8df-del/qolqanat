@@ -137,16 +137,19 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
+          // Scrolls when the keyboard leaves too little room.
+          scrollable: true,
           title: Text(picked.localizedName(Localizations.localeOf(context).languageCode)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
                 initialValue: pricingType,
+                isExpanded: true,
                 decoration: InputDecoration(labelText: context.l10n.price),
                 items: [
                   DropdownMenuItem(value: 'fixed', child: Text(context.l10n.priceFixed)),
-                  DropdownMenuItem(value: 'on_request', child: Text(context.l10n.priceNegotiable)),
+                  DropdownMenuItem(value: 'on_request', child: Text(context.l10n.priceNegotiable, overflow: TextOverflow.ellipsis)),
                 ],
                 onChanged: (value) => setS(() => pricingType = value ?? 'on_request'),
               ),
@@ -198,16 +201,19 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
+          // Scrolls when the keyboard leaves too little room.
+          scrollable: true,
           title: Text(service['service_name']?.toString() ?? context.l10n.service),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
                 initialValue: pricingType,
+                isExpanded: true,
                 decoration: InputDecoration(labelText: context.l10n.price),
                 items: [
                   DropdownMenuItem(value: 'fixed', child: Text(context.l10n.priceFixed)),
-                  DropdownMenuItem(value: 'on_request', child: Text(context.l10n.priceNegotiable)),
+                  DropdownMenuItem(value: 'on_request', child: Text(context.l10n.priceNegotiable, overflow: TextOverflow.ellipsis)),
                 ],
                 onChanged: (value) => setDialogState(() => pricingType = value ?? 'on_request'),
               ),
@@ -222,6 +228,7 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: unit,
+                isExpanded: true,
                 decoration: InputDecoration(labelText: context.l10n.priceUnit),
                 items: [
                   DropdownMenuItem(value: 'за услугу', child: Text(context.l10n.perServiceTitle)),
