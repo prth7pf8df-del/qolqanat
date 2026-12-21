@@ -179,6 +179,7 @@
   "filterCompleted": "Аяқталған",
   "filterInProgress": "Орындалуда",
   "filterPending": "Күтуде",
+  "findNearestHint": "Ең жақын маманды табу үшін орналасқан жеріңізді анықтаңыз",
   "findOtherPros": "Маман іздеу",
   "findService": "Қызмет табу",
   "findServiceInCategory": "Осы санаттағы қызметті табу",
@@ -210,6 +211,7 @@
   "lastName": "Тегі",
   "leaveReview": "Пікір қалдыру",
   "locationDetect": "Орналасқан жерімді анықтау",
+  "locationDetectShort": "Анықтау",
   "locationDetecting": "Анықтап жатырмыз...",
   "locationErrorDenied": "Геолокацияға рұқсат берілмеді. Қала бойынша іздеуге болады.",
   "locationErrorDeniedForever": "Геолокацияға рұқсат телефон баптауларында тыйым салынған. Сол жерден рұқсат етіңіз немесе қала бойынша іздеңіз.",
@@ -253,6 +255,8 @@
   "navProfile": "Профиль",
   "navSearch": "Іздеу",
   "navWorkspace": "Кабинет",
+  "nearestOpen": "Профильді ашу",
+  "nearestPro": "Ең жақын маман",
   "needsInspection": "Қарап шығу қажет",
   "newPro": "Жаңа маман",
   "newProperty": "Жаңа нысан",
@@ -463,6 +467,7 @@
   "servicesNotFound": "Қызметтер табылмады",
   "settingsCity": "Қала",
   "settingsLanguage": "Тіл",
+  "showMyLocation": "Мен қайдамын",
   "signIn": "Кіру",
   "signInToOrder": "Кіріп, тапсырыс беру",
   "skillsLabel": "Дағдылар: {skills}",
@@ -536,5 +541,6 @@
   "writeToPro": "Жазу",
   "yearsExperience": "{years} жыл тәжірибе",
   "yearsShort": "{years} ж.",
-  "yes": "Иә"
+  "yes": "Иә",
+  "youAreHere": "Сіз осындасыз"
 }

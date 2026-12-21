@@ -593,6 +593,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filterPending => 'Ожидают';
 
   @override
+  String get findNearestHint =>
+      'Определите, где вы, чтобы найти ближайшего специалиста';
+
+  @override
   String get findOtherPros => 'Найти специалиста';
 
   @override
@@ -692,6 +696,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get locationDetect => 'Определить моё местоположение';
+
+  @override
+  String get locationDetectShort => 'Определить';
 
   @override
   String get locationDetecting => 'Определяем...';
@@ -832,6 +839,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get navWorkspace => 'Кабинет';
+
+  @override
+  String get nearestOpen => 'Открыть профиль';
+
+  @override
+  String get nearestPro => 'Ближайший специалист';
 
   @override
   String get needsInspection => 'Нужен осмотр';
@@ -1579,6 +1592,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsLanguage => 'Язык';
 
   @override
+  String get showMyLocation => 'Показать, где я';
+
+  @override
   String get signIn => 'Войти';
 
   @override
@@ -1823,4 +1839,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get yes => 'Да';
+
+  @override
+  String get youAreHere => 'Вы здесь';
 }

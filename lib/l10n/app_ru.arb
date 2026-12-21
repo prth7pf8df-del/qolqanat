@@ -249,6 +249,7 @@
   "filterCompleted": "Завершены",
   "filterInProgress": "В работе",
   "filterPending": "Ожидают",
+  "findNearestHint": "Определите, где вы, чтобы найти ближайшего специалиста",
   "findOtherPros": "Найти специалиста",
   "findService": "Найти услугу",
   "findServiceInCategory": "Найти услугу этой категории",
@@ -294,6 +295,7 @@
   "lastName": "Фамилия",
   "leaveReview": "Оставить отзыв",
   "locationDetect": "Определить моё местоположение",
+  "locationDetectShort": "Определить",
   "locationDetecting": "Определяем...",
   "locationErrorDenied": "Доступ к геолокации не предоставлен. Можно искать по городу.",
   "locationErrorDeniedForever": "Доступ к геолокации запрещён в настройках телефона. Разрешите его там или ищите по городу.",
@@ -344,6 +346,8 @@
   "navProfile": "Профиль",
   "navSearch": "Поиск",
   "navWorkspace": "Кабинет",
+  "nearestOpen": "Открыть профиль",
+  "nearestPro": "Ближайший специалист",
   "needsInspection": "Нужен осмотр",
   "newPro": "Новый специалист",
   "newProperty": "Новый объект",
@@ -645,6 +649,7 @@
   "servicesNotFound": "Услуги не найдены",
   "settingsCity": "Город",
   "settingsLanguage": "Язык",
+  "showMyLocation": "Показать, где я",
   "signIn": "Войти",
   "signInToOrder": "Войти и заказать",
   "skillsLabel": "Навыки: {skills}",
@@ -753,5 +758,6 @@
       }
     }
   },
-  "yes": "Да"
+  "yes": "Да",
+  "youAreHere": "Вы здесь"
 }

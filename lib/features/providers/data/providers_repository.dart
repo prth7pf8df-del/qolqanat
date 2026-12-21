@@ -31,6 +31,9 @@ class ProvidersRepository {
         if (filters?['min_experience']?.isNotEmpty == true)
           'min_experience': filters!['min_experience'],
         if (filters?['city']?.isNotEmpty == true) 'city': filters!['city'],
+        // A precise point: the API then returns distance_km and sorts by it.
+        for (final key in const ['lat', 'lng', 'radius_km'])
+          if (filters?[key]?.isNotEmpty == true) key: filters![key],
         if (filters?['verified'] == 'true') 'verified': 'true',
         'ordering': ?ordering,
       },
