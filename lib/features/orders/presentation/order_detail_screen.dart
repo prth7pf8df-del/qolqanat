@@ -339,6 +339,7 @@ class _Actions extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(context.l10n.cancelOrderConfirm),
         content: TextField(controller: ctrl, decoration: InputDecoration(labelText: context.l10n.reasonOptional)),
         actions: [

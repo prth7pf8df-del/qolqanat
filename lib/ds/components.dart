@@ -140,24 +140,44 @@ class QPhoto extends StatelessWidget {
     Widget image;
     if (src.isEmpty) {
       image = placeholder;
-    } else if (src.startsWith('http')) {
-      image = CachedNetworkImage(
-        imageUrl: src,
-        width: width,
-        height: height,
-        fit: fit,
-        fadeInDuration: QMotion.of(context, QMotion.state),
-        placeholder: (_, _) => placeholder,
-        errorWidget: (_, _, _) => placeholder,
-      );
     } else {
-      image = Image.asset(
-        src,
-        width: width,
-        height: height,
-        fit: fit,
-        errorBuilder: (_, _, _) => placeholder,
-      );
+      // Decode the photo at about the size it is shown, not at its full
+      // resolution: a 1080 px photo in a 48 px thumbnail otherwise costs
+      // megabytes of memory and a long decode that makes scrolling stutter.
+      Widget photo(double? boxWidth, double? boxHeight) {
+        final decodeWidth = _decodeWidth(context, boxWidth, boxHeight);
+        if (src.startsWith('http')) {
+          return CachedNetworkImage(
+            imageUrl: src,
+            width: width,
+            height: height,
+            fit: fit,
+            memCacheWidth: decodeWidth,
+            fadeInDuration: QMotion.of(context, QMotion.state),
+            placeholder: (_, _) => placeholder,
+            errorWidget: (_, _, _) => placeholder,
+          );
+        }
+        return Image.asset(
+          src,
+          width: width,
+          height: height,
+          fit: fit,
+          cacheWidth: decodeWidth,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => placeholder,
+        );
+      }
+
+      final fixedWidth = width != null && width!.isFinite;
+      image = fixedWidth
+          ? photo(width, height)
+          : LayoutBuilder(
+              builder: (_, constraints) => photo(
+                constraints.maxWidth,
+                height ?? constraints.maxHeight,
+              ),
+            );
     }
     if (overlay) {
       image = Stack(
@@ -184,6 +204,20 @@ class QPhoto extends StatelessWidget {
       borderRadius: BorderRadius.circular(radius),
       child: image,
     );
+  }
+}
+
+extension on QPhoto {
+  /// Width in physical pixels to decode the photo at, or null to keep the
+  /// photo's own size when the box has no known width.
+  ///
+  /// With [BoxFit.cover] a landscape photo in a square or tall box is
+  /// sized by its height, so the width allows for photos up to 3:2.
+  int? _decodeWidth(BuildContext context, double? w, double? h) {
+    if (w == null || !w.isFinite || w <= 0) return null;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final logical = h != null && h.isFinite && h > 0 && h * 1.5 > w ? h * 1.5 : w;
+    return (logical * dpr).ceil();
   }
 }
 
@@ -224,6 +258,8 @@ class QAvatar extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.cover,
+        // Decoded near its shown size; 1.5x leaves room for landscape photos.
+        memCacheWidth: (size * 1.5 * MediaQuery.devicePixelRatioOf(context)).ceil(),
         placeholder: (_, _) => fallback,
         errorWidget: (_, _, _) => fallback,
       ),
@@ -537,7 +573,10 @@ class _QSkeletonState extends State<QSkeleton> with SingleTickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
+    // Own layer, so each shimmer frame repaints only this block and not
+    // the whole screen around it.
+    return RepaintBoundary(
+      child: AnimatedBuilder(
       animation: _ctrl,
       builder: (context, _) {
         final t = _ctrl.value;
@@ -554,6 +593,7 @@ class _QSkeletonState extends State<QSkeleton> with SingleTickerProviderStateMix
           ),
         );
       },
+      ),
     );
   }
 }
