@@ -1171,6 +1171,12 @@ abstract class AppLocalizations {
   /// **'Ожидают'**
   String get filterPending;
 
+  /// No description provided for @findNearestHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Определите, где вы, чтобы найти ближайшего специалиста'**
+  String get findNearestHint;
+
   /// No description provided for @findOtherPros.
   ///
   /// In ru, this message translates to:
@@ -1356,6 +1362,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Определить моё местоположение'**
   String get locationDetect;
+
+  /// No description provided for @locationDetectShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Определить'**
+  String get locationDetectShort;
 
   /// No description provided for @locationDetecting.
   ///
@@ -1614,6 +1626,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Кабинет'**
   String get navWorkspace;
+
+  /// No description provided for @nearestOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть профиль'**
+  String get nearestOpen;
+
+  /// No description provided for @nearestPro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайший специалист'**
+  String get nearestPro;
 
   /// No description provided for @needsInspection.
   ///
@@ -2875,6 +2899,12 @@ abstract class AppLocalizations {
   /// **'Язык'**
   String get settingsLanguage;
 
+  /// No description provided for @showMyLocation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать, где я'**
+  String get showMyLocation;
+
   /// No description provided for @signIn.
   ///
   /// In ru, this message translates to:
@@ -3318,6 +3348,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Да'**
   String get yes;
+
+  /// No description provided for @youAreHere.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы здесь'**
+  String get youAreHere;
 }
 
 class _AppLocalizationsDelegate

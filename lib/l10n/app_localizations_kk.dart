@@ -587,6 +587,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get filterPending => 'Күтуде';
 
   @override
+  String get findNearestHint =>
+      'Ең жақын маманды табу үшін орналасқан жеріңізді анықтаңыз';
+
+  @override
   String get findOtherPros => 'Маман іздеу';
 
   @override
@@ -685,6 +689,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get locationDetect => 'Орналасқан жерімді анықтау';
+
+  @override
+  String get locationDetectShort => 'Анықтау';
 
   @override
   String get locationDetecting => 'Анықтап жатырмыз...';
@@ -825,6 +832,12 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get navWorkspace => 'Кабинет';
+
+  @override
+  String get nearestOpen => 'Профильді ашу';
+
+  @override
+  String get nearestPro => 'Ең жақын маман';
 
   @override
   String get needsInspection => 'Қарап шығу қажет';
@@ -1518,6 +1531,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get settingsLanguage => 'Тіл';
 
   @override
+  String get showMyLocation => 'Мен қайдамын';
+
+  @override
   String get signIn => 'Кіру';
 
   @override
@@ -1756,4 +1772,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get yes => 'Иә';
+
+  @override
+  String get youAreHere => 'Сіз осындасыз';
 }

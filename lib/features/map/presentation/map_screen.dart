@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -33,6 +34,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   sdk.MapWidgetController? _controller;
   sdk.MapObjectManager? _objectManager;
   sdk.Image? _markerIcon;
+  sdk.Image? _nearestIcon;
+  sdk.Image? _meIcon;
 
   /// Set when the map can't be shown: `sdk` when the 2GIS SDK did not
   /// initialise (usually a missing key), otherwise the load error text.
@@ -80,13 +83,18 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       final map = await _controller!.mapAsync;
       if (!mounted) return;
       _objectManager = sdk.MapObjectManager(map);
-      try {
-        _markerIcon = await sdk.ImageLoader(
-          ctx,
-        ).loadSVGFromAsset('assets/icons/marker.svg');
-      } catch (_) {
-        _markerIcon = null; // map still works without custom markers
+      final loader = sdk.ImageLoader(ctx);
+      Future<sdk.Image?> load(String name) async {
+        try {
+          return await loader.loadSVGFromAsset('assets/icons/$name.svg');
+        } catch (_) {
+          return null; // map still works without custom markers
+        }
       }
+
+      _markerIcon = await load('marker');
+      _nearestIcon = await load('marker_nearest');
+      _meIcon = await load('me');
       setState(() => _mapReady = true);
       _renderMarkers(_lastProviders);
     } catch (e) {
@@ -101,9 +109,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     if (mgr == null) return;
     mgr.removeAll();
     final markers = <sdk.Marker>[];
+    final nearest = nearestProvider(providers);
     for (final p in providers) {
       if (p.latitude == null || p.longitude == null) continue;
-      if (_markerIcon == null) continue;
+      final isNearest = nearest != null && p.id == nearest.id;
+      final icon = isNearest ? (_nearestIcon ?? _markerIcon) : _markerIcon;
+      if (icon == null) continue;
       try {
         markers.add(
           sdk.Marker(
@@ -112,9 +123,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 latitude: sdk.Latitude(p.latitude!),
                 longitude: sdk.Longitude(p.longitude!),
               ),
-              icon: _markerIcon!,
+              icon: icon,
               anchor: const sdk.Anchor(x: 0.5, y: 1.0),
-              iconWidth: const sdk.LogicalPixel(28),
+              iconWidth: sdk.LogicalPixel(isNearest ? 36 : 28),
               text: p.displayName,
               userData: p.id,
             ),
@@ -123,6 +134,26 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       } catch (_) {
         // Skip marker if SDK API differs; map/list remain functional.
       }
+    }
+    // "You are here": the point the search is measured from.
+    final loc = ref.read(locationControllerProvider);
+    if (loc.hasCoordinates && _meIcon != null) {
+      try {
+        markers.add(
+          sdk.Marker(
+            sdk.MarkerOptions(
+              position: sdk.GeoPointWithElevation(
+                latitude: sdk.Latitude(loc.lat!),
+                longitude: sdk.Longitude(loc.lng!),
+              ),
+              icon: _meIcon!,
+              anchor: const sdk.Anchor(x: 0.5, y: 0.5),
+              iconWidth: const sdk.LogicalPixel(30),
+              text: context.l10n.youAreHere,
+            ),
+          ),
+        );
+      } catch (_) {}
     }
     if (markers.isNotEmpty) {
       try {
@@ -134,6 +165,37 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   void _moveToProvider(ProviderProfile p) {
     if (p.latitude == null || p.longitude == null) return;
     _moveTo(p.latitude!, p.longitude!, 15);
+  }
+
+  /// Frames both the person and [p] so the way between them is visible.
+  void _showMeAndProvider(ProviderProfile p) {
+    final loc = ref.read(locationControllerProvider);
+    if (!loc.hasCoordinates || p.latitude == null || p.longitude == null) {
+      _moveToProvider(p);
+      return;
+    }
+    _moveTo(
+      (loc.lat! + p.latitude!) / 2,
+      (loc.lng! + p.longitude!) / 2,
+      zoomToFit(p.distanceKm ?? 1),
+    );
+  }
+
+  /// Reads the device location; the camera follows through the listener
+  /// in [build]. Problems are shown as a snackbar.
+  Future<void> _locateMe() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final ctrl = ref.read(locationControllerProvider.notifier);
+    await ctrl.useCurrentLocation();
+    if (!mounted) return;
+    final loc = ref.read(locationControllerProvider);
+    final issue = loc.issueMessage(l10n);
+    if (issue != null) {
+      messenger.showSnackBar(SnackBar(content: Text(issue)));
+    } else if (loc.hasCoordinates) {
+      _moveTo(loc.lat!, loc.lng!, 14);
+    }
   }
 
   void _moveTo(double lat, double lng, double zoom) {
@@ -253,6 +315,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     });
 
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final nearest = loc.hasCoordinates
+        ? nearestProvider(providersAsync.valueOrNull ?? const [])
+        : null;
 
     final list = CustomScrollView(
       slivers: [
@@ -266,6 +331,25 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               itemBuilder: (context, i) => ServiceRow(
                 service: matchingServices[i],
                 onTap: () => context.push('/service/${matchingServices[i].id}'),
+              ),
+            ),
+          ),
+        ],
+        if (!loc.hasCoordinates)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(QSpace.page, 8, QSpace.page, 0),
+            sliver: SliverToBoxAdapter(
+              child: _LocatePrompt(loading: loc.loading, onLocate: _locateMe),
+            ),
+          ),
+        if (nearest != null) ...[
+          SliverToBoxAdapter(child: QSectionHeader(title: l10n.nearestPro)),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: QSpace.page),
+            sliver: SliverToBoxAdapter(
+              child: ProCard(
+                provider: nearest,
+                onTap: () => context.push('/provider/${nearest.id}'),
               ),
             ),
           ),
@@ -292,27 +376,35 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 onRetry: () => ref.invalidate(providersListProvider(params)),
               ),
             ),
-            data: (items) => items.isEmpty
-                ? SliverToBoxAdapter(
-                    child: QMessage(
-                      compact: true,
-                      icon: LucideIcons.userSearch,
-                      title: l10n.prosEmptyTitle,
-                      message: loc.hasCoordinates
-                          ? l10n.prosEmptyNearbyHint
-                          : l10n.prosEmptyCityHint,
-                      action: l10n.changeLocation,
-                      onAction: () => context.push('/address-select'),
-                    ),
-                  )
-                : SliverList.separated(
-                    itemCount: items.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, i) => ProCard(
-                      provider: items[i],
-                      onTap: () => context.push('/provider/${items[i].id}'),
-                    ),
-                  ),
+            data: (all) {
+              // The nearest one already has its own card above.
+              final items = nearest == null
+                  ? all
+                  : all.where((p) => p.id != nearest.id).toList();
+              return items.isEmpty && nearest != null
+                  ? const SliverToBoxAdapter(child: SizedBox.shrink())
+                  : items.isEmpty
+                  ? SliverToBoxAdapter(
+                      child: QMessage(
+                        compact: true,
+                        icon: LucideIcons.userSearch,
+                        title: l10n.prosEmptyTitle,
+                        message: loc.hasCoordinates
+                            ? l10n.prosEmptyNearbyHint
+                            : l10n.prosEmptyCityHint,
+                        action: l10n.changeLocation,
+                        onAction: () => context.push('/address-select'),
+                      ),
+                    )
+                  : SliverList.separated(
+                      itemCount: items.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (context, i) => ProCard(
+                        provider: items[i],
+                        onTap: () => context.push('/provider/${items[i].id}'),
+                      ),
+                    );
+            },
           ),
         ),
         SliverToBoxAdapter(child: SizedBox(height: 24 + bottomInset)),
@@ -326,6 +418,43 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         : Stack(
             children: [
               sdk.MapWidget(sdkContext: dgisContext!, controller: _controller!),
+              Positioned(
+                left: QSpace.page,
+                right: QSpace.page,
+                top: 8,
+                child: nearest != null
+                    ? _NearestBanner(
+                        provider: nearest,
+                        onTap: () => _showMeAndProvider(nearest),
+                        onOpen: () => context.push('/provider/${nearest.id}'),
+                      )
+                    : !loc.hasCoordinates
+                    ? _LocatePrompt(loading: loc.loading, onLocate: _locateMe)
+                    : const SizedBox.shrink(),
+              ),
+              Positioned(
+                right: QSpace.page,
+                bottom: 40 + bottomInset + _MapProCard.heightFor(context) + 12,
+                child: Material(
+                  color: Colors.transparent,
+                  elevation: 3,
+                  shape: const CircleBorder(),
+                  child: loc.loading
+                      ? const SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: Padding(
+                            padding: EdgeInsets.all(12),
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : QGlassButton(
+                          icon: LucideIcons.locateFixed,
+                          tooltip: l10n.showMyLocation,
+                          onPressed: _locateMe,
+                        ),
+                ),
+              ),
               Positioned(
                 left: 0,
                 right: 0,
@@ -347,6 +476,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                             width: 280,
                             child: _MapProCard(
                               provider: items[i],
+                              nearest: items[i].id == nearest?.id,
                               onTap: () {
                                 _moveToProvider(items[i]);
                                 context.push('/provider/${items[i].id}');
@@ -515,9 +645,16 @@ List<String> searchTerms(String query) {
 
 /// One-line specialist card for the carousel over the map.
 class _MapProCard extends StatelessWidget {
-  const _MapProCard({required this.provider, required this.onTap});
+  const _MapProCard({
+    required this.provider,
+    required this.onTap,
+    this.nearest = false,
+  });
   final ProviderProfile provider;
   final VoidCallback onTap;
+
+  /// Marks the specialist closest to the person.
+  final bool nearest;
 
   static double heightFor(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
@@ -568,7 +705,123 @@ class _MapProCard extends StatelessWidget {
               ],
             ),
           ),
+          if (nearest) ...[
+            Icon(
+              LucideIcons.navigation,
+              size: 18,
+              color: c.brand,
+              semanticLabel: l10n.nearestPro,
+            ),
+            const SizedBox(width: 4),
+          ],
           Icon(LucideIcons.chevronRight, size: 18, color: c.inkSubtle),
+        ],
+      ),
+    );
+  }
+}
+
+/// The specialist with the smallest known distance, or null when no
+/// distances are known (no precise point, or nobody has coordinates).
+ProviderProfile? nearestProvider(List<ProviderProfile> providers) {
+  ProviderProfile? best;
+  for (final p in providers) {
+    final d = p.distanceKm;
+    if (d == null) continue;
+    if (best == null || d < best.distanceKm!) best = p;
+  }
+  return best;
+}
+
+/// A map zoom at which two points [distanceKm] apart both fit on a phone
+/// screen with some margin.
+double zoomToFit(double distanceKm) {
+  // About 47 000 km fit across ~400 logical px at zoom 0 at our latitudes.
+  final span = math.max(distanceKm, 0.2) * 2.5;
+  return (math.log(47000 / span) / math.ln2).clamp(10.0, 16.0);
+}
+
+/// Asks for the device location so the nearest specialist can be found.
+class _LocatePrompt extends StatelessWidget {
+  const _LocatePrompt({required this.loading, required this.onLocate});
+  final bool loading;
+  final VoidCallback onLocate;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = QColors.light;
+    final l10n = context.l10n;
+    return QCard(
+      padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+      child: Row(
+        children: [
+          Icon(LucideIcons.locateFixed, size: 22, color: c.brand),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              l10n.findNearestHint,
+              style: QType.caption.copyWith(color: c.inkMuted),
+            ),
+          ),
+          const SizedBox(width: 8),
+          FilledButton(
+            onPressed: loading ? null : onLocate,
+            child: Text(
+              loading ? l10n.locationDetecting : l10n.locationDetectShort,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Banner over the map naming the closest specialist and the distance.
+class _NearestBanner extends StatelessWidget {
+  const _NearestBanner({
+    required this.provider,
+    required this.onTap,
+    required this.onOpen,
+  });
+  final ProviderProfile provider;
+  final VoidCallback onTap;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = QColors.light;
+    final l10n = context.l10n;
+    final d = provider.distanceKm!;
+    return QCard(
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+      child: Row(
+        children: [
+          Icon(LucideIcons.navigation, size: 22, color: c.brand),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.nearestPro,
+                  style: QType.caption.copyWith(color: c.inkMuted),
+                ),
+                Text(
+                  '${provider.displayName} · ${l10n.kmFromYou(d.toStringAsFixed(d < 10 ? 1 : 0))}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: QType.titleS,
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.nearestOpen,
+            onPressed: onOpen,
+            icon: Icon(LucideIcons.chevronRight, color: c.inkSubtle),
+          ),
         ],
       ),
     );

@@ -179,6 +179,7 @@
   "filterCompleted": "Completed",
   "filterInProgress": "In progress",
   "filterPending": "Pending",
+  "findNearestHint": "Share where you are to find the nearest pro",
   "findOtherPros": "Find a pro",
   "findService": "Find a service",
   "findServiceInCategory": "Find a service in this category",
@@ -210,6 +211,7 @@
   "lastName": "Last name",
   "leaveReview": "Leave a review",
   "locationDetect": "Use my location",
+  "locationDetectShort": "Locate",
   "locationDetecting": "Locating...",
   "locationErrorDenied": "Location access was not granted. You can still search by city.",
   "locationErrorDeniedForever": "Location access is blocked in your phone settings. Allow it there or search by city.",
@@ -253,6 +255,8 @@
   "navProfile": "Profile",
   "navSearch": "Search",
   "navWorkspace": "Workspace",
+  "nearestOpen": "Open profile",
+  "nearestPro": "Nearest pro",
   "needsInspection": "Inspection needed",
   "newPro": "New pro",
   "newProperty": "New property",
@@ -463,6 +467,7 @@
   "servicesNotFound": "No services found",
   "settingsCity": "City",
   "settingsLanguage": "Language",
+  "showMyLocation": "Show where I am",
   "signIn": "Sign in",
   "signInToOrder": "Sign in to book",
   "skillsLabel": "Skills: {skills}",
@@ -536,5 +541,6 @@
   "writeToPro": "Message",
   "yearsExperience": "{years, plural, one{{years} year of experience} other{{years} years of experience}}",
   "yearsShort": "{years} yr",
-  "yes": "Yes"
+  "yes": "Yes",
+  "youAreHere": "You are here"
 }

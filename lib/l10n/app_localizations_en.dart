@@ -590,6 +590,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterPending => 'Pending';
 
   @override
+  String get findNearestHint => 'Share where you are to find the nearest pro';
+
+  @override
   String get findOtherPros => 'Find a pro';
 
   @override
@@ -689,6 +692,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationDetect => 'Use my location';
+
+  @override
+  String get locationDetectShort => 'Locate';
 
   @override
   String get locationDetecting => 'Locating...';
@@ -827,6 +833,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navWorkspace => 'Workspace';
+
+  @override
+  String get nearestOpen => 'Open profile';
+
+  @override
+  String get nearestPro => 'Nearest pro';
 
   @override
   String get needsInspection => 'Inspection needed';
@@ -1554,6 +1566,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguage => 'Language';
 
   @override
+  String get showMyLocation => 'Show where I am';
+
+  @override
   String get signIn => 'Sign in';
 
   @override
@@ -1795,4 +1810,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yes => 'Yes';
+
+  @override
+  String get youAreHere => 'You are here';
 }
