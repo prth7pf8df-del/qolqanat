@@ -148,7 +148,7 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
                 isExpanded: true,
                 decoration: InputDecoration(labelText: context.l10n.price),
                 items: [
-                  DropdownMenuItem(value: 'fixed', child: Text(context.l10n.priceFixed)),
+                  DropdownMenuItem(value: 'fixed', child: Text(context.l10n.priceFixed, overflow: TextOverflow.ellipsis)),
                   DropdownMenuItem(value: 'on_request', child: Text(context.l10n.priceNegotiable, overflow: TextOverflow.ellipsis)),
                 ],
                 onChanged: (value) => setS(() => pricingType = value ?? 'on_request'),
@@ -212,7 +212,7 @@ class _ProviderProfileEditScreenState extends ConsumerState<ProviderProfileEditS
                 isExpanded: true,
                 decoration: InputDecoration(labelText: context.l10n.price),
                 items: [
-                  DropdownMenuItem(value: 'fixed', child: Text(context.l10n.priceFixed)),
+                  DropdownMenuItem(value: 'fixed', child: Text(context.l10n.priceFixed, overflow: TextOverflow.ellipsis)),
                   DropdownMenuItem(value: 'on_request', child: Text(context.l10n.priceNegotiable, overflow: TextOverflow.ellipsis)),
                 ],
                 onChanged: (value) => setDialogState(() => pricingType = value ?? 'on_request'),
