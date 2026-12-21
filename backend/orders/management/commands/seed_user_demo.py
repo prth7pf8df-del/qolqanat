@@ -4,6 +4,10 @@ of the app can be shown on it.
     python manage.py seed_user_demo --email someone@example.com            # add
     python manage.py seed_user_demo --email someone@example.com --dry-run  # plan only
     python manage.py seed_user_demo --email someone@example.com --remove   # delete it
+    python manage.py seed_user_demo --from-env   # emails from DEMO_SEED_EMAILS, e.g. before the server starts
+
+--from-env never fails a deploy: with DEMO_SEED_EMAILS unset it does nothing,
+and an unknown email or any error is only reported.
 
 What it adds for that user (all in Kyzylorda, dated in the past):
   * completed orders with a full status history, a chat with the specialist,
@@ -18,6 +22,7 @@ first); any other specialist offering a matching service is used otherwise.
 Every row it makes carries a demo-seed marker, so --remove deletes exactly
 what it added and nothing else. Running it twice does not add duplicates.
 """
+import os
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -210,12 +215,27 @@ class Command(BaseCommand):
     help = 'Fill one customer account with demo orders, chats, receipts, AI analyses and price estimates.'
 
     def add_arguments(self, parser):
-        parser.add_argument('--email', required=True)
+        parser.add_argument('--email')
+        parser.add_argument('--from-env', action='store_true',
+                            help='Seed each comma-separated email in DEMO_SEED_EMAILS; never fails.')
         parser.add_argument('--remove', action='store_true')
         parser.add_argument('--dry-run', action='store_true')
 
+    def handle(self, *args, email=None, from_env=False, remove=False, dry_run=False, **options):
+        if from_env:
+            emails = [e.strip() for e in os.getenv('DEMO_SEED_EMAILS', '').split(',') if e.strip()]
+            for e in emails:
+                try:
+                    self.run(e, remove, dry_run)
+                except Exception as exc:  # a demo seed must never block a deploy
+                    self.stderr.write(f'demo seed for {e} skipped: {exc}')
+            return
+        if not email:
+            raise CommandError('Pass --email or --from-env.')
+        self.run(email, remove, dry_run)
+
     @transaction.atomic
-    def handle(self, *args, email, remove=False, dry_run=False, **options):
+    def run(self, email, remove, dry_run):
         user = get_user_model().objects.filter(email__iexact=email.strip()).first()
         if user is None:
             raise CommandError(f'No user with email {email}. Ask them to sign in to the app once first.')
