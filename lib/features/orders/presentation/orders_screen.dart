@@ -135,13 +135,31 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> with SingleTickerPr
                                   style: QType.caption.copyWith(color: c.inkMuted, fontSize: 12.5),
                                 ),
                                 const SizedBox(height: 10),
-                                Row(
+                                // Price and date share one line when they fit;
+                                // on a narrow phone the date moves under the
+                                // price instead of overflowing the card.
+                                Wrap(
+                                  alignment: WrapAlignment.spaceBetween,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: 8,
+                                  runSpacing: 4,
                                   children: [
                                     Text(formatPrice(o.price), style: QType.label.copyWith(color: c.forest)),
-                                    const Spacer(),
-                                    Icon(LucideIcons.clock, size: 14, color: c.inkSubtle),
-                                    const SizedBox(width: 4),
-                                    Text(formatDate(o.createdAt), style: QType.caption.copyWith(color: c.inkSubtle)),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(LucideIcons.clock, size: 14, color: c.inkSubtle),
+                                        const SizedBox(width: 4),
+                                        Flexible(
+                                          child: Text(
+                                            formatDate(o.createdAt),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: QType.caption.copyWith(color: c.inkSubtle),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ],
                                 ),
                               ],
